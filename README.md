@@ -1,115 +1,73 @@
 <p align="center">
-  <img src=".github/assets/arena.webp" alt="A arena do biip.club trocando de tema: Olimpo, pôr do sol, Porto, Eclipse, noite e dia" width="100%" />
+  <img src="apps/web/public/og/inicio.png" alt="biip.club: a comunidade de quem vende online, toda semana, ao vivo e de graça" width="100%" />
 </p>
 
 <h1 align="center">biip.club</h1>
 
 <p align="center">
-  <b>Outras comunidades têm um grupo e um link do Meet.<br />A gente tem um coliseu, dois gladiadores e um demônio de fogo na porta do WhatsApp.</b>
+  <b>A casa de quem vende online.</b><br />
+  Você abre o site e já está na porta da call: mostra seu projeto, tira dúvida e pega feedback ao vivo.
 </p>
 
 <p align="center">
-  A casa de quem vende online: evento ao vivo, palco pra apresentar seu projeto e as gravações do que já rolou.<br />
-  Tudo em pixel art. Nada disso era necessário. Foi por isso que a gente fez.
-</p>
-
-<p align="center">
-  <a href="https://biip.club"><b>Entrar na arena</b></a> ·
+  <a href="https://biip.club"><b>Entrar na call</b></a> ·
   <a href="#rodando">Rodar</a> ·
-  <a href="#subindo-o-seu">Subir a sua</a> ·
+  <a href="#subindo-o-seu">Subir o seu</a> ·
   <a href="#contribuindo">Contribuir</a>
 </p>
 
 ---
 
-## Sete temas, zero moderação
+## Como é
 
-Trocar de tema aqui não é trocar duas cores. Muda o cenário, o pano, o botão, a porta, a luz e o bicho que mora dentro dela.
+O visual é uma lista simples, amarela, inspirada no [Hacker News](https://news.ycombinator.com). Tem tema claro e escuro.
 
-| tema           | o que esperar                                 | como ele chega na tela       |
-| -------------- | --------------------------------------------- | ---------------------------- |
-| **Dia**        | coliseu, confete e um legionário animado      | tempestade de areia          |
-| **Olimpo**     | mármore, hera e um anjinho com plano de saúde | as nuvens fecham             |
-| **Pôr do sol** | feira, tocha e show ao vivo no portão         | cortina de teatro            |
-| **Noite**      | lanterna, fogos e um castelinho astrônomo     | um círculo de luar           |
-| **Porto**      | madeira molhada, chuva e peixe pulando        | uma onda leva a página       |
-| **Tempestade** | igual ao Porto, só que com raiva              | um raio racha a tela ao meio |
-| **Eclipse**    | lava, pano queimado e olhos que te seguem     | pega fogo. literalmente      |
-
-<img src=".github/assets/panos.webp" alt="O pano da entrada em três temas: festa, queimado e pôr do sol" width="100%" />
-
-## Bate antes de entrar
-
-<img src=".github/assets/login.webp" alt="A tela de login em seis temas: coliseu, templo, barraca de feira, torre, placa de navio e pedra vulcânica" width="100%" />
-
-O login é um campo de email. Um. A gente fez um templo grego em volta dele.
-
-Chega um código de 6 números e acabou: não tem senha pra você esquecer, nem "deve conter um caractere especial e o nome do seu primeiro cachorro".
-
-## As portas têm vida
-
-<img src=".github/assets/portas.webp" alt="A porta do grupo em seis temas, cada uma com um personagem diferente dentro" width="100%" />
-
-Passa o mouse e alguém atende. O pescador boia, o músico toca, o demônio encara o seu cursor.
-
-O portão do meio só abre quando tem evento. Se você clicar antes, a grade cai com tudo e levanta poeira. A gente viu que você tentou.
-
-No chão, dois gladiadores duelam o dia inteiro, sem salário. Clica na areia que eles vão até lá brigar perto de você.
+- **A página inicial é a call.** Você entra com o email, recebe um código de 6 números, libera câmera e microfone e pronto. Não tem senha.
+- **A sala fica sempre aberta.** Chegou alguém, está ao vivo. Ninguém precisa apertar "começar".
+- **O perfil é um nome.** Só isso.
 
 ## A sala
 
-<img src=".github/assets/sala.webp" alt="A sala ao vivo com vídeo, controles em pixel art e chat" width="100%" />
-
-É uma videochamada de verdade, só que ninguém pede pra você "compartilhar a agenda do time".
+<img src="apps/web/public/og/ao-vivo.png" alt="Entra na call: quem vende online se encontra aqui" width="100%" />
 
 - **Vídeo, tela, chat, reações e enquete**
-- **Duas filas pra quem levanta a mão:** perguntar ou apresentar. Ninguém atropela ninguém
-- **Quadro de ideias**, onde o feedback mora em vez de se perder no chat
-- **Pix dentro da call**, porque elogio não paga boleto
+- **Duas filas pra quem levanta a mão:** perguntar ou apresentar
+- **Quadro de ideias**, pra o feedback não se perder no chat
+- **Pix dentro da call**, pra apoiar quem está apresentando
 - **Gravação** com capítulos e resumo
 
-## As gravações
+A administração fica em `/admin`: modera e encerra a sala, e cuida dos eventos, dos vídeos e das pessoas.
 
-<img src=".github/assets/gravacoes.webp" alt="A página de gravações, com o convidado no palco e cartões em rolo de filme" width="100%" />
+## Por baixo
 
-<p align="center"><img src=".github/assets/elenco.webp" alt="Os quatro convidados em pixel art" width="70%" /></p>
-
-Quem já subiu no palco ganhou versão em pixel. Eles respiram, seguem o seu mouse e recebem a luz do tema de baixo pra cima, como todo vilão de filme bom.
-
-## O seu castelinho
-
-<img src=".github/assets/perfil.webp" alt="A tela de perfil, com as peças do personagem" width="100%" />
-
-Você é um castelo. Não faz pergunta.
-
-São 39 peças e 7 cores: capacete, toga, capa, lira, coruja e um par de asinhas que ninguém consegue justificar. Tem um botão **Sortear** pra quem trava até escolhendo pizza.
-
-## Por baixo da areia
-
-<img src=".github/assets/arquitetura.webp" alt="Arquitetura: apps/web fala com apps/api, que usa RoomKeeper, D1, R2, Browser Rendering e Realtime" width="100%" />
-
-Parece brincadeira por cima. Por baixo é sério:
+```mermaid
+flowchart LR
+  web["apps/web<br/>React, TanStack, Motion"] -->|"/api e WebSocket"| api["apps/api<br/>Worker com Hono"]
+  web -->|WebRTC| rt["Realtime<br/>vídeo e áudio"]
+  api --> rt
+  api --> keeper["RoomKeeper<br/>um Durable Object por sala"]
+  keeper --> core["packages/shared<br/>RoomCore: as regras da sala"]
+  api --> d1[("D1<br/>pessoas, eventos, sessões")]
+  api --> r2[("R2<br/>vídeos e imagens")]
+  api --> br["Browser Rendering<br/>prints dos projetos"]
+```
 
 - **As regras da sala moram no `RoomCore`**, uma classe pura: entra uma mensagem, sai o que mandar e pra quem. Dá pra testar a sala inteira sem abrir um WebSocket.
 - **O `RoomKeeper`** é um Durable Object que só cuida de conexão e memória.
-- **Cada botão é desenhado na hora**, no tamanho exato, e guardado. Sem imagem esticada, sem linha de 1px no meio.
-- **O cenário é renderizado na resolução da sua tela**, e o parallax anda em pixel inteiro.
-- **Pediu menos movimento no sistema?** A arena respeita e para quieta.
 
 ```
 apps/
   api/      Worker: login, rotas, salas e migrations
-  web/      a arena
-    features/start        temas, panos, cenários, botões e transições
-    features/home         portas, portão e gladiadores
-    features/room         a sala ao vivo
-    features/recordings   palco, elenco e player
-    features/profile      o castelinho
+  web/      o site
+    features/start        a página inicial
+    features/room         a espera e a sala ao vivo
+    features/recordings   lista de gravações e player
+    features/admin        sala, eventos, vídeos e pessoas
 packages/
   shared/   tipos, protocolo e regras da sala
 ```
 
-**Feito com** React 19, TanStack Router e Query, Tailwind 4, Motion, Hono, Cloudflare Workers, D1, R2, Durable Objects e Realtime. E canvas. Muito canvas.
+**Feito com** React 19, TanStack Router e Query, Tailwind 4, Motion, Hono, Cloudflare Workers, D1, R2, Durable Objects e Realtime.
 
 ## Rodando
 
@@ -188,7 +146,7 @@ Opcionais, com `npx wrangler secret put NOME` ou no painel da Cloudflare:
 
 Achou um bug? Abre uma issue. Teve uma ideia? Abre também. Já fez? Manda o PR.
 
-Antes de enviar, roda `npm run format`, `npm run check` e `npx vitest run`. Um tema novo é sempre bem-vindo, contanto que tenha alguém morando dentro da porta.
+Antes de enviar, roda `npm run format`, `npm run check` e `npx vitest run`.
 
 ## Quem fez isso
 
@@ -209,4 +167,4 @@ Antes de enviar, roda `npm run format`, `npm run check` e `npx vitest run`. Um t
 
 ## Licença
 
-[MIT](LICENSE). Pega, usa, muda, constrói o seu coliseu. Só avisa pra gente ir visitar.
+[MIT](LICENSE). Pega, usa, muda, constrói o seu. Só avisa pra gente ir visitar.

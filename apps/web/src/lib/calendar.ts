@@ -9,13 +9,13 @@ const stamp = (ms: number) =>
 /** Link que abre o "novo evento" do Google Agenda já preenchido. */
 export function googleCalendarUrl(e: ConnectEvent) {
   const start = Date.parse(e.startsAt);
-  const arena = "https://biip.club/arena";
+  const call = "https://biip.club/";
   const q = new URLSearchParams({
     action: "TEMPLATE",
     text: e.title,
     dates: `${stamp(start)}/${stamp(start + e.duration * 60_000)}`,
-    details: `${e.description}\n\nEntrar pela arena: ${arena}`.trim(),
-    location: arena,
+    details: `${e.description}\n\nEntrar na call: ${call}`.trim(),
+    location: call,
   });
   return `https://calendar.google.com/calendar/render?${q}`;
 }

@@ -74,7 +74,7 @@ export function Pitch({
             href={p.project.url}
             target="_blank"
             rel="noreferrer"
-            className="grid size-8 press place-items-center rounded-full bg-fill"
+            className="grid size-8 place-items-center rounded-full bg-fill press"
             aria-label={`abrir ${p.project.name}`}
           >
             <ArrowUpRight className="size-4" />

@@ -18,8 +18,8 @@ export interface Meta {
   type?: string;
 }
 
-const HOME = "/og/home.png";
-const LIVE = "/og/call.png";
+const HOME = "/og/inicio.png";
+const LIVE = "/og/ao-vivo.png";
 
 /** HTMLRewriter escapa texto e atributos sozinho — nada de concatenar HTML cru aqui. */
 /** Extra das páginas com conteúdo indexável: vai no <head> (JSON-LD, canonical) e dentro do #root (o React troca ao subir). */
@@ -84,10 +84,10 @@ export async function shell(c: Context<Ctx>, meta: Meta, extra?: Extra, status =
 const PITCH = "Quem vende online mostra o projeto, tira dúvida e pega feedback ao vivo. Entra com seu email, é de graça.";
 
 const CALL: Meta = {
-  title: "Ao vivo na arena do biip.club",
+  title: "Ao vivo no biip.club",
   description: PITCH,
   image: LIVE,
-  alt: "A arena do biip.club, ao vivo",
+  alt: "Entra na call do biip.club, ao vivo",
 };
 
 /** Só leitura — nada de INSERT (ao contrário do findRoom) pra um hit de preview não criar sala. */
@@ -102,7 +102,7 @@ async function roomMeta(env: Env, roomId: string): Promise<Meta> {
     title: `🔴 ${title} · ao vivo no biip.club`,
     description: PITCH,
     image: LIVE,
-    alt: `${title}, ao vivo na arena do biip.club`,
+    alt: `${title}, ao vivo no biip.club`,
   };
 }
 
@@ -111,7 +111,7 @@ const call = (c: Context<Ctx>) => roomMeta(c.env, c.req.param("id") ?? "").then(
 export const og = new Hono<Ctx>()
   .get("/entrar", (c) =>
     shell(c, {
-      title: "Entrar na arena | biip.club",
+      title: "Entrar | biip.club",
       description: "Coloca seu email, recebe um código e entra: eventos ao vivo e gravações, de graça.",
     }),
   )

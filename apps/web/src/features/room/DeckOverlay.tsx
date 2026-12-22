@@ -3,8 +3,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { SCENES, type Outfit, type RoomState, type SceneId } from "@connect/shared";
 import { Character } from "../../components/Character";
-import { Dusk } from "../../components/Dusk";
-import { CREAM, INK, PIXEL_FONT } from "../start/pixel";
+import { PIXEL_FONT } from "../start/pixel";
 
 /** Recebeu agora (não é efeito velho de quem entrou depois): roda uma vez por `at`. */
 function useFresh(at: number | undefined, ms: number) {
@@ -24,8 +23,6 @@ const CAST: Record<SceneId, Outfit> = {
   ending: { head: "louros", clothes: "toga", cape: "vermelha" },
 };
 
-/** Do escuro lá em cima até a luz do chão da arena. */
-const DUSK = ["#2a0c14", "#38101c", "#4a1424", "#64172a", "#822638"];
 export interface Box {
   w: number;
   h: number;
@@ -44,7 +41,7 @@ export function DeckOverlay({ state, box }: { state: RoomState | null; box: Box 
   return (
     <div
       className="pointer-events-none absolute inset-0 z-[25] m-auto text-center"
-      style={{ containerType: "size", width: box?.w, height: box?.h, fontFamily: PIXEL_FONT, color: CREAM }}
+      style={{ containerType: "size", width: box?.w, height: box?.h, fontFamily: PIXEL_FONT, color: "var(--text)" }}
     >
       <AnimatePresence>
         {scene && (
@@ -54,9 +51,8 @@ export function DeckOverlay({ state, box }: { state: RoomState | null; box: Box 
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
-            className="absolute inset-0 grid place-items-center pixel-frame"
+            className="absolute inset-0 grid place-items-center bg-canvas pixel-frame"
           >
-            <Dusk colors={DUSK} />
             <div className="relative grid justify-items-center gap-[3cqh] px-[4cqw]">
               <motion.div
                 animate={{ y: [0, -8, 0] }}
@@ -65,9 +61,7 @@ export function DeckOverlay({ state, box }: { state: RoomState | null; box: Box 
               >
                 <Character outfit={CAST[scene.id]} clay="mustard" className="w-full" />
               </motion.div>
-              <b className="text-[clamp(20px,min(9cqw,15cqh),88px)] leading-none font-bold" style={{ textShadow: `0 4px 0 ${INK}` }}>
-                {scene.title}
-              </b>
+              <b className="text-[clamp(20px,min(9cqw,15cqh),88px)] leading-none font-bold">{scene.title}</b>
               <p className="font-sans text-[clamp(13px,min(3cqw,5cqh),22px)] leading-snug font-medium">{scene.text}</p>
             </div>
           </motion.div>
@@ -80,11 +74,9 @@ export function DeckOverlay({ state, box }: { state: RoomState | null; box: Box 
             initial={{ x: "-110%" }}
             animate={{ x: ["-110%", "0%", "0%", "110%"] }}
             transition={{ duration: 1.5, times: [0, 0.35, 0.65, 1], ease: "easeInOut" }}
-            className="absolute inset-0 grid place-items-center border-x-[12px] border-[#eda84e] bg-[#7a1d2c]"
+            className="absolute inset-0 grid place-items-center bg-accent text-black"
           >
-            <b className="text-[clamp(28px,min(14cqw,24cqh),120px)] leading-none font-bold" style={{ textShadow: `0 5px 0 ${INK}` }}>
-              biip.club
-            </b>
+            <b className="text-[clamp(28px,min(14cqw,24cqh),120px)] leading-none font-bold">biip.club</b>
           </motion.div>
         </div>
       )}
@@ -96,8 +88,7 @@ export function DeckOverlay({ state, box }: { state: RoomState | null; box: Box 
             initial={{ opacity: 0, scale: 0.4 }}
             animate={{ opacity: [0, 1, 1, 0], scale: [0.4, 1.1, 1, 1.4] }}
             transition={{ duration: 0.95, delay: i, times: [0, 0.2, 0.7, 1] }}
-            className="absolute inset-0 grid place-items-center text-[min(60cqh,60cqw)] leading-none font-bold text-[#ffd98a]"
-            style={{ textShadow: `0 8px 0 ${INK}` }}
+            className="absolute inset-0 grid place-items-center text-[min(60cqh,60cqw)] leading-none font-bold text-text"
           >
             {n}
           </motion.b>
@@ -106,7 +97,7 @@ export function DeckOverlay({ state, box }: { state: RoomState | null; box: Box 
   );
 }
 
-const CONFETTI = ["#ffd98a", "#eda84e", "#c23c3e", "#f6dcae", "#6f9f3f", "#a06ad0"];
+const CONFETTI = ["#ffcc00", "#000000", "#828282", "#ffe680"];
 
 /**
  * Confete na tela toda (não só no vídeo): vai pro body, ou pro elemento em tela cheia quando tiver um,

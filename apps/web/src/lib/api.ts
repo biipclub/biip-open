@@ -10,6 +10,7 @@ import type {
   ConnectEvent,
   EventKind,
   LinkPreview,
+  Notice,
   PersonCard,
   Project,
   PublicUser,
@@ -53,7 +54,7 @@ interface FinishedRecording {
   transcript: TranscriptLine[];
 }
 
-interface BanEntry {
+export interface BanEntry {
   user: PublicUser;
   by: PublicUser | null;
   at: number;
@@ -89,6 +90,7 @@ const remove = (path: string) => call<void>(path, { method: "DELETE" });
 const at = (base: string, id: string) => `${base}/${encodeURIComponent(id)}`;
 
 export const api = {
+  donateRoom: (roomId: string) => get<{ id: string; title: string }>(`/public/donate/room/${encodeURIComponent(roomId)}`),
   donate: (input: {
     room: string;
     kind: DonationKind;
@@ -121,17 +123,18 @@ export const api = {
   saveProfile: (body: Pick<User, "name" | "clay"> & { outfit: Outfit | null }) => patch<User>("/me", body),
   logout: () => post<void>("/auth/logout"),
 
+  /** Públicas: a sala principal vem sempre, mesmo vazia; as outras só se estiverem ao vivo. */
   rooms: () => get<RoomSummary[]>("/public/rooms"),
   room: (id: string) => get<RoomSummary>(at("/public/rooms", id)),
 
   platform: () => get<Platform>("/public/platform"),
   setWeather: (weather: WeatherId | null) => call<Platform>("/admin/weather", { method: "PUT", body: JSON.stringify({ weather }) }),
-  startEvent: (eventId: string) => post<Platform>("/admin/stage", { eventId }),
   endEvent: () => call<Platform>("/admin/stage", { method: "DELETE" }),
   members: (q: string) => get<{ total: number; people: Member[] }>(`/admin/people?q=${encodeURIComponent(q)}`),
   setMember: (id: string, body: { role?: Role; banned?: boolean }) => patch<void>(at("/admin/people", id), body),
 
   events: () => get<ConnectEvent[]>("/public/events"),
+  rsvp: (id: string, going: boolean) => post<ConnectEvent>(`${at("/events", id)}/rsvp`, { going }),
   createEvent: (input: NewEvent) => post<ConnectEvent>("/events", input),
   updateEvent: (id: string, input: Partial<NewEvent>) => patch<ConnectEvent>(at("/events", id), input),
   dropEvent: (id: string) => remove(at("/events", id)),
@@ -154,6 +157,9 @@ export const api = {
   finishRecording: (id: string, input: FinishedRecording) => post<Recording>(`/recordings/${id}/complete`, input),
   renameRecording: (id: string, title: string) => patch<Recording>(at("/recordings", id), { title }),
   dropRecording: (id: string) => remove(at("/recordings", id)),
+
+  notices: () => get<Notice[]>("/notices"),
+  readNotices: (ids: string[]) => post<void>("/notices/read", { ids }),
 
   modBans: () => get<BanEntry[]>("/moderation/bans"),
   unban: (userId: string) => remove(`/moderation/bans/${encodeURIComponent(userId)}`),

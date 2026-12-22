@@ -31,13 +31,19 @@ interface Props {
   live: boolean;
   me: PublicUser | null;
   onSay: (text: string, replyTo?: string) => void;
+  /** Põe/tira um emoji numa mensagem (só dentro da call; sem isso o chat não mostra o botão). */
   onReact?: (id: string, emoji: string) => void;
+  /** Visitante tentou falar: abre o modal de entrar (com o que ele já escreveu, se tiver). */
   onGate: (draft?: string) => void;
+  /** Assistindo de fora: só comenta quem está na call. Enviar chama isso em vez de mandar pro chat. */
   onOutside?: (draft: string) => void;
+  /** Texto pra já começar no campo (o rascunho de quem escreveu antes de entrar). */
   draft?: string;
   onCollapse: () => void;
+  /** Dentro da call: abas a mais (pessoas com moderação, palco). Sem isso, o ícone de pessoas mostra a lista simples. */
   panels?: { id: string; label: string; badge?: number; node: React.ReactNode }[];
   className?: string;
+  /** Quem está dentro da call (não só assistindo): conta pro modo "só quem está na call". */
   inCall?: boolean;
   onPix?: () => void;
 }
@@ -55,6 +61,7 @@ function Name({ user, badges }: { user: PublicUser; badges?: ChatMessage["badges
   );
 }
 
+/** O chat da página inicial: escuro, nomes coloridos, selos, ranking de quem mais fala e mensagem fixada. */
 export function LiveChat({
   chat,
   state,
@@ -75,11 +82,14 @@ export function LiveChat({
 }: Props) {
   const [text, setText] = useState(draft ?? "");
   const [reply, setReply] = useState<ChatMessage | null>(null);
+  // Mensagem com as ações abertas (no toque, já que celular não tem hover) e com o seletor de emoji aberto.
   const [active, setActive] = useState<string | null>(null);
   const [picking, setPicking] = useState<string | null>(null);
   const [wait, setWait] = useState(0);
+  // Espelha as regras do servidor (RoomCore.say) pra dizer por que não dá pra falar, em vez de sumir com a mensagem.
   const mod = !!me && !!state && hostsRoom(me, state);
   const mode = state?.chatMode ?? "open";
+  // De fora da call, só a moderação fala; o resto digita e, ao enviar, é chamado pra entrar.
   const outside = !inCall && !mod && !!onOutside;
   const blocked = !!me && !mod && (mode === "off" || (mode === "call" && !inCall && !outside));
   const slow = mod ? 0 : (state?.slow ?? 0);
@@ -101,6 +111,7 @@ export function LiveChat({
   const hosts = new Set(state?.hostIds ?? []);
   const featured = state?.featured && state.featured.id !== pinHidden ? state.featured : null;
 
+  // Quem mais falou nessa sessão, como o ranking de apoiadores no topo do chat.
   const leaders = useMemo(() => {
     const n = new Map<string, { user: PublicUser; count: number }>();
     for (const m of chat) {
@@ -121,6 +132,7 @@ export function LiveChat({
     if (el && tab === "chat") el.scrollTop = el.scrollHeight;
   }, [shown.length, tab]);
 
+  // Responder/reagir só faz sentido pra quem pode falar no chat agora.
   const canAct = !!me && live && !blocked && !outside;
 
   const send = () => {
@@ -141,7 +153,7 @@ export function LiveChat({
       className={`relative isolate flex flex-col overflow-hidden bg-(--live-panel) text-(--live-text) ${className ?? "h-[520px] rounded-[14px] ring-1 ring-(--live-line) lg:h-auto"}`}
     >
       <div className="flex min-h-0 flex-1 flex-col lg:absolute lg:inset-0">
-        <header className="relative flex h-14 shrink-0 items-center justify-center border-b border-(--live-line) px-3">
+        <header className="relative flex h-9 shrink-0 items-center justify-center border-b border-(--live-line) px-3">
           <button
             onClick={onCollapse}
             aria-label="recolher chat"
@@ -149,7 +161,7 @@ export function LiveChat({
           >
             <ArrowLineRight weight="bold" className="size-[18px]" />
           </button>
-          <b className="text-[30px] leading-none font-normal" style={{ fontFamily: PIXEL_FONT }}>
+          <b className="text-[13px] font-bold" style={{ fontFamily: PIXEL_FONT }}>
             {tab === "chat" ? "Chat" : (panel?.label ?? "Na call")}
           </b>
           <button
@@ -199,7 +211,7 @@ export function LiveChat({
                   <span key={l.user.id} className="flex shrink-0 items-center gap-1.5">
                     <span
                       className="grid size-[18px] place-items-center rounded-[4px] text-[11px] font-bold text-[#151412]"
-                      style={{ background: ["#f0c35a", "#c8ccd2", "#d48b5c"][i] }}
+                      style={{ background: ["#ffcc00", "#c8c8be", "#e6e6dd"][i] }}
                     >
                       {i + 1}
                     </span>
@@ -219,7 +231,7 @@ export function LiveChat({
             <DonationPin alert={state?.alert ?? null} />
 
             {featured && (
-              <div className="relative z-10 mx-2 mt-2 shrink-0 rounded-[8px] bg-(--live-raised) p-2.5 shadow-[0_8px_24px_rgb(0_0_0/0.35)] ring-1 ring-(--live-line)">
+              <div className="relative z-10 mx-2 mt-2 shrink-0 rounded-[8px] bg-(--live-raised) p-2.5 ring-1 ring-(--live-line)">
                 <div className="flex items-center gap-1.5 text-[12px] text-(--live-mute)">
                   <PushPin weight="fill" className="size-3.5 -rotate-45" />
                   <span>Fixado por</span>
@@ -252,7 +264,7 @@ export function LiveChat({
 
             <ol
               ref={list}
-              className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 py-3 text-[14px] leading-[1.6] [overflow-anchor:none]"
+              className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 py-3 text-[12px] leading-[1.6] [overflow-anchor:none]"
             >
               {shown.length === 0 && (
                 <li className="py-10 text-center text-[13px] text-(--live-faint)">Ninguém falou ainda. Manda o primeiro oi!</li>
@@ -279,7 +291,7 @@ export function LiveChat({
                   >
                     {canAct && (
                       <span
-                        className={`absolute -top-3 right-1 z-10 items-center gap-0.5 rounded-[8px] bg-(--live-raised) p-0.5 shadow-[0_8px_20px_rgb(0_0_0/0.4)] ring-1 ring-(--live-line) ${active === m.id || picking === m.id ? "flex" : "hidden group-hover:flex"}`}
+                        className={`absolute -top-3 right-1 z-10 items-center gap-0.5 rounded-[8px] bg-(--live-raised) p-0.5 ring-1 ring-(--live-line) ${active === m.id || picking === m.id ? "flex" : "hidden group-hover:flex"}`}
                       >
                         {onReact && (
                           <button
@@ -396,7 +408,7 @@ export function LiveChat({
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 6, transition: { duration: 0.1 } }}
-                className="absolute inset-x-3 bottom-[calc(100%-8px)] z-20 rounded-[10px] bg-(--live-raised) p-2 shadow-[0_16px_40px_rgb(0_0_0/0.5)] ring-1 ring-(--live-line)"
+                className="absolute inset-x-3 bottom-[calc(100%-8px)] z-20 rounded-[10px] bg-(--live-raised) p-2 ring-1 ring-(--live-line)"
               >
                 {menu === "emoji" ? (
                   <div className="grid grid-cols-9 gap-0.5">
@@ -482,7 +494,7 @@ export function LiveChat({
               </button>
               <button
                 disabled={!!me && (!live || blocked || !!wait || !text.trim())}
-                className="h-9 press rounded-[8px] bg-signal px-4 text-[14px] font-bold text-signal-ink hover:brightness-105 disabled:opacity-50"
+                className="h-9 rounded-[8px] bg-signal px-4 text-[14px] font-bold text-signal-ink press hover:brightness-105 disabled:opacity-50"
               >
                 Chat
               </button>

@@ -15,11 +15,12 @@ import { useEffect, useState } from "react";
 import { Limiter, REACT_LIMIT, REACTIONS, type ClientMessage, type Reaction } from "@connect/shared";
 import { notify } from "../../components/Island";
 
-const KEY = "skin skin-press grid size-10 shrink-0 cursor-pointer place-items-center sm:size-11";
-const ON = "skin-plain";
-const HOT = "skin-gold";
-const OFF = "skin-danger";
+const KEY = "relative grid size-10 shrink-0 cursor-pointer place-items-center pixel-frame-sm transition-colors sm:size-11";
+const ON = "bg-btn text-text hover:bg-btn-hover";
+const HOT = "bg-accent text-black";
+const OFF = "bg-signal-stop text-white hover:bg-[#8f001a]";
 
+// Mesmo limite do servidor: aqui só pra avisar em vez de a reação sumir calada.
 const reacts = new Limiter(REACT_LIMIT);
 let warned = 0;
 function react(send: (m: ClientMessage) => void, reaction: Reaction) {
@@ -69,7 +70,6 @@ function Round({
 }) {
   return (
     <motion.button
-      whileHover={{ y: -2 }}
       whileTap={{ scale: 0.88 }}
       transition={{ type: "spring", stiffness: 500, damping: 26 }}
       onClick={onClick}
@@ -83,12 +83,12 @@ function Round({
   );
 }
 
+/** O próprio botão de mic se enche de verde com o nível da voz — confirmação viva de que o microfone capta. */
 function MicButton({ on, track, onClick }: { on: boolean; track: MediaStreamTrack | null; onClick: () => void }) {
   const level = useLevel(on ? track : null);
   const label = on ? "mutar" : "falar";
   return (
     <motion.button
-      whileHover={{ y: -2 }}
       whileTap={{ scale: 0.88 }}
       transition={{ type: "spring", stiffness: 500, damping: 26 }}
       onClick={onClick}
@@ -105,7 +105,7 @@ function MicButton({ on, track, onClick }: { on: boolean; track: MediaStreamTrac
             className="absolute inset-0 overflow-hidden transition-[clip-path] duration-100 ease-linear"
             style={{ clipPath: `inset(${Math.round((1 - Math.min(1, level * 1.25)) * 100)}% 0 0 0)` }}
           >
-            <Mic weight="fill" className="size-[19px] text-[#2f8a4a]" />
+            <Mic weight="fill" className="size-[19px] text-live" />
           </span>
         </span>
       ) : (
@@ -120,7 +120,7 @@ function ReactionPicker({ send }: { send: (m: ClientMessage) => void }) {
     <Popover
       align="center"
       side="top"
-      className="arena-paper w-[min(360px,92vw)] p-2"
+      className="w-[min(360px,92vw)] p-2"
       trigger={({ toggle, open }) => <Round icon={Smile} label="reagir" hot={open} onClick={toggle} />}
     >
       {(close) => (
@@ -177,7 +177,7 @@ function DeviceMenu({ onDevice }: { onDevice: Props["onDevice"] }) {
     <Popover
       align="center"
       side="top"
-      className="arena-paper w-[min(320px,92vw)] p-3"
+      className="w-[min(320px,92vw)] p-3"
       trigger={({ toggle, open }) => <Round icon={GearSix} label="microfone e câmera" hot={open} onClick={toggle} />}
     >
       {() => (
@@ -213,7 +213,7 @@ export function Controls({ local, places, onMic, onCam, onShare, onLeave, onDevi
   }, [onMic, onCam, send]);
 
   return (
-    <div className="flex items-center gap-3 pb-1.5 sm:gap-4">
+    <div className="flex items-center gap-2.5 pb-1 sm:gap-3.5">
       <MicButton on={!!local?.mic} track={local?.micTrack ?? null} onClick={onMic} />
       <Round
         icon={local?.cam ? Video : VideoOff}
@@ -240,12 +240,11 @@ export function Controls({ local, places, onMic, onCam, onShare, onLeave, onDevi
       />
       {raising && <RaiseHand places={places} send={send} onClose={() => setRaising(false)} />}
       <motion.button
-        whileHover={{ y: -2 }}
         whileTap={{ scale: 0.92 }}
         onClick={onLeave}
         aria-label="sair da sala"
         title="sair da sala"
-        className="pix skin skin-danger skin-press flex h-10 shrink-0 cursor-pointer items-center gap-2 px-2.5 text-[22px] leading-none sm:h-11 sm:px-4"
+        className="flex h-10 shrink-0 cursor-pointer items-center gap-2 bg-signal-stop px-2.5 text-[13px] text-white pixel-frame-sm hover:bg-[#8f001a] sm:h-11 sm:px-4"
       >
         <PhoneOff weight="fill" className="size-[18px]" />
         <span className="max-sm:hidden">Sair</span>

@@ -64,6 +64,7 @@ function PeerAudio({ peer, media, onSpeak }: { peer: Peer; media: Puller | null;
   const track = usePulled(media, peer.tracks.mic, null);
   const { speaker } = usePrefs();
   const ref = useRef<HTMLAudioElement & { setSinkId?: (id: string) => Promise<void> }>(null);
+  // Já puxamos o áudio de todos (mesmo fora da página), então aqui dá pra detectar quem fala e avisar o Call.
   const speaking = useHeld(useLevel(track) > SPEAKING);
   useEffect(() => {
     const el = ref.current;
@@ -134,7 +135,10 @@ export function Tile({ peer, media, local, isSelf, quality, spotlit = false, pin
       {cam ? (
         <Video track={cam} peer={peer.id} mirror={isSelf} />
       ) : (
-        <div className="absolute inset-0 grid place-items-center" style={{ background: `color-mix(in srgb, ${clay} 26%, #431a26)` }}>
+        <div
+          className="absolute inset-0 grid place-items-center pt-6"
+          style={{ background: `color-mix(in srgb, ${clay} 26%, var(--well))` }}
+        >
           <div className="relative grid">
             <motion.span
               className="absolute inset-0 rounded-full will-change-transform"
@@ -151,17 +155,15 @@ export function Tile({ peer, media, local, isSelf, quality, spotlit = false, pin
         className="pointer-events-none absolute inset-0"
         initial={false}
         animate={{
-          boxShadow: speaking ? "inset 0 0 0 4px #f0c35a" : host ? `inset 0 0 0 3px ${HOST_GREEN}` : "inset 0 0 0 0px rgba(240,195,90,0)",
+          boxShadow: speaking ? "inset 0 0 0 3px #d99a00" : host ? `inset 0 0 0 3px ${HOST_GREEN}` : "inset 0 0 0 0px rgba(217,154,0,0)",
         }}
         transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
       />
 
-      <div className="absolute inset-x-3 bottom-3 flex items-center gap-2">
-        <span
-          className={`flex min-w-0 items-center gap-2 bg-[var(--plate-face)] py-1 pr-2.5 text-[14px] font-bold text-[var(--plate-ink)] ${peer.mic ? "pl-2.5" : "pl-1"}`}
-        >
+      <div className={`absolute top-1.5 left-1.5 flex items-center gap-1.5 ${pinned ? "right-12" : "right-1.5"}`}>
+        <span className={`flex min-w-0 items-center gap-2 bg-canvas py-0.5 pr-2 text-[12px] text-text ${peer.mic ? "pl-2" : "pl-0.5"}`}>
           {!peer.mic && (
-            <span className="grid size-6 shrink-0 place-items-center bg-[#d2343f] text-white">
+            <span className="grid size-5 shrink-0 place-items-center bg-signal-stop text-white">
               <MicOff className="size-3.5" />
             </span>
           )}
@@ -170,20 +172,21 @@ export function Tile({ peer, media, local, isSelf, quality, spotlit = false, pin
               <span className="truncate">{name}</span>
               {host && <HostTag size={18} />}
             </span>
-            {peer.status && <span className="truncate text-[11.5px] font-medium opacity-75">{peer.status}</span>}
+            {peer.status && <span className="truncate text-[11px] text-mute">{peer.status}</span>}
           </span>
         </span>
         {peer.sharing && <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-black">tela</span>}
-        {onPin && (
-          <button
-            onClick={onPin}
-            aria-label={spotlit ? "tirar do palco" : "fixar no palco"}
-            className="ml-auto grid size-8 place-items-center rounded-full bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
-          >
-            {spotlit ? <PinOff className="size-4" /> : <MoreVertical className="size-4" />}
-          </button>
-        )}
       </div>
+
+      {onPin && (
+        <button
+          onClick={onPin}
+          aria-label={spotlit ? "tirar do palco" : "fixar no palco"}
+          className="absolute right-1.5 bottom-1.5 grid size-8 place-items-center rounded-full bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+        >
+          {spotlit ? <PinOff className="size-4" /> : <MoreVertical className="size-4" />}
+        </button>
+      )}
 
       {pinned && (
         <span
@@ -201,7 +204,7 @@ export function Tile({ peer, media, local, isSelf, quality, spotlit = false, pin
             animate={{ scale: 1, rotate: [0, -14, 10, -6, 0] }}
             exit={{ scale: 0 }}
             transition={{ type: "spring", stiffness: 420, damping: 14 }}
-            className="absolute top-3 left-3 grid size-9 place-items-center rounded-full bg-[#ee8467] text-[#2a1912]"
+            className="absolute bottom-1.5 left-1.5 grid size-9 place-items-center rounded-full bg-accent text-black"
           >
             <Hand className="size-[18px]" />
           </motion.span>

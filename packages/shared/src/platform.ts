@@ -6,7 +6,7 @@ export type WeatherId = (typeof WEATHER_IDS)[number];
 export interface Platform {
   /** Clima que o admin escolheu pra todo mundo. Sem ele, cada pessoa escolhe o seu. */
   weather: WeatherId | null;
-  /** O evento aberto agora: só com ele a porta do meio da arena destranca. */
+  /** O evento com gente na sala agora. */
   open: { roomId: string; title: string; openedAt: string } | null;
 }
 

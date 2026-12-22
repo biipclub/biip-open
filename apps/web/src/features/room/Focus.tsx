@@ -10,7 +10,7 @@ const PRESETS = [
   { minutes: 50, rest: 10 },
 ];
 
-function phaseOf(focus: Focus, now: number) {
+export function phaseOf(focus: Focus, now: number) {
   const cycle = (focus.minutes + focus.rest) * 60_000;
   const into = Math.max(0, now - focus.startedAt) % cycle;
   const working = into < focus.minutes * 60_000;
@@ -24,7 +24,7 @@ export function FocusIsland({ focus, now }: { focus: Focus | null; now: number }
   const p = phaseOf(focus, now);
   return (
     <span className="flex h-9 items-center gap-2 px-4 text-[12.5px] font-medium">
-      {p.working ? <Target className="size-3.5 text-signal" /> : <Coffee className="size-3.5 text-signal-live" />}
+      {p.working ? <Target className="size-3.5 text-accent-ink" /> : <Coffee className="size-3.5 text-live" />}
       {p.working ? "foco" : "pausa"} <span className="text-chrome-mute tabular">{clockTime(p.left)}</span>
     </span>
   );
@@ -130,7 +130,7 @@ export function FocusBar({
         {focus ? (
           <button
             onClick={() => send({ t: "focus:stop" })}
-            className="flex h-10 press items-center gap-1.5 rounded-full bg-fill px-4 text-[13px] font-medium hover:bg-fill-hover"
+            className="flex h-10 items-center gap-1.5 rounded-full bg-fill px-4 text-[13px] font-medium press hover:bg-fill-hover"
           >
             <Square className="size-3.5" /> parar
           </button>
@@ -139,7 +139,7 @@ export function FocusBar({
             <button
               key={p.minutes}
               onClick={() => send({ t: "focus:start", ...p })}
-              className="flex h-10 press items-center gap-1.5 rounded-full bg-accent px-4 text-[13px] font-semibold text-on-accent hover:bg-accent-hover"
+              className="flex h-10 items-center gap-1.5 rounded-full bg-accent px-4 text-[13px] font-semibold text-on-accent press hover:bg-accent-hover"
             >
               <Play className="size-3.5" weight="fill" /> {p.minutes} + {p.rest}
             </button>

@@ -1,12 +1,5 @@
-import { BARE, type Outfit, type PublicUser } from "@connect/shared";
-import { CLAY } from "../components/clay";
+import type { Outfit } from "@connect/shared";
 import { drawCharacter, SIDE } from "./character";
-
-/** Recorte do rosto pra bolinha: cabeça e ombros. */
-const FACE = { x: 8, y: 8, side: 48 };
-/** Cada pixel da arte vira um bloco: o navegador reduz sem comer olho nem contorno. */
-const BLOCK = 4;
-const faces = new Map<string, string>();
 
 export function paint(ctx: CanvasRenderingContext2D, outfit: Outfit, color: string, from = { x: 0, y: 0, side: SIDE }, block = 1) {
   ctx.clearRect(0, 0, from.side * block, from.side * block);
@@ -19,17 +12,7 @@ export function paint(ctx: CanvasRenderingContext2D, outfit: Outfit, color: stri
   });
 }
 
-/** O rosto de alguém: o personagem montado, senão a foto, senão o castelinho. */
-export function faceOf(user: Pick<PublicUser, "avatarUrl" | "clay" | "outfit">) {
-  if (!user.outfit && user.avatarUrl) return user.avatarUrl;
-  const outfit = user.outfit ?? BARE;
-  const key = `${user.clay}:${JSON.stringify(outfit)}`;
-  let url = faces.get(key);
-  if (!url) {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = FACE.side * BLOCK;
-    paint(canvas.getContext("2d")!, outfit, CLAY[user.clay], FACE, BLOCK);
-    faces.set(key, (url = canvas.toDataURL()));
-  }
-  return url;
-}
+/** A pessoa sem câmera na gravação: o mesmo ícone simples do site, em SVG pra caber no canvas. */
+export const PERSON = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="#f1ece2"><circle cx="128" cy="92" r="52"/><path d="M28 216a100 72 0 0 1 200 0z"/></svg>',
+)}`;

@@ -2,15 +2,14 @@ import { Hono } from "hono";
 import { ROLES, toPublic, WEATHER_IDS, type Member } from "@connect/shared";
 import type { Ctx } from "../env";
 import { nope } from "../lib/errors";
-import { closeStage, commandRoom, readPlatform } from "../lib/platform";
+import { commandRoom, finishEdition, readPlatform } from "../lib/platform";
 import { iso, toUser, type UserRow } from "../lib/rows";
-import { nextStart, type EventRow } from "../lib/slots";
-import { maybe, pick, text } from "../lib/validate";
+import { maybe, pick } from "../lib/validate";
 
-/** Sem login: o clima do coliseu e se tem evento aberto. */
+/** Sem login: o clima e o evento que está ao vivo. */
 export const publicPlatform = new Hono<Ctx>().get("/", async (c) => c.json(await readPlatform(c.env.DB)));
 
-/** A tela do administrador: abrir e encerrar o evento, o clima e as pessoas. */
+/** A tela do administrador: encerrar o evento, o clima e as pessoas. */
 export const admin = new Hono<Ctx>()
   .use("*", async (c, next) => {
     if (c.get("me").role !== "admin") throw nope.forbidden("essa área é só da administração");
@@ -24,27 +23,13 @@ export const admin = new Hono<Ctx>()
     return c.json(await readPlatform(c.env.DB));
   })
 
-  .post("/stage", async (c) => {
-    const eventId = text((await c.req.json<{ eventId?: unknown }>()).eventId, 40, "evento");
-    const event = await c.env.DB.prepare("SELECT * FROM events WHERE id = ?").bind(eventId).first<EventRow>();
-    if (!event) throw nope.gone("evento não encontrado");
-    const { open } = await readPlatform(c.env.DB);
-    if (open && open.roomId !== event.room_id) throw nope.taken("já tem um evento aberto. encerra ele primeiro");
-    if (!open)
-      await c.env.DB.prepare("UPDATE platform SET room_id = ?, title = ?, starts_at = ?, opened_at = ? WHERE id = 1")
-        .bind(event.room_id, event.title, nextStart(event), Date.now())
-        .run();
-    return c.json(await readPlatform(c.env.DB));
-  })
-
   .delete("/stage", async (c) => {
-    const { open } = await readPlatform(c.env.DB);
-    if (open) {
-      // Tranca antes de tirar as pessoas: quem tentar voltar na hora já encontra a porta fechada.
-      await closeStage(c.env.DB, open.roomId);
-      await commandRoom(c.env, open.roomId, toPublic(c.get("me")), { t: "end" });
+    const now = await readPlatform(c.env.DB);
+    if (now.open) {
+      await finishEdition(c.env.DB, now.open.roomId);
+      await commandRoom(c.env, now.open.roomId, toPublic(c.get("me")), { t: "end" });
     }
-    return c.json(await readPlatform(c.env.DB));
+    return c.json({ ...now, open: null });
   })
 
   .get("/people", async (c) => {

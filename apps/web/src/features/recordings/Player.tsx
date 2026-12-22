@@ -1,10 +1,9 @@
 import { AnimatePresence, motion } from "motion/react";
-import { CornersOut as Maximize, Pause, Play } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import type { Recording, TranscriptLine } from "@connect/shared";
 import { clockTime } from "../../lib/format";
-import { Avatar } from "../../components/Avatar";
-import { Cover } from "./Cover";
+import { Avatar, AvatarStack } from "../../components/Avatar";
+import { Pipes, TextButton } from "../../components/Hn";
 
 const SPEEDS = [1, 1.5, 2];
 
@@ -24,7 +23,6 @@ interface Props {
 
 export function Player({ recording, transcript, time, onTime, seek }: Props) {
   const src = recording.videoUrl;
-  const [big] = useState(() => matchMedia("(min-width: 640px)").matches);
   const video = useRef<HTMLVideoElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -90,8 +88,8 @@ export function Player({ recording, transcript, time, onTime, seek }: Props) {
   };
 
   return (
-    <div ref={frame} className="group relative bg-[var(--sk1)] text-chrome-text pixel-frame">
-      <div className="relative aspect-video">
+    <div ref={frame} className="flex flex-col justify-center border border-line-strong bg-canvas">
+      <div className="relative aspect-video min-h-0 bg-black text-white">
         {src ? (
           <video
             ref={video}
@@ -108,63 +106,61 @@ export function Player({ recording, transcript, time, onTime, seek }: Props) {
             onClick={() => setPlaying((p) => !p)}
             aria-label={playing ? "pausar" : "tocar"}
           >
-            <Cover recording={recording} on={playing} always scale={big ? 3 : 2} sink={0.3} />
-            <AnimatePresence>
-              {speaker && (
-                <motion.span
+            <AnimatePresence mode="popLayout">
+              {speaker ? (
+                <motion.div
                   key={speaker.id}
-                  initial={{ opacity: 0, x: -24 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -16 }}
-                  transition={{ type: "spring", stiffness: 320, damping: 24 }}
-                  className="skin skin-plate absolute! top-4 left-4 flex items-center gap-3 py-2 pr-4 pl-2.5"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 26 }}
+                  className="relative grid justify-items-center gap-3"
                 >
-                  <Avatar user={speaker} size="md" />
-                  <b className="pix text-[22px] leading-none">{speaker.name}</b>
-                </motion.span>
+                  <span className="grid rounded-full p-1.5 shadow-[0_0_0_3px_var(--color-signal)]">
+                    <Avatar user={speaker} size="xxl" />
+                  </span>
+                  <b className="text-[15px] font-semibold">{speaker.name}</b>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="room"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="relative grid justify-items-center gap-3"
+                >
+                  <AvatarStack people={recording.people} max={7} size="lg" ring="ring-black" />
+                  <span className="text-[13px] text-white/75">{recording.people.length} na sala</span>
+                </motion.div>
               )}
             </AnimatePresence>
           </button>
         )}
-        {src && !playing && time === 0 && (
-          <span className="pointer-events-none absolute inset-0">
-            <Cover recording={recording} always scale={big ? 3 : 2} sink={0.3} />
-          </span>
-        )}
-        {!playing && (
-          <span className="pointer-events-none absolute inset-x-0 bottom-[7%] grid place-items-center">
-            <button
-              type="button"
-              tabIndex={-1}
-              aria-hidden
-              onClick={() => setPlaying(true)}
-              className="skin skin-main skin-press pointer-events-auto grid size-16 cursor-pointer place-items-center"
-            >
-              <Play className="size-8 translate-x-0.5" weight="fill" />
-            </button>
-          </span>
-        )}
 
         {!src && line && time - line.at < 14 && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-20 flex justify-center px-6">
+          <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-6">
             <AnimatePresence mode="popLayout">
               <motion.p
                 key={line.at}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="skin skin-plate max-w-[60ch] px-5 pt-2.5 pb-4 text-center text-[15px] leading-snug font-medium"
+                className="max-w-[60ch] rounded-[14px] bg-black/70 px-3.5 py-2 text-center text-[14px] leading-snug"
               >
                 {line.text}
               </motion.p>
             </AnimatePresence>
           </div>
         )}
+
+        {!playing && !src && (
+          <span className="pointer-events-none absolute top-4 left-4 bg-white px-2 py-0.5 text-[11px] text-black">replay da conversa</span>
+        )}
       </div>
 
-      <div className="grid gap-2 bg-[var(--sk1)] px-4 pt-2 pb-4">
+      <div className="grid gap-1 px-2 py-1.5 text-[12px]">
         <div
-          className="relative h-8 cursor-pointer touch-none"
+          className="relative h-5 cursor-pointer touch-none"
           onPointerDown={(e) => (e.currentTarget.setPointerCapture(e.pointerId), scrub(e))}
           onPointerMove={(e) => e.buttons && scrub(e)}
           role="slider"
@@ -174,49 +170,34 @@ export function Player({ recording, transcript, time, onTime, seek }: Props) {
           aria-valuenow={Math.round(time)}
           tabIndex={0}
         >
-          <div className="absolute inset-x-0 top-1/2 h-2.5 -translate-y-1/2 bg-[var(--sk3)] ring-[3px] ring-[var(--frame)]">
-            <div className="h-full bg-[var(--film)]" style={{ width: `${(time / total) * 100}%` }} />
+          <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 bg-fill-hover">
+            <div className="h-full rounded-full bg-signal" style={{ width: `${(time / total) * 100}%` }} />
           </div>
           {recording.chapters.map((c) => (
             <i
               key={c.at}
-              className="absolute top-1/2 h-2.5 w-[3px] -translate-y-1/2 bg-[var(--frame)]"
+              className="absolute top-1/2 h-2.5 w-[3px] -translate-y-1/2 bg-text"
               style={{ left: `${(c.at / total) * 100}%` }}
             />
           ))}
-          <i
-            className="absolute top-1/2 h-6 w-3.5 -translate-x-1/2 -translate-y-1/2 bg-[#ffefc6] ring-[3px] ring-[var(--frame)]"
-            style={{ left: `${(time / total) * 100}%` }}
-          />
+          <i className="absolute top-1/2 h-4 w-2 -translate-x-1/2 -translate-y-1/2 bg-text" style={{ left: `${(time / total) * 100}%` }} />
         </div>
-        <div className="flex items-center gap-4">
-          <button
-            onClick={() => setPlaying((p) => !p)}
-            aria-label={playing ? "pausar" : "tocar"}
-            className="skin skin-main skin-press grid size-10 cursor-pointer place-items-center"
-          >
-            {playing ? <Pause className="size-4" weight="fill" /> : <Play className="size-4 translate-x-px" weight="fill" />}
-          </button>
-          <span className="pix text-[22px] leading-none tabular">
-            {clockTime(time)} <span className="text-chrome-mute">/ {clockTime(total)}</span>
-          </span>
-          {chapter && <span className="truncate text-[12.5px] text-chrome-mute max-sm:hidden">· {chapter.title}</span>}
-          <span className="ml-auto flex items-center gap-4">
-            <button
-              onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
-              className="pix skin skin-plain skin-press h-9 cursor-pointer px-3 text-[20px] leading-none tabular"
-              aria-label="velocidade"
+        <div>
+          <Pipes>
+            <TextButton onClick={() => setPlaying((p) => !p)}>{playing ? "pausar" : "tocar"}</TextButton>
+            <span className="tabular">
+              {clockTime(time)} / {clockTime(total)}
+            </span>
+            <TextButton
+              onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]!)}
+              aria-label={`velocidade: ${speed}`}
+              className="tabular"
             >
               {String(speed).replace(".", ",")}×
-            </button>
-            <button
-              onClick={() => frame.current?.requestFullscreen?.()}
-              className="skin skin-plain skin-press grid size-9 cursor-pointer place-items-center"
-              aria-label="tela cheia"
-            >
-              <Maximize className="size-3.5" />
-            </button>
-          </span>
+            </TextButton>
+            <TextButton onClick={() => frame.current?.requestFullscreen?.()}>tela cheia</TextButton>
+          </Pipes>
+          {chapter && <span className="text-mute max-sm:hidden"> | {chapter.title}</span>}
         </div>
       </div>
     </div>

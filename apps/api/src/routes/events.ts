@@ -158,7 +158,6 @@ export const events = new Hono<Ctx>()
     await c.env.DB.batch([
       c.env.DB.prepare("DELETE FROM events WHERE id = ?").bind(c.req.param("id")),
       c.env.DB.prepare("DELETE FROM rooms WHERE id = ?").bind(row.room_id),
-      c.env.DB.prepare("UPDATE platform SET room_id = NULL WHERE room_id = ?").bind(row.room_id),
     ]);
     return c.body(null, 204);
   })

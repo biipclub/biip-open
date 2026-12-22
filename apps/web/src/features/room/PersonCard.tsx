@@ -1,17 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Fire, GithubLogo, Hammer, Microphone, ShieldStar, X } from "@phosphor-icons/react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { Fire, Hammer, Microphone } from "@phosphor-icons/react";
+import { Fragment, useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { subBadge, subMonths, subSays, type Badge, type PersonCard as PersonCardInfo, type PublicUser } from "@connect/shared";
 import { DevTag, HostTag, SeoTag, SubBadge } from "../../components/SubBadge";
 import { personCardQuery } from "../../lib/queries";
 import { Avatar } from "../../components/Avatar";
-import { Href } from "../../components/Href";
-import { pose } from "../../components/clay";
-import { useNotch } from "../../components/notch";
 import { Tickets, ticketsOf } from "./Tickets";
 
+// Nomes coloridos no chat, como numa plataforma de live: cada pessoa sempre com a mesma cor.
+// A paleta (--name-0…9) muda com o tema pra continuar legível no claro e no escuro.
 export function colorOf(user: Pick<PublicUser, "id">) {
   let h = 0;
   for (const ch of user.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -19,11 +18,13 @@ export function colorOf(user: Pick<PublicUser, "id">) {
 }
 
 const RANK: Partial<Record<Badge, { n: number; bg: string }>> = {
-  top1: { n: 1, bg: "#f0c35a" },
-  top2: { n: 2, bg: "#c8ccd2" },
-  top3: { n: 3, bg: "#d48b5c" },
+  top1: { n: 1, bg: "#ffcc00" },
+  top2: { n: 2, bg: "#c8c8be" },
+  top3: { n: 3, bg: "#e6e6dd" },
 };
 
+/** Os seloszinhos antes do nome: cargo no club, ranking da semana, sequência de presença, host da sala. */
+/** Selo com balão no hover (fixo na tela, pra não ser cortado pela rolagem do chat). */
 function Seal({
   label,
   className,
@@ -49,7 +50,7 @@ function Seal({
         createPortal(
           <span
             role="tooltip"
-            className="pointer-events-none fixed z-[95] -translate-x-1/2 -translate-y-full rounded-[6px] bg-[#f4f1ea] px-2 py-1 text-[12.5px] font-semibold whitespace-nowrap text-[#151412] shadow-[0_6px_20px_rgb(0_0_0/0.35)]"
+            className="pointer-events-none fixed z-[95] -translate-x-1/2 -translate-y-full rounded-[6px] bg-white px-2 py-1 text-[12.5px] font-semibold whitespace-nowrap text-[#151412] shadow-[0_6px_20px_rgb(0_0_0/0.35)]"
             style={{ left: at.left + at.width / 2, top: at.top - 6 }}
           >
             {label}
@@ -149,6 +150,7 @@ const set = (v: Shown | null) => {
   listeners.forEach((l) => l());
 };
 
+/** Abre o cartão da pessoa ao lado de onde a foto/nome foi clicado. */
 export const showPerson = (user: PublicUser, el: Element, badges: Badge[] = []) => set({ user, badges, at: el.getBoundingClientRect() });
 
 const WIDTH = 340;
@@ -172,6 +174,7 @@ export function PersonCardHost() {
     };
   }, [open]);
 
+  // Do lado esquerdo do chat (como na referência); no celular, centralizado.
   const place = (at: DOMRect) => {
     const phone = window.innerWidth < 640;
     const left = phone ? (window.innerWidth - WIDTH) / 2 : Math.max(12, at.left - WIDTH - 14);
@@ -192,8 +195,7 @@ export function PersonCardHost() {
             animate={{ opacity: 1, scale: 1, x: 0 }}
             exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.12 } }}
             transition={{ type: "spring", stiffness: 460, damping: 34 }}
-            data-theme="dark"
-            className="arena-chrome fixed z-[71]"
+            className="fixed z-[71]"
             style={{ width: WIDTH, ...place(open.at) }}
           >
             <Card user={open.user} badges={open.badges} onClose={() => set(null)} />
@@ -217,7 +219,7 @@ function Card({ user, badges: given, onClose }: { user: PublicUser; badges: Badg
   return <PersonCardView user={user} badges={badges} info={info} onClose={onClose} />;
 }
 
-function PersonCardView({
+export function PersonCardView({
   user,
   badges,
   info,
@@ -228,115 +230,53 @@ function PersonCardView({
   info: PersonCardInfo | undefined;
   onClose: () => void;
 }) {
-  const color = colorOf(user);
-  const top = badges.find((b) => RANK[b]);
-  const { box, top: tab, end, d } = useNotch(0, 0);
   const stats = [
     ["no club", info ? since.format(new Date(info.joinedAt)).replace(" de ", " ").replace(".", "") : "…"],
     ["projetos", info ? String(info.projects) : "…"],
     ["sequência", info ? (info.streak ? `${info.streak} sem.` : "—") : "…"],
   ];
   return (
-    <div ref={box} className="relative isolate text-text">
-      <svg aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 size-full overflow-visible">
-        <path d={d} className="fill-card" />
-      </svg>
-      <div className="relative overflow-hidden" style={{ clipPath: d ? `path('${d}')` : undefined }}>
-        <div className="relative h-[128px]">
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 opacity-60"
-            style={{
-              background: "radial-gradient(75% 95% at 76% 20%, color-mix(in oklab, var(--color-accent) 55%, transparent), transparent 74%)",
-            }}
-          />
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 [mask-image:radial-gradient(ellipse_60%_80%_at_75%_35%,#000_10%,transparent_70%)] opacity-80"
-            style={{ backgroundImage: "radial-gradient(var(--dot) 0.6px, transparent 0.95px)", backgroundSize: "5px 5px" }}
-          />
-          <img
-            src={pose(user.pose === "waving" ? "celebrating" : "waving")}
-            alt=""
-            draggable={false}
-            className="absolute right-6 -bottom-4 h-[124px] w-auto [mask-image:linear-gradient(to_top,transparent_8%,#000_58%)]"
-          />
-          <button
-            onClick={onClose}
-            aria-label="fechar"
-            className="absolute top-3 right-3 grid size-8 press place-items-center rounded-full bg-fill text-mute ring-[1.5px] ring-line-strong hover:text-text"
-          >
-            <X weight="bold" className="size-3.5" />
-          </button>
-        </div>
-
-        <div className="relative -mt-11 grid gap-4 px-5 pb-[66px]">
-          <span className="w-fit rounded-full bg-card p-1" style={{ boxShadow: `inset 0 0 0 2px ${color}` }}>
-            <Avatar user={user} size="lg" />
+    <div className="grid gap-3 border border-line-strong bg-canvas pb-3 text-[12px] text-text">
+      <header className="flex items-center justify-between bg-accent px-3 py-1 text-[13px] text-black">
+        <b>@{user.handle}</b>
+        <button type="button" onClick={onClose} className="hover:underline pointer-coarse:py-2">
+          fechar
+        </button>
+      </header>
+      <div className="flex items-start gap-3 px-3">
+        <Avatar user={user} size="lg" />
+        <div className="grid min-w-0 gap-1">
+          <b className="text-[13px] wrap-anywhere">{user.name}</b>
+          <span className="flex flex-wrap items-center gap-1.5">
+            <Badges user={user} badges={badges} size={16} />
           </span>
-          <div className="grid gap-1.5">
-            <b className="display text-[22px] leading-tight font-semibold [overflow-wrap:anywhere]">{user.name}</b>
-            <span className="flex flex-wrap items-center gap-1.5">
-              <Badges user={user} badges={badges} size={18} />
-            </span>
-            {user.bio && <p className="line-clamp-2 text-[13px] leading-snug text-mute">{user.bio}</p>}
-          </div>
-          <dl className="grid grid-cols-3 gap-2">
-            {stats.map(([k, v]) => (
-              <div key={k} className="grid gap-0.5 rounded-[16px] bg-well px-3 py-2.5 ring-[1.5px] ring-line">
-                <dt className="text-[11.5px] text-mute">{k}</dt>
-                <dd className="text-[14px] font-semibold tabular">{v}</dd>
-              </div>
-            ))}
-          </dl>
-          {info && ticketsOf(info.stickers ?? []).length > 0 && (
-            <div className="grid gap-2">
-              <span className="text-[11.5px] text-mute">presenças</span>
-              <Tickets stickers={info.stickers} width={88} className="gap-1.5" />
-            </div>
-          )}
+          {user.bio && <p className="line-clamp-3">{user.bio}</p>}
         </div>
       </div>
-      <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible">
-        <path d={d} fill="none" className="stroke-line-strong" strokeWidth={1.5} />
-      </svg>
-
-      <span ref={tab} className="absolute top-0 left-0 flex h-9 items-center gap-1.5 pr-1 pl-1 text-[12.5px] font-semibold text-mute">
-        {top ? (
-          <>
-            <Badges user={{ ...user, role: "member" }} badges={[top]} size={14} /> top {RANK[top]!.n} da semana
-          </>
-        ) : user.role !== "member" ? (
-          <>
-            <ShieldStar weight="fill" className="size-3.5 text-accent-ink dark:text-accent" />
-            {user.role === "host" ? "host" : user.role === "admin" ? "admin" : "moderação"}
-          </>
-        ) : (
-          <>@{user.handle}</>
-        )}
-      </span>
-      <span ref={end} className="absolute right-0 bottom-0 flex h-11 items-center gap-2 pl-1">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 px-3">
+        {stats.map(([k, v]) => (
+          <Fragment key={k}>
+            <dt className="text-mute">{k}:</dt>
+            <dd className="tabular">{v}</dd>
+          </Fragment>
+        ))}
         {user.github && (
-          <a
-            href={`https://github.com/${user.github}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            title={`github.com/${user.github}`}
-            className="grid size-11 press place-items-center rounded-full bg-fill hover:bg-well"
-          >
-            <GithubLogo weight="bold" className="size-[18px]" />
-          </a>
+          <>
+            <dt className="text-mute">github:</dt>
+            <dd>
+              <a href={`https://github.com/${user.github}`} target="_blank" rel="noopener noreferrer" className="underline">
+                {user.github}
+              </a>
+            </dd>
+          </>
         )}
-        <Href
-          href={`/gente/${user.handle}`}
-          onClick={onClose}
-          className="group flex h-11 press items-center gap-2 rounded-full bg-accent px-5 text-[14px] font-semibold text-on-accent hover:brightness-105"
-        >
-          ver perfil
-          <ArrowRight weight="bold" className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-        </Href>
-      </span>
+      </dl>
+      {info && ticketsOf(info.stickers ?? []).length > 0 && (
+        <div className="grid gap-1 px-3">
+          <span className="text-mute">presenças:</span>
+          <Tickets stickers={info.stickers} width={88} className="gap-1.5" />
+        </div>
+      )}
     </div>
   );
 }

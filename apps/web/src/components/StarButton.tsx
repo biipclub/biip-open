@@ -36,7 +36,7 @@ export function StarButton({
       onClick={toggle}
       aria-pressed={on}
       aria-label={on ? `tirar estrela de ${project.name}` : `dar estrela pra ${project.name}`}
-      className={`relative inline-flex press items-center rounded-full font-medium ${size === "sm" ? "h-8 text-[12.5px]" : "h-9 text-[13.5px]"} ${on ? "bg-accent-soft text-accent-ink" : "bg-fill text-text hover:bg-fill-hover"} ${className}`}
+      className={`relative inline-flex items-center rounded-full font-medium press ${size === "sm" ? "h-8 text-[12.5px]" : "h-9 text-[13.5px]"} ${on ? "bg-accent-soft text-accent-ink" : "bg-fill text-text hover:bg-fill-hover"} ${className}`}
     >
       <span className={`relative flex items-center gap-1.5 pl-3 ${compact ? "pr-1" : "pr-2.5"}`}>
         <motion.span

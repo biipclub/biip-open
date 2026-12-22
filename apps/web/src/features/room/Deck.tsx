@@ -133,22 +133,22 @@ export function DeckPanel({
       <div className="flex justify-center gap-4 rounded-[12px] bg-chrome-fill px-4 py-3">
         <Fader
           label="Música"
-          color="#5cc8ff"
+          color="#828282"
           value={music?.volume ?? 0.35}
           onSet={(volume) => send({ t: "music", volume, track: music?.track ?? "lofi", playing: music?.playing ?? false })}
         />
-        <Fader label="Pads" color="#f0c35a" value={state.padVolume ?? 0.8} onSet={(volume) => send({ t: "pad:volume", volume })} />
+        <Fader label="Pads" color="#ffcc00" value={state.padVolume ?? 0.8} onSet={(volume) => send({ t: "pad:volume", volume })} />
       </div>
 
       <div className="grid content-start gap-3">
         <div className="grid gap-2 rounded-[12px] bg-chrome-fill p-3">
           <span className="flex items-center justify-between gap-2">
             <b className="flex items-center gap-1.5 text-[12.5px] font-semibold">
-              <MusicNotes weight="fill" className="size-4 text-[#5cc8ff]" /> Música de fundo
+              <MusicNotes weight="fill" className="size-4 text-accent-ink" /> Música de fundo
             </b>
             <button
               onClick={() => send({ t: "music", track: music?.track ?? "lofi", playing: !music?.playing })}
-              className={`flex h-8 press items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold ${music?.playing ? "bg-[#5cc8ff] text-black" : "bg-chrome-hover"}`}
+              className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold press ${music?.playing ? "bg-accent text-black" : "bg-chrome-hover"}`}
             >
               {music?.playing ? <Pause weight="fill" className="size-3.5" /> : <Play weight="fill" className="size-3.5" />}
               {music?.playing ? "Tocando" : "Tocar"}
@@ -160,13 +160,13 @@ export function DeckPanel({
                 key={t.id}
                 onClick={() => send({ t: "music", track: t.id, playing: true })}
                 aria-pressed={music?.track === t.id}
-                className={`h-8 press rounded-[8px] text-[12.5px] font-medium ${music?.track === t.id ? "bg-[#5cc8ff]/20 text-[#5cc8ff] ring-1 ring-[#5cc8ff]/60" : "bg-chrome-hover"}`}
+                className={`h-8 rounded-[8px] text-[12.5px] font-medium press ${music?.track === t.id ? "bg-accent-soft ring-1 ring-accent" : "bg-chrome-hover"}`}
               >
                 {t.label}
               </button>
             ))}
             <label
-              className={`col-span-2 flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] text-[12.5px] font-medium ${uploaded ? "bg-[#5cc8ff]/20 text-[#5cc8ff] ring-1 ring-[#5cc8ff]/60" : "bg-chrome-hover"}`}
+              className={`col-span-2 flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] text-[12.5px] font-medium ${uploaded ? "bg-accent-soft ring-1 ring-accent" : "bg-chrome-hover"}`}
             >
               <UploadSimple className="size-3.5" /> {uploading ? "Subindo…" : uploaded ? "Sua música (trocar)" : "Subir sua música (mp3)"}
               <input
@@ -195,14 +195,14 @@ export function DeckPanel({
 
         <div className="grid gap-2 rounded-[12px] bg-chrome-fill p-3">
           <b className="flex items-center gap-1.5 text-[12.5px] font-semibold">
-            <Sparkle weight="fill" className="size-4 text-signal" /> Transições
+            <Sparkle weight="fill" className="size-4 text-accent-ink" /> Transições
           </b>
           <div className="grid grid-cols-3 gap-1.5">
             {FX.map((f) => (
               <button
                 key={f.id}
                 onClick={() => send({ t: "fx", id: f.id })}
-                className="h-8 press rounded-[8px] bg-chrome-hover text-[12.5px] font-medium hover:brightness-110"
+                className="h-8 rounded-[8px] bg-chrome-hover text-[12.5px] font-medium press hover:brightness-110"
               >
                 {f.label}
               </button>
@@ -212,7 +212,7 @@ export function DeckPanel({
                 key={s.id}
                 onClick={() => send({ t: "scene", id: state.scene?.id === s.id ? null : s.id })}
                 aria-pressed={state.scene?.id === s.id}
-                className={`h-8 press rounded-[8px] text-[12.5px] font-medium ${state.scene?.id === s.id ? "bg-signal text-signal-ink" : "bg-chrome-hover"}`}
+                className={`h-8 rounded-[8px] text-[12.5px] font-medium press ${state.scene?.id === s.id ? "bg-signal text-signal-ink" : "bg-chrome-hover"}`}
               >
                 {s.label}
               </button>
@@ -226,10 +226,10 @@ export function DeckPanel({
         </div>
       </div>
 
-      <div className="grid content-start gap-2 rounded-[12px] bg-[#0d0c0b] p-3 text-white ring-1 ring-chrome-line md:col-span-2">
+      <div className="grid content-start gap-2 rounded-[12px] bg-chrome-fill p-3 ring-1 ring-chrome-line md:col-span-2">
         <span className="flex items-center justify-between text-[12.5px] font-semibold">
           Sons{" "}
-          <span className="text-[11px] font-normal text-white/55">
+          <span className="text-[11px] font-normal text-mute">
             segura pra tocar · teclas {PADS.map((p) => p.key.toUpperCase()).join(" ")}
           </span>
         </span>

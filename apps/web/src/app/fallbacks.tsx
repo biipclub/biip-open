@@ -24,7 +24,7 @@ export function RouteError({ error }: ErrorComponentProps) {
           <Button tone="primary" onClick={() => (stale ? location.reload() : router.invalidate())}>
             tentar de novo
           </Button>
-          <Button tone="plain" onClick={() => go("/arena")}>
+          <Button tone="plain" onClick={() => go("/")}>
             ir pro início
           </Button>
         </span>

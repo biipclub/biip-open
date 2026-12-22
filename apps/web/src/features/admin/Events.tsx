@@ -1,50 +1,45 @@
-import { PencilSimple, Play, Plus } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { ConnectEvent, Platform } from "@connect/shared";
+import { Item, Pipes, TextButton } from "../../components/Hn";
 import { PixelButton } from "../../components/PixelButton";
 import { NewEvent } from "../home/NewEvent";
 import { whenOf } from "../home/when";
 
-/** Todos os eventos marcados: marcar, editar, apagar (dentro do editar) e começar qualquer um. */
-export function Events({
-  events,
-  open,
-  onStart,
-}: {
-  events: ConnectEvent[];
-  open: Platform["open"];
-  onStart: (event: ConnectEvent) => void;
-}) {
+/** Todos os eventos marcados: marcar, editar e apagar (dentro do editar). */
+export function Events({ events, open }: { events: ConnectEvent[]; open: Platform["open"] }) {
   const [form, setForm] = useState<ConnectEvent | "new" | null>(null);
   return (
-    <div className="overflow-y-auto px-6 pt-1 pb-10">
-      <PixelButton size="sm" tone="gold" icon={Plus} onClick={() => setForm("new")}>
+    <div className="overflow-y-auto px-2 py-3">
+      <PixelButton size="sm" className="mb-4 ml-1" onClick={() => setForm("new")}>
         Marcar evento
       </PixelButton>
       {events.length ? (
-        <ul className="mt-5 grid">
-          {events.map((e) => (
-            <li key={e.id} className="flex items-center gap-4 border-t-4 border-chrome-line py-4">
-              <span className="grid min-w-0 flex-1 gap-1 leading-tight">
-                <b className="text-[17px] font-bold">{e.title}</b>
-                <span className="text-[14px] font-medium text-chrome-mute">
-                  {open?.roomId === e.roomId ? "Aberto agora" : whenOf(e)}
+        <ol>
+          {events.map((e, i) => (
+            <Item
+              key={e.id}
+              n={i + 1}
+              link={(arrow) => (
+                <TextButton className="text-left" onClick={() => setForm(e)}>
+                  {arrow}
+                  {e.title}
+                </TextButton>
+              )}
+            >
+              <Pipes>
+                <span>
+                  {open?.roomId === e.roomId ? "ao vivo agora" : whenOf(e)}
                   {e.weekly && ", toda semana"}
                 </span>
-              </span>
-              {!open && (
-                <PixelButton size="sm" tone="gold" icon={Play} aria-label={`Começar ${e.title}`} onClick={() => onStart(e)}>
-                  <span className="max-sm:sr-only">Começar</span>
-                </PixelButton>
-              )}
-              <PixelButton size="sm" icon={PencilSimple} aria-label={`Editar ${e.title}`} onClick={() => setForm(e)}>
-                <span className="max-sm:sr-only">Editar</span>
-              </PixelButton>
-            </li>
+                <TextButton aria-label={`Editar ${e.title}`} onClick={() => setForm(e)}>
+                  editar
+                </TextButton>
+              </Pipes>
+            </Item>
           ))}
-        </ul>
+        </ol>
       ) : (
-        <p className="mt-6 text-[15px] font-medium">Nenhum evento marcado.</p>
+        <p className="px-1 text-[13px]">Nenhum evento marcado.</p>
       )}
       {form && <NewEvent open onClose={() => setForm(null)} event={form === "new" ? undefined : form} />}
     </div>

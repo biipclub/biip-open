@@ -1,6 +1,6 @@
 import type { Peer } from "@connect/shared";
 import { CLAY, pose } from "../../components/clay";
-import { faceOf } from "../../lib/face";
+import { PERSON } from "../../lib/face";
 import type { Media, Quality } from "./media";
 
 export interface Recorder {
@@ -155,16 +155,16 @@ function tile(c: CanvasRenderingContext2D, r: Box, p: Peer, v: HTMLVideoElement 
     c.globalAlpha = 0.18;
     c.fillRect(r.x, r.y, r.w, r.h);
     c.globalAlpha = 1;
-    const face = img(faceOf(p.user), pose(p.user.pose));
+    const face = img(PERSON, pose(p.user.pose));
     const side = Math.min(r.w, r.h) * 0.46;
     if (face.complete && face.naturalWidth) c.drawImage(face, r.x + (r.w - side) / 2, r.y + (r.h - side) / 2, side, side);
   }
   const name = p.user.name.split(" ")[0].toLowerCase();
   c.fillStyle = "rgba(18,17,15,0.8)";
-  c.fillRect(r.x + 8, r.y + r.h - 32, Math.min(r.w - 16, 12 + name.length * 8.5), 24);
+  c.fillRect(r.x + 8, r.y + 8, Math.min(r.w - 16, 12 + name.length * 8.5), 24);
   c.fillStyle = "#f1ece2";
   c.font = "600 14px 'Archivo Variable', sans-serif";
-  c.fillText(name, r.x + 14, r.y + r.h - 15);
+  c.fillText(name, r.x + 14, r.y + 25);
   c.restore();
 }
 

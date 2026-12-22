@@ -24,6 +24,8 @@ export const joinCall = (roomId: string) => set({ roomId, left: null });
 export const leaveCall = (left: Left | null) => set({ roomId: null, left });
 export const forgetCall = () => set({ left: null });
 
+export const getCall = () => state;
+
 export const useCall = () =>
   useSyncExternalStore(
     (l) => {

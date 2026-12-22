@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
+import type { Icon as Glyph } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 
 interface Props {
@@ -48,5 +49,30 @@ export function Popover({ trigger, children, align = "end", side = "bottom", cla
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+export function MenuItem({
+  icon: Icon,
+  children,
+  onClick,
+  danger,
+  hint,
+}: {
+  icon?: Glyph;
+  children: React.ReactNode;
+  onClick?: () => void;
+  danger?: boolean;
+  hint?: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-[13.5px] transition-colors hover:bg-accent hover:text-on-accent ${danger ? "text-danger" : ""}`}
+    >
+      {Icon && <Icon className="size-4 shrink-0 opacity-80" />}
+      <span className="flex-1 truncate">{children}</span>
+      {hint && <span className="text-[12px] opacity-60">{hint}</span>}
+    </button>
   );
 }

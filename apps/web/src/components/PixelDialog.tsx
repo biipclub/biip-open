@@ -1,22 +1,13 @@
-import { X } from "@phosphor-icons/react";
 import { useEffect, useRef, type ReactNode } from "react";
-import { INK, PIXEL_FONT } from "../features/start/pixel";
-import { Laurels } from "./Laurels";
-import { PixelButton } from "./PixelButton";
 
+/** Janela simples: faixa amarela e o conteúdo. Monta aberta; Esc, fechar e clicar fora fecham. O filho decide o que rola. */
 export function PixelDialog({
   title,
-  icon,
-  laurels,
-  themed = false,
   width,
   onClose,
   children,
 }: {
   title: string;
-  icon?: ReactNode;
-  laurels?: boolean;
-  themed?: boolean;
   width: number;
   onClose: () => void;
   children: ReactNode;
@@ -31,22 +22,15 @@ export function PixelDialog({
       aria-label={title}
       onClose={onClose}
       onPointerDown={(e) => e.target === dialog.current && dialog.current.close()}
-      className={`${themed ? "" : "arena-paper"} m-auto max-w-none overflow-visible bg-transparent p-0 text-left backdrop:bg-black/65`}
-      style={{ color: themed ? "var(--plate-ink)" : INK, width: `min(${width}px, calc(100vw - 32px))` }}
+      className="m-auto max-w-none border border-line-strong bg-canvas p-0 text-left text-text backdrop:bg-black/40"
+      style={{ width: `min(${width}px, calc(100vw - 16px))` }}
     >
-      {laurels && <Laurels />}
-      <div className={`skin ${themed ? "skin-plate" : "skin-paper"} grid max-h-[calc(100dvh-48px)] grid-rows-[auto_minmax(0,1fr)]`}>
-        <header className={`flex items-center justify-between gap-4 px-5 pt-5 pb-4 ${laurels ? "sm:px-10" : "sm:px-7"}`}>
-          <h2
-            className="flex items-center gap-3 text-[36px] leading-none [font-variant-ligatures:none] sm:gap-4 sm:text-[46px]"
-            style={{ fontFamily: PIXEL_FONT }}
-          >
-            {icon}
-            {title}
-          </h2>
-          <PixelButton size="sm" aria-label="Fechar" onClick={() => dialog.current?.close()}>
-            <X weight="bold" className="size-4" />
-          </PixelButton>
+      <div className="grid max-h-[calc(100dvh-32px)] grid-rows-[auto_minmax(0,1fr)]">
+        <header className="mb-4 flex items-center justify-between gap-4 bg-accent px-3 py-1.5 text-[14px] text-black">
+          <h2 className="font-bold">{title}</h2>
+          <button type="button" onClick={() => dialog.current?.close()} className="hover:underline pointer-coarse:py-2">
+            fechar
+          </button>
         </header>
         {children}
       </div>

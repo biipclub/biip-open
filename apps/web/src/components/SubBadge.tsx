@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { MagnifyingGlass, Microphone, TerminalWindow } from "@phosphor-icons/react";
 import { subSays } from "@connect/shared";
 
-interface Tone {
+export interface Tone {
   n: number;
   name: string;
   color: string;
@@ -24,9 +24,11 @@ const PALETTE: [string, string][] = [
   ["safira", "#3557d6"],
 ];
 
-const TONES: Tone[] = PALETTE.map(([name, color], i) => ({ n: i + 1, name, color }));
+export const TONES: Tone[] = PALETTE.map(([name, color], i) => ({ n: i + 1, name, color }));
 
-const toneOf = (months: number) => TONES[(Math.max(1, months) - 1) % TONES.length];
+export const FOUNDER = "#e4b156";
+
+export const toneOf = (months: number) => TONES[(Math.max(1, months) - 1) % TONES.length];
 
 export function Glare({ id, width, height, delay }: { id: string; width: number; height: number; delay: number }) {
   const still = useReducedMotion();
@@ -135,7 +137,7 @@ export function DevTag({ size = 16 }: { size?: number }) {
   return (
     <span
       aria-label="Dev do biip club"
-      className="relative isolate inline-flex shrink-0 items-center overflow-hidden rounded-full font-mono leading-none font-bold shadow-[0_0_0_var(--ring)_#fffdf7] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.14)]"
+      className="relative isolate inline-flex shrink-0 items-center overflow-hidden rounded-full font-mono leading-none font-bold shadow-[0_0_0_var(--ring)_var(--canvas)]"
       style={{
         height: size,
         gap: size * 0.2,
@@ -175,7 +177,7 @@ export function SeoTag({ size = 16 }: { size?: number }) {
   return (
     <span
       aria-label="SEO Student"
-      className="relative isolate inline-flex shrink-0 items-center overflow-hidden rounded-full leading-none font-bold tracking-tight shadow-[0_0_0_var(--ring)_#fffdf7] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.14)]"
+      className="relative isolate inline-flex shrink-0 items-center overflow-hidden rounded-full leading-none font-bold tracking-tight shadow-[0_0_0_var(--ring)_var(--canvas)]"
       style={{
         height: size,
         gap: size * 0.2,
@@ -223,7 +225,7 @@ export function HostTag({ size = 16, color = SEO }: { size?: number; color?: str
   return (
     <span
       aria-label="Host da Quinta Convida"
-      className="relative isolate inline-flex shrink-0 items-center overflow-hidden rounded-full leading-none font-extrabold uppercase shadow-[0_0_0_var(--ring)_#fffdf7] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.14)]"
+      className="relative isolate inline-flex shrink-0 items-center overflow-hidden rounded-full leading-none font-extrabold uppercase shadow-[0_0_0_var(--ring)_var(--canvas)]"
       style={{
         height: size,
         gap: size * 0.18,

@@ -1,47 +1,36 @@
 import type { Icon as Glyph } from "@phosphor-icons/react";
 import type { ButtonHTMLAttributes } from "react";
-import { Art } from "./Art";
-import type { ArtName } from "./pixelArt";
 
+/** `cream` é o botão cinza comum; os outros dois são a ação principal. */
 const TONE = {
-  cream: "skin-plain",
-  wine: "skin-main",
-  gold: "skin-gold",
+  cream: "border-btn-line bg-btn text-text not-disabled:hover:bg-btn-hover",
+  wine: "border-[#a67c00] bg-accent text-black not-disabled:hover:bg-accent-hover",
+  gold: "border-[#a67c00] bg-accent text-black not-disabled:hover:bg-accent-hover",
 };
 
-const SIZE = {
-  sm: "h-9 gap-1.5 px-4 text-[20px]",
-  md: "h-11 gap-2 px-4 text-[22px]",
-  lg: "h-14 gap-3 px-8 text-[26px] sm:h-16 sm:text-[28px]",
-};
+const SIZE = { sm: "min-h-7 px-2.5 py-1 text-[12px]", md: "min-h-8 px-3 py-1 text-[13px]", lg: "min-h-9 px-4 py-1.5 text-[14px]" };
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   tone?: keyof typeof TONE;
   size?: keyof typeof SIZE;
+  /** Só aparece quando o botão não tem texto. */
   icon?: Glyph;
-  art?: ArtName;
+  /** Abre em outra aba. */
   href?: string;
 };
 
-export function PixelButton({ tone = "cream", size = "md", icon: Icon, art, href, className = "", children, ...rest }: Props) {
-  const look = {
-    className: `skin skin-press flex shrink-0 cursor-pointer items-center justify-center pix leading-none whitespace-nowrap disabled:cursor-default disabled:opacity-60 ${TONE[tone]} ${SIZE[size]} ${className}`,
-  };
-  const inner = (
-    <>
-      {art && <Art name={art} className="-ml-1" />}
-      {Icon && <Icon weight="fill" className="size-[18px] shrink-0" />}
-      {children}
-    </>
-  );
+/** Botão simples, com cara de formulário. */
+export function PixelButton({ tone = "cream", size = "md", icon: Icon, href, className = "", children, ...rest }: Props) {
+  const look = `inline-flex shrink-0 items-center justify-center gap-1.5 border whitespace-nowrap disabled:opacity-55 pointer-coarse:min-h-10 ${TONE[tone]} ${SIZE[size]} ${className}`;
+  const inner = children ?? (Icon && <Icon weight="bold" className="size-4" />);
   if (href)
     return (
-      <a href={href} target="_blank" rel="noreferrer" {...look}>
+      <a href={href} target="_blank" rel="noreferrer" aria-label={rest["aria-label"]} className={look}>
         {inner}
       </a>
     );
   return (
-    <button type="button" {...look} {...rest}>
+    <button type="button" className={look} {...rest}>
       {inner}
     </button>
   );

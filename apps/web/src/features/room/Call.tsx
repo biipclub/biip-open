@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import {
-  ArrowLeft,
   ArrowsOutSimple,
   ShareNetwork,
   ChatCircle,
@@ -31,7 +30,7 @@ import { Avatar } from "../../components/Avatar";
 import { RoundButton } from "../../components/Button";
 import { useNow } from "../../components/Clock";
 import { Notes, notify } from "../../components/Island";
-import { PixelButton } from "../../components/PixelButton";
+import { Pipes, TextButton, ThemeButton } from "../../components/Hn";
 import { FocusBar, FocusIsland } from "./Focus";
 import { Board } from "./Board";
 import { joinCall, leaveCall } from "./active";
@@ -55,10 +54,7 @@ import { takeDraft } from "./draft";
 import { useRoom } from "./store";
 import { ScreenTile, Speakers, Tile, useHeld } from "./Tile";
 import { useRecording } from "./useRecording";
-import { Colosseum } from "../start/Colosseum";
 import { PIXEL_FONT } from "../start/pixel";
-import { SkyButton } from "../start/SkyButton";
-import { useWeather } from "../start/useWeather";
 
 const MIC_FAILURE = {
   denied: "O navegador bloqueou o microfone. Clica no cadeado ao lado do endereço, libera o microfone e tenta de novo.",
@@ -75,14 +71,15 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
   const [media, setMedia] = useState<Media | null>(null);
   const local = useMediaState(media);
   const { view, send, markRead } = useRoom(roomId, user, true);
+  // O tema pode mudar ao vivo pelo painel da moderação.
   const title = view.state?.title ?? room?.title ?? "sala";
   const [sideOpen, setSideOpen] = useState(true);
   const [draft] = useState(() => takeDraft(roomId));
-  const { weather } = useWeather();
   const [page, setPage] = useState(0);
   const joinedAt = useRef(Date.now());
   const stage = useRef<HTMLElement>(null);
   const full = useFullscreen(stage);
+  // Em tela cheia o painel lateral fica de fora: o chat vem junto, flutuando (dá pra esconder).
   const [floatChat, setFloatChat] = useState(true);
   const [donating, setDonating] = useState(false);
   const [sponsoring, setSponsoring] = useState(false);
@@ -95,6 +92,7 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
     spokeAt.current.set(peerId, Date.now());
     bumpSpoke();
   }, []);
+  // Pinados, depois quem fala/compartilha, depois câmera aberta, depois o resto — cada um parado no seu lugar (ver arrange).
   const pinned = view.state?.pinned;
   const order = useRef<string[]>([]);
   const peers = useMemo(() => {
@@ -135,6 +133,8 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
     };
   }, []);
 
+  // Cada welcome é uma conexão nova com a sala (inclusive depois de cair): o servidor só sabe das
+  // faixas e do mic/câmera se a gente contar de novo. Sem isso, quem reconecta some pros outros.
   const joined = useRef(false);
   useEffect(() => {
     if (!view.self || !media) return;
@@ -194,6 +194,7 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
     if (view.ended) leave();
   }, [view.ended]);
 
+  // A sala saiu do ar e mandou todo mundo pra outra: troca de call direto, sem passar pela tela de saída.
   useEffect(() => {
     const to = view.movedTo;
     if (!to || to === roomId) return;
@@ -213,6 +214,7 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
     leave();
   }, [view.kicked]);
 
+  // A moderação (pelo Call Manager) mandou este navegador gravar, pausar, retomar ou parar.
   useEffect(() => {
     const cmd = view.recordCmd;
     if (!cmd) return;
@@ -225,6 +227,7 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
     if (view.notice) notify(`📣 ${view.notice.text}`, "info", undefined, 8000);
   }, [view.notice?.at]);
 
+  // Mute forçado pela moderação: desliga o mic local e avisa.
   const mutedSeen = useRef(0);
   useEffect(() => {
     if (view.muted === mutedSeen.current) return;
@@ -235,8 +238,9 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
 
   const expand = () => navigate({ to: "/sala/$roomId", params: { roomId } });
   const shrink = () => {
+    // A página inicial já é a call, então quem minimiza vai pras gravações.
     queryClient.invalidateQueries({ queryKey: keys.rooms });
-    navigate({ to: "/arena" });
+    navigate({ to: "/gravacoes" });
   };
 
   if (mini)
@@ -256,21 +260,17 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
   const status = desk ? (
     <FocusIsland focus={state?.focus ?? null} now={now} />
   ) : (
-    <span className="flex h-9 items-center gap-2 px-4 text-[14px] font-medium whitespace-nowrap">
-      <span className="flex items-center gap-2 font-bold text-[#ff8a7a]">
-        <i className="live-dot size-2 bg-signal-stop" /> Ao vivo
-      </span>
+    <span className="whitespace-nowrap">
+      <b>ao vivo</b>
       {state?.recording ? (
-        <span className="flex items-center gap-1.5 text-chrome-mute">
-          · {state.recording.paused ? "gravação pausada" : "gravando"}
-          {!state.recording.paused && <span className="tabular">{clockTime(recFor)}</span>}
-        </span>
+        <span className="tabular"> | {state.recording.paused ? "gravação pausada" : `gravando ${clockTime(recFor)}`}</span>
       ) : (
-        <span className="text-chrome-mute">· {peers.length} na sala</span>
+        <span> | {peers.length} na sala</span>
       )}
     </span>
   );
 
+  // Quem "puxa" a sala no cartão de baixo: host presente, senão quem chegou primeiro.
   const lead = peers.find((p) => state && hosts(p.user, state)) ?? peers[0] ?? null;
   const chatPanel = (
     <LiveChat
@@ -290,7 +290,7 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
       onCollapse={() => setSideOpen(false)}
       onPix={() => setDonating(true)}
       inCall
-      className={wide ? "h-full pixel-frame" : "h-[min(460px,62svh)] pixel-frame"}
+      className={wide ? "h-full" : "h-[min(460px,62svh)] pixel-frame"}
       panels={[
         {
           id: "pessoas",
@@ -309,41 +309,35 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
   );
 
   return (
-    <div data-theme="dark" className="arena-chrome fixed inset-0 z-[70] flex flex-col overflow-hidden bg-[#431022] text-chrome-text">
-      <div className="absolute inset-0 overflow-hidden">
-        <Colosseum weather={weather} calm />
-      </div>
+    <div className="fixed inset-0 z-[70] flex flex-col overflow-hidden bg-canvas text-text">
       <Speakers peers={peers} self={view.self} media={media} onSpeak={markSpoke} />
       <AudioBlocked />
       <PersonCardHost />
       <DonateSheet roomId={roomId} open={donating} onClose={() => setDonating(false)} />
       <SponsorSheet roomId={roomId} sponsor={state?.sponsor ?? null} open={sponsoring} onClose={() => setSponsoring(false)} />
-      <header className="relative z-20 grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 pt-5 pb-4">
-        <PixelButton icon={ArrowLeft} onClick={shrink} title="voltar pra arena sem sair da call" className="justify-self-start max-sm:px-3">
-          <span className="max-sm:sr-only">Arena</span>
-        </PixelButton>
-        <div className="flex h-11 items-center bg-chrome-fill pixel-frame">{status}</div>
-        <div className="flex items-center gap-4 justify-self-end">
-          <SkyButton />
+      <header className="flex shrink-0 flex-wrap items-center gap-x-1.5 bg-accent px-2 text-[13px] leading-7 text-black">
+        <Pipes>
+          <b>biip.club</b>
+          <TextButton onClick={shrink} title="ver as gravações sem sair da call">
+            gravações
+          </TextButton>
           {me.role === "admin" && (
-            <PixelButton
-              art="coroa"
-              onClick={() => window.open("/admin", "admin")}
-              title="abre a administração em outra aba"
-              className="max-sm:hidden"
-            >
-              <span>Administrar</span>
-            </PixelButton>
+            <TextButton onClick={() => window.open("/admin", "admin")} title="abre a administração em outra aba">
+              administrar
+            </TextButton>
           )}
-        </div>
+          <ThemeButton />
+        </Pipes>
+        <div className="ml-auto">{status}</div>
       </header>
 
       <div className="relative min-h-0 flex-1">
         <div className="flex h-full min-h-0">
           <main className="flex min-w-0 flex-1 flex-col overflow-y-auto text-text">
+            {/* Em tela cheia o fundo da página fica de fora, então o palco leva o dele. */}
             <section ref={stage} className={`@container relative shrink-0 text-text ${full.on ? "bg-chrome" : ""}`}>
               <div
-                className={`relative mx-auto w-full ${full.on ? "h-svh" : "aspect-video max-h-[calc(100svh-180px)] min-h-[320px] max-sm:min-h-[460px]"}`}
+                className={`relative mx-auto w-full ${full.on ? "h-svh" : "aspect-video max-h-[calc(100svh-120px)] min-h-[320px] max-sm:min-h-[460px]"}`}
               >
                 <div
                   className={`absolute inset-x-2 top-12 bottom-[84px] sm:inset-x-4 ${full.on && floatChat ? "sm:right-[min(364px,calc(40vw+24px))]" : ""}`}
@@ -405,7 +399,7 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
                       <button
                         onClick={() => setFloatChat((v) => !v)}
                         aria-pressed={floatChat}
-                        className={`flex h-9 press items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold backdrop-blur-sm ${floatChat ? "bg-chrome-text text-[var(--frame)]" : "bg-chrome-fill text-chrome-text hover:bg-chrome-hover"}`}
+                        className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold backdrop-blur-sm press ${floatChat ? "bg-accent text-black" : "bg-chrome-fill text-chrome-text hover:bg-chrome-hover"}`}
                       >
                         <ChatCircle weight="fill" className="size-4" /> chat
                       </button>
@@ -414,7 +408,7 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
                       onClick={full.toggle}
                       aria-label={full.on ? "sair da tela cheia" : "tela cheia"}
                       title={full.on ? "Sair da tela cheia (Esc)" : "Tela cheia"}
-                      className="grid size-9 press cursor-pointer place-items-center bg-chrome-fill text-chrome-text pixel-frame-sm hover:bg-chrome-hover"
+                      className="grid size-9 cursor-pointer place-items-center bg-chrome-fill text-chrome-text pixel-frame-sm press hover:bg-chrome-hover"
                     >
                       {full.on ? <CornersIn weight="bold" className="size-[18px]" /> : <CornersOut weight="bold" className="size-[18px]" />}
                     </button>
@@ -437,13 +431,13 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
                     {state?.pix && <PixChip roomId={roomId} onOpen={() => setDonating(true)} className="@min-[1000px]:hidden" />}
                   </AnimatePresence>
                   {full.on && state?.recording && (
-                    <span className="flex items-center gap-1.5 bg-chrome-fill px-2.5 py-1 text-[12px] font-semibold text-white tabular">
+                    <span className="flex items-center gap-1.5 bg-chrome-fill px-2.5 py-1 text-[12px] font-semibold tabular">
                       <i className={`size-2 rounded-full ${state.recording.paused ? "bg-signal" : "animate-pulse bg-signal-stop"}`} />
                       {state.recording.paused ? "gravação pausada" : `gravando ${clockTime(recFor)}`}
                     </span>
                   )}
                   {view.status === "lost" && (
-                    <span className="flex items-center gap-1.5 bg-chrome-fill px-3 py-1.5 text-[13px] font-semibold text-[#ff8a7a]">
+                    <span className="flex items-center gap-1.5 bg-chrome-fill px-3 py-1.5 text-[13px] font-semibold text-danger">
                       <WifiSlash className="size-3.5" /> reconectando
                     </span>
                   )}
@@ -474,13 +468,14 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
                         <motion.i
                           animate={{ width: i === page ? 28 : 8 }}
                           transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                          className={`block h-2 rounded-full ${i === page ? "bg-white" : "bg-white/30"}`}
+                          className={`block h-2 rounded-full ${i === page ? "bg-accent" : "bg-line-strong"}`}
                         />
                       </button>
                     ))}
                   </div>
                 )}
 
+                {/* Acima do slide do deck (z-25): os menus dos controles abrem por cima dele. */}
                 <div className="absolute inset-x-3 bottom-3 z-30 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-3 sm:inset-x-4">
                   <div className="hidden justify-self-start @min-[1000px]:block">
                     <AnimatePresence>{state?.pix && <PixTicket roomId={roomId} onOpen={() => setDonating(true)} />}</AnimatePresence>
@@ -508,8 +503,8 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
 
             {!wide && sideOpen && <div className="px-3 pt-3 sm:px-8">{chatPanel}</div>}
 
-            <div className="grid gap-7 px-5 pt-5 pb-8">
-              <div className="flex flex-wrap items-start gap-4 bg-card p-5 pixel-frame">
+            <div className="grid gap-4 px-4 pt-4 pb-6">
+              <div className="flex flex-wrap items-start gap-3 border-t border-line pt-4">
                 <span className="relative shrink-0">
                   {lead ? (
                     <button
@@ -527,13 +522,10 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
                   </span>
                 </span>
                 <div className="grid min-w-0 flex-1 gap-1">
-                  <h1
-                    className="truncate text-[28px] leading-tight font-bold [font-variant-ligatures:none]"
-                    style={{ fontFamily: PIXEL_FONT }}
-                  >
+                  <h1 className="truncate text-[15px] leading-tight font-bold" style={{ fontFamily: PIXEL_FONT }}>
                     {title}
                   </h1>
-                  <p className="truncate text-[14.5px] text-text">
+                  <p className="truncate text-[12px] text-text">
                     {state?.presentation
                       ? `${state.presentation.presenter.name} está apresentando${state.presentation.project ? ` o ${state.presentation.project.name}` : ""}`
                       : lead
@@ -568,11 +560,11 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
                 )}
               </AnimatePresence>
 
-              <section className="grid gap-4 bg-card p-5 pixel-frame">
-                <h2 className="text-[30px] leading-none" style={{ fontFamily: PIXEL_FONT }}>
+              <section className="grid gap-2 border-t border-line pt-4">
+                <h2 className="text-[13px] font-bold" style={{ fontFamily: PIXEL_FONT }}>
                   Sobre a sala
                 </h2>
-                <p className="max-w-[70ch] text-[15px] leading-relaxed">{room ? ABOUT[room.kind] : ABOUT.livre}</p>
+                <p className="max-w-[70ch] text-[12px] leading-normal">{room ? ABOUT[room.kind] : ABOUT.livre}</p>
                 {peers.length > 0 && (
                   <ul className="flex flex-wrap gap-2">
                     {peers.map((p) => (
@@ -592,7 +584,7 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
             </div>
           </main>
 
-          {wide && sideOpen && <div className="h-full w-[364px] shrink-0 pt-1 pr-5 pb-5 pl-1">{chatPanel}</div>}
+          {wide && sideOpen && <div className="h-full w-[340px] shrink-0 border-l border-line">{chatPanel}</div>}
         </div>
       </div>
       <Notes />
@@ -635,8 +627,8 @@ function Mini({ title, peers, self, state, media, local, onExpand, onLeave }: Mi
       initial={{ opacity: 0, scale: 0.9, y: 24 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ type: "spring", stiffness: 360, damping: 30 }}
-      data-theme="dark"
-      className="arena-chrome fixed right-4 bottom-[calc(88px+env(safe-area-inset-bottom))] z-[70] w-[208px] cursor-grab touch-none bg-chrome-fill p-2 text-text pixel-frame active:cursor-grabbing md:right-6 md:bottom-6 md:w-[308px]"
+
+      className="fixed right-4 bottom-[calc(88px+env(safe-area-inset-bottom))] z-[70] w-[208px] cursor-grab touch-none bg-chrome-fill p-2 text-text pixel-frame active:cursor-grabbing md:right-6 md:bottom-6 md:w-[308px]"
     >
       <div className="relative aspect-video overflow-hidden rounded-[20px] bg-chrome-fill" onDoubleClick={onExpand}>
         <LayoutGroup id="mini">
@@ -680,6 +672,7 @@ function Mini({ title, peers, self, state, media, local, onExpand, onLeave }: Mi
   );
 }
 
+/** Mensagem do chat colocada em evidência pela moderação — aparece sobre o grid pra todo mundo. */
 function Featured({ message, canClear, onClear }: { message: ChatMessage; canClear: boolean; onClear: () => void }) {
   return (
     <motion.div
@@ -689,17 +682,17 @@ function Featured({ message, canClear, onClear }: { message: ChatMessage; canCle
       transition={{ type: "spring", stiffness: 380, damping: 30 }}
       className="absolute top-3 left-1/2 z-20 w-[min(560px,calc(100%-24px))]"
     >
-      <div className="flex items-start gap-3 rounded-[20px] bg-chrome/95 p-3.5 pl-4 shadow-[0_18px_50px_-18px_rgb(0_0_0/0.7),inset_0_0_0_1px_rgb(240_195_90/0.65)]">
+      <div className="flex items-start gap-3 rounded-[20px] border border-accent bg-well p-2.5 text-text">
         <Avatar user={message.from} size="sm" />
         <div className="grid min-w-0 flex-1 gap-0.5">
-          <b className="text-[12px] font-semibold text-[#f0c35a]">{message.from.name}</b>
+          <b className="text-[12px] font-semibold text-accent-ink">{message.from.name}</b>
           <p className="text-[14px] leading-snug break-words text-chrome-text">{message.text}</p>
         </div>
         {canClear && (
           <button
             onClick={onClear}
             aria-label="tirar de evidência"
-            className="grid size-7 shrink-0 press place-items-center rounded-full bg-chrome-fill text-chrome-text"
+            className="grid size-7 shrink-0 place-items-center rounded-full bg-chrome-fill text-chrome-text press"
           >
             <X className="size-3.5" />
           </button>
@@ -713,7 +706,7 @@ function Arriving() {
   return (
     <div className="grid h-full place-items-center">
       <div className="grid justify-items-center gap-3">
-        <span className="bg-chrome-fill px-5 py-3 text-[20px] font-bold pixel-frame" style={{ fontFamily: PIXEL_FONT }}>
+        <span className="bg-chrome-fill px-4 py-2 text-[13px] pixel-frame" style={{ fontFamily: PIXEL_FONT }}>
           Abrindo a porta…
         </span>
       </div>
@@ -721,6 +714,7 @@ function Arriving() {
   );
 }
 
+// Safari/iOS/Firefox seguraram o áudio da sala: um toque em qualquer lugar destrava, este botão deixa isso óbvio.
 function AudioBlocked() {
   const blocked = useAudioBlocked();
   return (
@@ -731,7 +725,7 @@ function AudioBlocked() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           onClick={unlockAudio}
-          className="fixed top-16 left-1/2 z-50 flex h-11 -translate-x-1/2 press items-center gap-2 rounded-full bg-accent px-5 text-[14px] font-semibold text-on-accent shadow-lg"
+          className="fixed top-16 left-1/2 z-50 flex h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-accent px-5 text-[14px] font-semibold text-on-accent shadow-lg press"
         >
           <SpeakerSlash weight="bold" className="size-[18px]" /> Toca aqui pra ativar o som
         </motion.button>

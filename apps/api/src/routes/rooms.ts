@@ -3,14 +3,13 @@ import type { Ctx } from "../env";
 import { nope } from "../lib/errors";
 import { ownerOnly, whoIs } from "../auth/sessions";
 import { findRoom, MAIN_ROOM, MAIN_ROOM_OPEN, tidyRooms, toSummary, type RoomRow } from "../lib/rooms";
-import { readPlatform } from "../lib/platform";
 import { toPublic, type RoomSummary, type User } from "@connect/shared";
 
 async function liveRooms(db: D1Database) {
   await tidyRooms(db);
   const { results } = await db
     .prepare(
-      "SELECT * FROM rooms WHERE live = 1 AND count > 0 AND kind != 'cowork' AND (event_id IS NULL OR id = (SELECT room_id FROM platform WHERE id = 1)) ORDER BY kind = 'principal' DESC, kind = 'tersaas' DESC, count DESC, updated_at DESC LIMIT 20",
+      "SELECT * FROM rooms WHERE live = 1 AND count > 0 AND kind != 'cowork' ORDER BY kind = 'principal' DESC, kind = 'tersaas' DESC, count DESC, updated_at DESC LIMIT 20",
     )
     .all<RoomRow>();
   return results.filter((r) => MAIN_ROOM_OPEN || r.id !== MAIN_ROOM).map(toSummary);
@@ -22,9 +21,6 @@ async function enter(c: Context<Ctx>, user: User | null, watch: boolean) {
   // Sala principal fora do ar: só a moderação ainda entra (pelo Call Manager, pra encerrar quem ficou lá).
   if (room.id === MAIN_ROOM && !MAIN_ROOM_OPEN && (!user || user.role === "member"))
     throw nope.gone("a sala principal saiu do ar. bora pra terça de saas!");
-  // Sala de evento fica trancada até o admin começar; quem organiza entra antes pra preparar.
-  if (room.event_id && (!user || user.role === "member") && (await readPlatform(c.env.DB)).open?.roomId !== room.id)
-    throw nope.forbidden("a arena ainda está trancada");
   const banned = user ? await c.env.DB.prepare("SELECT 1 FROM bans WHERE user_id = ?").bind(user.id).first() : null;
   if (banned && !watch) throw nope.forbidden("sua conta está suspensa das salas");
   // Quem foi banido ainda pode assistir, mas entra anônimo: sem falar no chat.

@@ -21,7 +21,7 @@ import { badgesOf, topOwners } from "../lib/badges";
 import { id } from "../lib/ids";
 import { mainProject } from "../lib/projects";
 import { tell } from "../lib/notify";
-import { closeStage } from "../lib/platform";
+import { finishEdition } from "../lib/platform";
 import { lineupOf, loadSlots, nextStart, PITCHING, type EventRow } from "../lib/slots";
 
 interface Meta {
@@ -143,8 +143,8 @@ export class RoomKeeper extends DurableObject<Env> {
             this.env.DB.prepare("UPDATE rooms SET live = 0, recording = 0, count = 0, people = '[]' WHERE id = ?")
               .bind(this.meta!.id)
               .run(),
-            // Encerrou de dentro da call: a porta da arena tranca junto.
-            closeStage(this.env.DB, this.meta!.id),
+            // Encerrou de dentro da call: a edição de hoje acaba junto.
+            finishEdition(this.env.DB, this.meta!.id),
           ]),
         ),
       onTitle: (title: string) => {

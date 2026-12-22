@@ -1,38 +1,31 @@
 import type { Platform, PublicUser, ClientMessage, WeatherId } from "@connect/shared";
 import type { Env } from "../env";
 import { iso } from "./rows";
+import { nextStart, type EventRow } from "./slots";
 
-/** Evento esquecido aberto fecha sozinho depois disso. */
-const FORGOTTEN = 12 * 3_600_000;
-
-interface Row {
-  weather: string | null;
-  room_id: string | null;
-  title: string | null;
-  opened_at: number | null;
-}
-
+/** Não tem botão de abrir: o evento está aberto quando tem gente na sala dele. */
 export async function readPlatform(db: D1Database): Promise<Platform> {
-  const row = await db.prepare("SELECT weather, room_id, title, opened_at FROM platform WHERE id = 1").first<Row>();
-  const open = !!row?.room_id && Date.now() - row.opened_at! < FORGOTTEN;
+  const [look, live] = await Promise.all([
+    db.prepare("SELECT weather FROM platform WHERE id = 1").first<{ weather: string | null }>(),
+    db
+      .prepare(
+        "SELECT id, title, started_at, updated_at FROM rooms WHERE live = 1 AND count > 0 AND event_id IS NOT NULL ORDER BY kind = 'tersaas' DESC, count DESC LIMIT 1",
+      )
+      .first<{ id: string; title: string; started_at: number | null; updated_at: number }>(),
+  ]);
   return {
-    weather: (row?.weather ?? null) as WeatherId | null,
-    open: open ? { roomId: row.room_id!, title: row.title ?? "", openedAt: iso(row.opened_at!) } : null,
+    weather: (look?.weather ?? null) as WeatherId | null,
+    open: live && { roomId: live.id, title: live.title, openedAt: iso(live.started_at ?? live.updated_at) },
   };
 }
 
-/** Tranca a porta e marca a edição como encerrada. Só age se a sala é a que está aberta, então pode repetir. */
-export const closeStage = (db: D1Database, roomId: string) =>
-  db.batch([
-    db
-      .prepare(
-        "UPDATE events SET done_start = (SELECT starts_at FROM platform WHERE id = 1) WHERE room_id = ?1 AND ?1 = (SELECT room_id FROM platform WHERE id = 1)",
-      )
-      .bind(roomId),
-    db
-      .prepare("UPDATE platform SET room_id = NULL, title = NULL, starts_at = NULL, opened_at = NULL WHERE id = 1 AND room_id = ?")
-      .bind(roomId),
-  ]);
+/** Marca a edição que já começou como encerrada: a agenda passa pra próxima. Antes da hora não muda nada, então pode repetir. */
+export async function finishEdition(db: D1Database, roomId: string) {
+  const event = await db.prepare("SELECT * FROM events WHERE room_id = ?").bind(roomId).first<EventRow>();
+  if (!event) return;
+  const start = nextStart(event);
+  if (Date.now() >= start) await db.prepare("UPDATE events SET done_start = ? WHERE id = ?").bind(start, event.id).run();
+}
 
 /** Manda um comando da moderação direto pra sala, sem precisar estar conectado nela. */
 export async function commandRoom(env: Env, roomId: string, user: PublicUser, msg: ClientMessage) {

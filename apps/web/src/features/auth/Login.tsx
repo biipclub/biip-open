@@ -1,77 +1,59 @@
 import { isEmail } from "@connect/shared";
-import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
-import { Art } from "../../components/Art";
-import type { ArtName } from "../../components/pixelArt";
+import { useRouter, useSearch } from "@tanstack/react-router";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Input } from "../../components/Field";
+import { HnPage } from "../../components/Hn";
+import { PixelButton } from "../../components/PixelButton";
 import { api, ApiError } from "../../lib/api";
 import { trackLoginCodeSent, trackLoginCompleted } from "../../lib/posthog";
 import { queryClient, sessionQuery, useMe } from "../../lib/queries";
-import { Colosseum } from "../start/Colosseum";
-import { throughIris } from "../start/enter";
-import { PIXEL_FONT } from "../start/pixel";
-import { SkyButton } from "../start/SkyButton";
-import { useWeather } from "../start/useWeather";
 import { CodeInput } from "./CodeInput";
 import { afterLogin } from "./next";
-import { Shrine } from "./Shrine";
 import { keepSent, lastSent, type Sent } from "./sent";
 
 const RESEND_MS = 60_000;
 
 const said = (e: unknown) => (e instanceof ApiError ? e.message : "não deu pra falar com o biip club. tenta de novo?");
 
+/** Entrar no club: email, código de 6 números e, só na primeira vez, o nome. */
 export function Login() {
   const { de, email: preset } = useSearch({ from: "/entrar" });
   const router = useRouter();
-  const navigate = useNavigate();
   const me = useMe();
-  const { weather } = useWeather();
-  const [sent, setSent] = useState<Sent | null>(lastSent);
   const leaving = useRef(false);
   const ready = !!me?.onboarded;
-  const [naming, setNaming] = useState(false);
-  if (me && !me.onboarded && !naming) setNaming(true);
 
+  // Entrou (aqui ou em outra aba): segue pra onde ia.
   useEffect(() => {
     if (!ready || leaving.current) return;
     leaving.current = true;
-    keepSent(null);
-    void throughIris(() => router.navigate({ href: afterLogin(de), replace: true }));
+    void router.navigate({ href: afterLogin(de), replace: true });
   }, [ready, de, router]);
+
+  return (
+    <HnPage title="Entrar">
+      <section className="max-w-[340px] px-1 pt-1 pb-8">
+        <LoginSteps preset={preset} />
+      </section>
+    </HnPage>
+  );
+}
+
+/** Só os passos, pra caber na página de entrar e no modal da call. Quem mostra decide o que vem depois. */
+export function LoginSteps({ preset }: { preset?: string }) {
+  const me = useMe();
+  const [sent, setSent] = useState<Sent | null>(lastSent);
+  // Trava no passo do nome: depois de salvar, a tela não volta pro código enquanto a próxima abre.
+  const [naming, setNaming] = useState(false);
+  if (me && !me.onboarded && !naming) setNaming(true);
 
   const remember = (s: Sent | null) => {
     keepSent(s);
     setSent(s);
   };
 
-  return (
-    <main className="relative grid min-h-svh place-items-center overflow-hidden bg-[#431022] px-10 pt-44 pb-20">
-      <div className="absolute inset-0">
-        <Colosseum weather={weather} />
-      </div>
-      <div aria-hidden className="absolute inset-0 bg-[#1c0810]/20" />
-      <button
-        type="button"
-        onClick={() => navigate({ to: "/" })}
-        className="skin skin-plain skin-press pix absolute top-6 left-6 z-10 flex h-11 cursor-pointer items-center gap-2 px-4 text-[22px] leading-none"
-      >
-        <Art name="seta" className="-scale-x-100" />
-        Voltar
-      </button>
-      <div className="absolute top-6 right-6 z-10">
-        <SkyButton />
-      </div>
-      <Shrine weather={weather.id}>
-        {me && naming ? (
-          <NameStep suggestion={me.name === me.email?.split("@")[0] ? "" : me.name} />
-        ) : sent ? (
-          <CodeStep sent={sent} onSent={remember} />
-        ) : (
-          <EmailStep preset={preset} onSent={remember} />
-        )}
-      </Shrine>
-    </main>
-  );
+  if (me && naming) return <NameStep suggestion={me.name === me.email?.split("@")[0] ? "" : me.name} />;
+  return sent ? <CodeStep sent={sent} onSent={remember} /> : <EmailStep preset={preset} onSent={remember} />;
 }
 
 function EmailStep({ preset = "", onSent }: { preset?: string; onSent: (s: Sent) => void }) {
@@ -82,6 +64,7 @@ function EmailStep({ preset = "", onSent }: { preset?: string; onSent: (s: Sent)
   const send = () =>
     run(async () => {
       const to = email.trim().toLowerCase();
+      // Voltou e pediu pro mesmo email em seguida: o código que já foi ainda vale.
       const last = lastSent();
       if (last?.email === to && Date.now() - last.at < RESEND_MS) return onSent(last);
       await api.sendCode(to);
@@ -89,6 +72,7 @@ function EmailStep({ preset = "", onSent }: { preset?: string; onSent: (s: Sent)
       onSent({ email: to, at: Date.now() });
     });
 
+  // Link com ?email= já manda o código sozinho.
   useEffect(() => {
     if (auto.current || !isEmail(preset.trim())) return;
     auto.current = true;
@@ -97,8 +81,8 @@ function EmailStep({ preset = "", onSent }: { preset?: string; onSent: (s: Sent)
   }, []);
 
   return (
-    <Step title="Entrar na arena" text="Coloca seu email que a gente manda um código. Sem senha." problem={problem} onSubmit={send}>
-      <TextInput
+    <Step title="Entrar" text="Coloca seu email que a gente manda um código. Sem senha." problem={problem} onSubmit={send}>
+      <Input
         type="email"
         required
         autoFocus
@@ -109,7 +93,7 @@ function EmailStep({ preset = "", onSent }: { preset?: string; onSent: (s: Sent)
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
-      <Submit art="carta" busy={busy} disabled={!email.trim()}>
+      <Submit busy={busy} disabled={!email.trim()}>
         Receber código
       </Submit>
     </Step>
@@ -127,11 +111,13 @@ function CodeStep({ sent, onSent }: { sent: Sent; onSent: (s: Sent | null) => vo
       try {
         const { user } = await api.enterWithCode(sent.email, value);
         trackLoginCompleted(user.id, { email: user.email, name: user.name, handle: user.handle, method: "email" });
+        keepSent(null);
       } catch (e) {
         setCode("");
         box.current?.focus();
         throw e;
       }
+      // A sessão nova é o que troca a tela: pro nome ou direto pra call.
       await queryClient.fetchQuery({ ...sessionQuery, staleTime: 0 });
     });
 
@@ -164,7 +150,7 @@ function CodeStep({ sent, onSent }: { sent: Sent; onSent: (s: Sent | null) => vo
           if (v.length === 6) void enter(v);
         }}
       />
-      <div className="flex items-center justify-between gap-4 text-[14px] font-semibold">
+      <div className="flex items-center justify-between gap-4 text-[12px]">
         <button type="button" disabled={busy} onClick={() => onSent(null)} className={LINK}>
           Trocar email
         </button>
@@ -187,8 +173,8 @@ function NameStep({ suggestion }: { suggestion: string }) {
     });
 
   return (
-    <Step title="Qual seu nome?" text="É o nome que aparece pra todo mundo na arena." problem={problem} onSubmit={save}>
-      <TextInput
+    <Step title="Qual seu nome?" text="É o nome que aparece pra todo mundo no biip." problem={problem} onSubmit={save}>
+      <Input
         required
         autoFocus
         minLength={2}
@@ -199,14 +185,14 @@ function NameStep({ suggestion }: { suggestion: string }) {
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
-      <Submit art="torre" busy={busy} disabled={name.trim().length < 2}>
-        Entrar na arena
+      <Submit busy={busy} disabled={name.trim().length < 2}>
+        Entrar
       </Submit>
     </Step>
   );
 }
 
-const LINK = "cursor-pointer underline-offset-4 hover:underline disabled:cursor-default disabled:no-underline disabled:opacity-60";
+const LINK = "underline disabled:no-underline disabled:opacity-60 pointer-coarse:py-2";
 
 function Step({
   title,
@@ -223,21 +209,19 @@ function Step({
 }) {
   return (
     <form
-      className="grid gap-6"
+      className="grid gap-3"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         onSubmit?.();
       }}
     >
-      <div className="grid gap-2 text-center">
-        <h1 className="text-[38px] leading-none whitespace-nowrap sm:text-[52px]" style={{ fontFamily: PIXEL_FONT }}>
-          {title}
-        </h1>
-        <p className="text-[16px] leading-snug font-medium text-balance">{text}</p>
+      <div className="grid gap-1">
+        <h1 className="text-[14px] font-bold">{title}</h1>
+        <p className="text-[13px] leading-normal">{text}</p>
       </div>
       {children}
       {problem && (
-        <p role="alert" className="text-center text-[14px] font-semibold text-[var(--panel-wrong)]">
+        <p role="alert" className="text-[13px] text-danger">
           {problem}
         </p>
       )}
@@ -245,29 +229,15 @@ function Step({
   );
 }
 
-function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
+function Submit({ busy, disabled, children }: { busy: boolean; disabled: boolean; children: ReactNode }) {
   return (
-    <input
-      {...props}
-      className="skin skin-field h-14 w-full bg-transparent px-4 text-[17px] font-medium outline-none placeholder:text-current/50 focus:brightness-110"
-    />
+    <PixelButton type="submit" disabled={busy || disabled} className="justify-self-start">
+      {busy ? "Um segundo..." : children}
+    </PixelButton>
   );
 }
 
-function Submit({ busy, disabled, art, children }: { art: ArtName; busy: boolean; disabled: boolean; children: ReactNode }) {
-  return (
-    <button
-      disabled={busy || disabled}
-      className="skin skin-main skin-press pix h-14 cursor-pointer text-[28px] leading-none disabled:cursor-default"
-    >
-      <span className={`flex items-center justify-center gap-2.5 ${busy || disabled ? "opacity-60" : ""}`}>
-        <Art name={art} live={busy} />
-        {busy ? "Um segundo..." : children}
-      </span>
-    </button>
-  );
-}
-
+/** Uma ação por vez, com o erro dela na tela. */
 function useAttempt() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -285,6 +255,7 @@ function useAttempt() {
   return { busy, problem, run, clear: () => setProblem(null) };
 }
 
+/** Segundos que faltam até `end`. */
 function useCountdown(end: number) {
   const left = () => Math.max(0, Math.ceil((end - Date.now()) / 1000));
   const [seconds, setSeconds] = useState(left);

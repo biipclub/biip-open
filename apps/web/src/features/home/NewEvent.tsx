@@ -59,7 +59,7 @@ function Form({ onClose, event }: { onClose: () => void; event?: ConnectEvent })
 
   return (
     <PixelDialog title={event ? "Editar evento" : "Marcar evento"} width={600} onClose={onClose}>
-      <form onSubmit={submit} className="grid gap-5 overflow-y-auto px-5 pt-1 pb-7 sm:px-7">
+      <form onSubmit={submit} className="grid gap-4 overflow-y-auto px-4 pb-5">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {KINDS.map((k) => (
             <button
@@ -67,10 +67,10 @@ function Form({ onClose, event }: { onClose: () => void; event?: ConnectEvent })
               key={k.id}
               onClick={() => set({ kind: k.id })}
               aria-pressed={form.kind === k.id}
-              className={`grid press content-start gap-0.5 rounded-[16px] p-3 text-left ${form.kind === k.id ? "bg-accent text-on-accent" : "bg-well shadow-[inset_0_0_0_1px_var(--line)] hover:bg-fill"}`}
+              className={`grid content-start gap-0.5 border p-2 text-left press ${form.kind === k.id ? "border-[#a67c00] bg-accent text-black" : "border-line bg-well hover:bg-fill"}`}
             >
-              <b className="text-[13.5px] font-semibold">{KIND[k.id]}</b>
-              <span className={`text-[12px] leading-snug ${form.kind === k.id ? "opacity-80" : "text-mute"}`}>{k.text}</span>
+              <b className="text-[12px]">{KIND[k.id]}</b>
+              <span className={`text-[11px] leading-snug ${form.kind === k.id ? "opacity-80" : "text-mute"}`}>{k.text}</span>
             </button>
           ))}
         </div>
@@ -113,12 +113,12 @@ function Form({ onClose, event }: { onClose: () => void; event?: ConnectEvent })
             </Select>
           </div>
         </div>
-        <label className="flex items-center justify-between gap-3 rounded-[16px] bg-well px-4 py-3 text-[14px] shadow-[inset_0_0_0_1px_var(--line)]">
+        <label className="flex items-center justify-between gap-3 text-[13px]">
           Repete toda semana
           <Switch on={form.weekly} onChange={(weekly) => set({ weekly })} label="repete toda semana" />
         </label>
         {(create.isError || update.isError || drop.isError) && (
-          <p role="alert" className="text-[15px] font-bold text-danger">
+          <p role="alert" className="text-[13px] text-danger">
             Não deu pra salvar agora. Tenta de novo.
           </p>
         )}

@@ -1,0 +1,35 @@
+/* O encontro em destaque: uma borda em gradiente girando em volta do banner. */
+@property --event-spin {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.event-banner-glow {
+  position: relative;
+  border-radius: 31px;
+  padding: 3px;
+  background:
+    conic-gradient(from var(--event-spin), transparent 0 55%, #b8862b 70%, #f0c35a 82%, #fff6dc 88%, #f0c35a 93%, transparent),
+    conic-gradient(from calc(var(--event-spin) + 180deg), transparent 0 70%, #8fbf6a 88%, transparent), #2a2822;
+  animation: event-spin 3.5s linear infinite;
+}
+.event-banner-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: inherit;
+  filter: blur(18px);
+  opacity: 0.55;
+}
+@keyframes event-spin {
+  to {
+    --event-spin: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .event-banner-glow {
+    animation: none;
+  }
+}

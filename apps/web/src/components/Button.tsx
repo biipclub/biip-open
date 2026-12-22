@@ -5,18 +5,18 @@ type Tone = "primary" | "secondary" | "plain" | "danger" | "chrome" | "inverse";
 type Size = "sm" | "md" | "lg";
 
 const TONE: Record<Tone, string> = {
-  primary: "skin skin-press skin-main",
-  secondary: "skin skin-press skin-plain",
+  primary: "border border-[#a67c00] bg-accent text-on-accent hover:bg-accent-hover",
+  secondary: "border border-btn-line bg-btn text-text hover:bg-btn-hover",
   plain: "text-text hover:bg-fill",
-  danger: "skin skin-press skin-danger",
-  chrome: "skin skin-press skin-plain",
-  inverse: "skin skin-press skin-gold",
+  danger: "bg-signal-stop text-white ",
+  chrome: "bg-chrome-fill text-chrome-text hover:bg-chrome-hover",
+  inverse: "bg-text text-canvas hover:opacity-90",
 };
 
 const SIZE: Record<Size, string> = {
-  sm: "h-8 gap-1.5 px-3.5 text-[18px]",
-  md: "h-10 gap-2 px-4.5 text-[20px]",
-  lg: "h-12 gap-2 px-6 text-[24px]",
+  sm: "h-7 gap-1.5 px-2.5 text-[12px] pointer-coarse:h-9",
+  md: "h-8 gap-2 px-3 text-[13px] pointer-coarse:h-10",
+  lg: "h-9 gap-2 px-4 text-[13px] pointer-coarse:h-11",
 };
 
 type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -35,7 +35,7 @@ export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
     <button
       ref={ref}
       disabled={disabled || busy}
-      className={`pix inline-flex shrink-0 cursor-pointer items-center justify-center leading-none whitespace-nowrap select-none disabled:opacity-45 ${TONE[tone]} ${SIZE[size]} ${wide ? "w-full" : ""} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap select-none press disabled:opacity-45 ${TONE[tone]} ${SIZE[size]} ${wide ? "w-full" : ""} ${className}`}
       {...rest}
     >
       {busy ? <span className="loading size-4 loading-spinner" /> : Icon && <Icon weight="bold" className="size-[1.1em] shrink-0" />}
@@ -64,7 +64,7 @@ export const RoundButton = forwardRef<HTMLButtonElement, RoundProps>(function Ro
       aria-label={label}
       title={label}
       aria-pressed={on}
-      className={`grid shrink-0 cursor-pointer place-items-center ${TONE[tone]} ${ROUND[size]} ${className}`}
+      className={`grid shrink-0 place-items-center rounded-full press ${TONE[tone]} ${ROUND[size]} ${className}`}
       {...rest}
     >
       <Icon weight="bold" className={size === "sm" ? "size-4" : "size-[18px]"} />

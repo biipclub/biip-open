@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useSearch } from "@tanstack/react-router";
 import { ChatCircleText, CheckCircle, Copy, ImageSquare, LockSimple, Microphone, X } from "@phosphor-icons/react";
 import {
   DONATION_MIN,
@@ -55,6 +56,7 @@ interface Prefill {
   email: string;
 }
 
+/** O checkout aberto e, no pitch, o banner que só sobe pro servidor depois do Pix pago. */
 type Started = DonationCheckout & { banner?: string | null };
 
 function Form({ room, prefill, onDone }: { room: string; prefill?: Prefill; onDone: (c: Started) => void }) {
@@ -99,7 +101,7 @@ function Form({ room, prefill, onDone }: { room: string; prefill?: Prefill; onDo
               key={c}
               type="button"
               onClick={() => setAmount(String(c / 100))}
-              className={`h-10 press rounded-full px-4 text-[14px] font-semibold ring-1 transition-colors ${cents === c ? "bg-accent/15 text-accent-ink ring-accent" : "bg-well ring-line hover:bg-fill"}`}
+              className={`h-10 rounded-full px-4 text-[14px] font-semibold ring-1 transition-colors press ${cents === c ? "bg-accent/15 text-accent-ink ring-accent" : "bg-well ring-line hover:bg-fill"}`}
             >
               {chip(c)}
             </button>
@@ -217,7 +219,7 @@ function Form({ room, prefill, onDone }: { room: string; prefill?: Prefill; onDo
       <button
         type="submit"
         disabled={!ok || create.isPending}
-        className="flex h-12 press items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-50"
+        className="flex h-12 items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-semibold text-on-accent press hover:bg-accent-hover disabled:opacity-50"
       >
         {create.isPending ? (
           <span className="loading loading-sm loading-dots" />
@@ -293,6 +295,7 @@ function Pay({
   });
   const current = status.data ?? initial;
   const paidNow = current.status === "PAID";
+  // Banner do pitch: sobe uma vez, só agora que o Pix caiu, com o token que só este checkout recebeu.
   const { id, bannerToken, banner } = initial;
   useEffect(() => {
     if (paidNow && bannerToken && banner) api.donateBanner(id, bannerToken, banner).catch(() => {});
@@ -342,9 +345,11 @@ function Pay({
           try {
             await navigator.clipboard.writeText(current.pixCode ?? "");
             setCopied(true);
-          } catch {}
+          } catch {
+            /* ignore */
+          }
         }}
-        className="flex h-11 w-full press items-center justify-center gap-2 rounded-full bg-accent text-[14px] font-semibold text-on-accent hover:bg-accent-hover"
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-accent text-[14px] font-semibold text-on-accent press hover:bg-accent-hover"
       >
         <Copy size={17} weight="bold" />
         {copied ? "Código copiado" : "Copiar código Pix"}
@@ -441,7 +446,7 @@ function SponsorForm({
               type="button"
               onClick={() => setMinutes(m)}
               aria-pressed={minutes === m}
-              className={`grid h-14 press content-center justify-items-center rounded-[16px] ring-[1.5px] transition-colors ${minutes === m ? "bg-accent/15 text-accent-ink ring-accent" : "bg-well ring-line hover:bg-fill"}`}
+              className={`grid h-14 content-center justify-items-center rounded-[16px] ring-[1.5px] transition-colors press ${minutes === m ? "bg-accent/15 text-accent-ink ring-accent" : "bg-well ring-line hover:bg-fill"}`}
             >
               <b className="text-[15px] leading-none font-bold">{m} min</b>
               <span className="mt-1 text-[11.5px] font-semibold opacity-75">{chip(sponsorPrice(m, current))}</span>
@@ -487,7 +492,7 @@ function SponsorForm({
       <button
         type="submit"
         disabled={!ok || create.isPending}
-        className="flex h-12 press items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-50"
+        className="flex h-12 items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-semibold text-on-accent press hover:bg-accent-hover disabled:opacity-50"
       >
         {create.isPending ? (
           <span className="loading loading-sm loading-dots" />
@@ -520,5 +525,43 @@ export function SponsorFlow({
     />
   ) : (
     <SponsorForm room={room} prefill={prefill} preview={preview} current={current} onDone={setCheckout} />
+  );
+}
+
+/** Quem escaneou o QR na call: manda uma pergunta ou pede um pitch, e paga no Pix. */
+export function Donate() {
+  const { sala } = useSearch({ strict: false }) as { sala?: string };
+  // Sem ?sala=, o Pix vai pra sala ao vivo mais cheia (a principal pode estar fora do ar).
+  const live = useQuery({ queryKey: ["donate", "live"], queryFn: api.rooms, enabled: !sala });
+  const room = sala || (live.data ? (live.data.find((r) => r.live)?.id ?? "principal") : live.isError ? "principal" : null);
+  const info = useQuery({ queryKey: ["donate", "room", room], queryFn: () => api.donateRoom(room!), enabled: !!room, retry: 1 });
+  useEffect(() => {
+    document.title = "Manda um Pix pra call — biip club";
+  }, []);
+  return (
+    <div className="directory-lp">
+      <main className="grupo-center">
+        <div className="grid w-full max-w-[520px] gap-5">
+          <div className="grid justify-items-center gap-2 text-center">
+            <img src="/biipo/phone.webp" alt="" className="h-24 w-auto" />
+            <h1 className="text-[26px] leading-tight font-semibold tracking-tight">Manda seu Pix pra call</h1>
+            <p className="text-[14px] text-mute">
+              {info.data ? (
+                <>
+                  Vai aparecer na tela de <b className="text-text">{info.data.title}</b>.
+                </>
+              ) : (
+                "Sua pergunta ou pitch aparece na tela da call ao vivo."
+              )}
+            </p>
+          </div>
+          {info.isError ? (
+            <div className="grupo-card text-center text-[14px] text-mute">Essa sala não existe mais.</div>
+          ) : (
+            room && <DonateFlow room={room} />
+          )}
+        </div>
+      </main>
+    </div>
   );
 }

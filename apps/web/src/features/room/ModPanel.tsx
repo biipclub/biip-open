@@ -54,17 +54,23 @@ import { PIXEL_FONT } from "../start/pixel";
 
 type Send = (m: ClientMessage) => void;
 
+/**
+ * A sala vista pela administração, dentro da tela /admin.
+ * Conecta como quem assiste; os comandos valem na hora pra todo mundo.
+ */
 export function ModPanel({ roomId }: { roomId: string }) {
   const { data: room } = useQuery({ ...roomQuery(roomId), refetchInterval: 30_000 });
   const { view, send, say } = useWatch(roomId, true);
   const cols = useColumns();
+  // Som do deck (música e pads) neste painel: ligado por padrão pra administração ouvir o que toca.
+  // Quem também está na call em outra aba pode deixar mudo aqui pra não ouvir em dobro.
   const [sound, setSound] = useState(true);
   useDeckSound(view.state, view.pads, sound);
   const state = view.state;
 
   if (!state)
     return (
-      <p className="m-auto text-[15px] font-medium">
+      <p className="px-3 py-4 text-[13px]">
         {view.status === "lost" ? "A conexão com a sala caiu. Tentando de novo..." : "Abrindo a sala..."}
       </p>
     );
@@ -121,6 +127,7 @@ const COLS = { left: 320, right: 340 };
 const MIN_SIDE = 240;
 const MIN_MIDDLE = 360;
 
+/** Larguras das colunas laterais do painel da sala, arrastáveis e lembradas neste navegador. */
 function useColumns() {
   const box = useRef<HTMLDivElement>(null);
   const [cols, setCols] = useState<typeof COLS>(() => {
@@ -142,6 +149,7 @@ function useColumns() {
   return { box, ...cols, drag, reset: () => setCols(COLS) };
 }
 
+/** A borda entre duas colunas: arrasta pra redimensionar, dois cliques volta ao padrão. */
 function Splitter({
   at,
   onDrag,
@@ -190,7 +198,7 @@ function Panel({
   return (
     <section className={`flex min-h-0 flex-col ${className}`}>
       <header className="flex h-10 shrink-0 items-center justify-between border-b border-chrome-line px-4">
-        <b className="text-[27px] leading-none font-normal [font-variant-ligatures:none]" style={{ fontFamily: PIXEL_FONT }}>
+        <b className="text-[13px] font-bold" style={{ fontFamily: PIXEL_FONT }}>
           {title}
         </b>
         {action}
@@ -203,9 +211,7 @@ function Panel({
 function Metric({ value, label, tone }: { value: React.ReactNode; label: string; tone?: "good" | "bad" }) {
   return (
     <div className="grid min-w-[86px] gap-0.5 rounded-[8px] bg-chrome-fill px-3 py-1.5 leading-none">
-      <b className={`text-[17px] font-semibold tabular ${tone === "good" ? "text-live" : tone === "bad" ? "text-signal-stop" : ""}`}>
-        {value}
-      </b>
+      <b className={`text-[17px] font-semibold tabular ${tone === "good" ? "text-live" : tone === "bad" ? "text-danger" : ""}`}>{value}</b>
       <span className="text-[11px] text-chrome-mute">{label}</span>
     </div>
   );
@@ -224,6 +230,7 @@ function Metrics({
 }) {
   const now = useNow(1000).getTime();
   const session = startedAt && peers.length ? clockTime(Math.max(0, Math.floor((now - Date.parse(startedAt)) / 1000))) : "—";
+  // `watching` conta toda conexão aberta: quem está na call, quem assiste e este painel.
   const outside = Math.max(0, view.watching - peers.length - 1);
   const messages = view.chat.filter((m) => m.kind !== "system").length;
   const rec = view.state?.recording;
@@ -266,6 +273,7 @@ interface Event {
   text: string;
 }
 
+/** Linha do tempo da sala: quem entrou e saiu, mãos, e o que a moderação/sala fez (vem do chat de sistema). */
 function Activity({ chat, peers, state }: { chat: ChatMessage[]; peers: Peer[]; state: RoomState }) {
   useNow(30_000);
   const seen = useRef(new Map<string, Peer>());
@@ -318,6 +326,7 @@ function Activity({ chat, peers, state }: { chat: ChatMessage[]; peers: Peer[]; 
   );
 }
 
+/** O chat visto pela moderação: passar o mouse mostra fixar, apagar e banir. */
 function ModChat({ chat, state, send, onSay }: { chat: ChatMessage[]; state: RoomState; send: Send; onSay: (text: string) => void }) {
   const staff = useMe()?.role !== "member";
   const [text, setText] = useState("");
@@ -330,7 +339,7 @@ function ModChat({ chat, state, send, onSay }: { chat: ChatMessage[]; state: Roo
   return (
     <Panel
       title="Chat"
-      action={mode && <span className="rounded-full bg-signal/15 px-2 py-0.5 text-[11px] font-semibold text-signal">{mode}</span>}
+      action={mode && <span className="rounded-full bg-signal/15 px-2 py-0.5 text-[11px] font-semibold text-accent-ink">{mode}</span>}
     >
       <ol ref={list} className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-2 text-[13.5px] leading-[1.55]">
         {chat.map((m) =>
@@ -403,7 +412,7 @@ function Act({ icon: Glyph, label, onClick, danger = false }: { icon: Icon; labe
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={`grid size-7 place-items-center rounded-[5px] hover:bg-chrome-hover ${danger ? "text-signal-stop" : ""}`}
+      className={`grid size-7 place-items-center rounded-[5px] hover:bg-chrome-hover ${danger ? "text-danger" : ""}`}
     >
       <Glyph weight="bold" className="size-4" />
     </button>
@@ -433,20 +442,20 @@ function Tile({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={on}
-      className={`relative grid h-[96px] press content-between rounded-[10px] p-3 text-left transition-[filter,opacity] hover:brightness-105 disabled:opacity-40 ${
-        danger ? "bg-signal-stop text-white" : on === undefined || on ? "bg-signal text-signal-ink" : "bg-chrome-fill text-chrome-text"
+      className={`relative grid h-[72px] content-between border border-line p-2.5 text-left transition-[filter,opacity] press disabled:opacity-40 ${
+        danger ? "bg-signal-stop text-white" : on ? "bg-signal text-signal-ink" : "bg-btn text-text hover:bg-btn-hover"
       }`}
     >
-      <Glyph weight="bold" className="size-6" />
+      <Glyph weight="bold" className="size-4" />
       <span className="flex items-end justify-between gap-2">
-        <b className="text-[13.5px] leading-tight font-semibold">{label}</b>
+        <b className="text-[12px] leading-tight font-normal">{label}</b>
         {on !== undefined && (
           <span className={`relative h-5 w-9 shrink-0 rounded-full ${on ? "bg-signal-ink/80" : "bg-chrome-hover"}`}>
             <span className={`absolute top-0.5 size-4 rounded-full bg-white transition-all ${on ? "left-[18px]" : "left-0.5"}`} />
           </span>
         )}
         {!!badge && on === undefined && (
-          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-signal-ink px-1.5 text-[11px] font-bold text-signal tabular">
+          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-black tabular">
             {badge}
           </span>
         )}
@@ -457,9 +466,11 @@ function Tile({
 
 type Ask = "title" | "announce" | "poll";
 
+/** Ações que mudam a call na hora, pra todo mundo. */
 function QuickActions({ state, peers, send }: { state: RoomState; peers: Peer[]; send: Send }) {
   const [ask, setAsk] = useState<Ask | null>(null);
   const loud = peers.filter((p) => p.mic && !hosts(p.user, state)).length;
+  // A gravação roda no navegador de alguém da moderação/host que está dentro da call.
   const recorder = peers.some((p) => hosts(p.user, state));
   const hands = handQueue(peers).length;
   const done = (m: ClientMessage, said: string) => {
@@ -607,12 +618,15 @@ function AskSheet({ ask, state, onClose, send }: { ask: Ask; state: RoomState; o
   );
 }
 
+/** Quem está na call, mãos levantadas primeiro, com as ações por pessoa. */
 const brl = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+/** Pix na call: o QR na tela e os Pix que caíram (pergunta pra ler, pitch pra chamar). */
 function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; send: Send }) {
   const client = useQueryClient();
   const key = ["donations", roomId];
   const list = useQuery({ queryKey: key, queryFn: () => api.roomDonations(roomId), refetchInterval: 15_000 });
+  // Caiu Pix novo (o alerta mudou): atualiza a lista na hora.
   useEffect(() => {
     if (state.alert) client.invalidateQueries({ queryKey: key });
   }, [state.alert?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -644,13 +658,13 @@ function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; s
               <button
                 onClick={() => send({ t: "pix:widget", on: !state.pix })}
                 aria-pressed={state.pix}
-                className={`flex h-8 press items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold ${state.pix ? "bg-signal text-signal-ink" : "bg-chrome-hover"}`}
+                className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold press ${state.pix ? "bg-signal text-signal-ink" : "bg-chrome-hover"}`}
               >
                 <QrCode weight="bold" className="size-4" /> {state.pix ? "QR na tela" : "Mostrar QR na tela"}
               </button>
               <button
                 onClick={() => send({ t: "nudge" })}
-                className="flex h-8 press items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12.5px] font-medium"
+                className="flex h-8 items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12.5px] font-medium press"
               >
                 <img src="/biipo/logo-64.png" alt="" className="size-4 rounded-full bg-signal p-px" /> chamar no chat
               </button>
@@ -660,7 +674,7 @@ function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; s
                   setCopied(true);
                   window.setTimeout(() => setCopied(false), 1500);
                 }}
-                className="flex h-8 press items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12.5px] font-medium"
+                className="flex h-8 items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12.5px] font-medium press"
               >
                 {copied ? <Check weight="bold" className="size-4" /> : <Copy className="size-4" />} link
               </button>
@@ -670,12 +684,12 @@ function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; s
         {state.alert && (
           <button
             onClick={() => send({ t: "alert:clear" })}
-            className="flex h-9 press items-center justify-center gap-2 rounded-[10px] bg-chrome-hover text-[12.5px] font-semibold"
+            className="flex h-9 items-center justify-center gap-2 rounded-[10px] bg-chrome-hover text-[12.5px] font-semibold press"
           >
             <EyeSlash className="size-4" /> Tirar o alerta da tela
           </button>
         )}
-        {list.isError && <p className="text-[12.5px] text-signal-stop">{list.error.message}</p>}
+        {list.isError && <p className="text-[12.5px] text-danger">{list.error.message}</p>}
         {list.data && !donations.length && (
           <p className="text-[12.5px] text-chrome-mute">Nenhum Pix ainda. Liga o QR na tela pra galera mandar pergunta ou pitch.</p>
         )}
@@ -684,9 +698,9 @@ function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; s
             <li key={d.id} className={`grid gap-2 rounded-[10px] bg-chrome-fill p-3 ${d.done ? "opacity-55" : ""}`}>
               <div className="flex items-start gap-2">
                 {d.kind === "pitch" ? (
-                  <Microphone weight="fill" className="mt-0.5 size-4 shrink-0 text-signal" />
+                  <Microphone weight="fill" className="mt-0.5 size-4 shrink-0 text-accent-ink" />
                 ) : (
-                  <ChatCircleDots weight="fill" className="mt-0.5 size-4 shrink-0 text-signal" />
+                  <ChatCircleDots weight="fill" className="mt-0.5 size-4 shrink-0 text-accent-ink" />
                 )}
                 <span className="grid min-w-0 flex-1 leading-snug">
                   <b className="truncate text-[13.5px] font-semibold">
@@ -704,7 +718,7 @@ function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; s
                   href={d.site}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="flex items-center gap-1 truncate text-[12.5px] font-medium text-signal hover:underline"
+                  className="flex items-center gap-1 truncate text-[12.5px] font-medium text-accent-ink hover:underline"
                 >
                   {d.site.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")} <ArrowUpRight className="size-3.5 shrink-0" />
                 </a>
@@ -713,7 +727,7 @@ function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; s
                 {state.alert?.id === d.id ? (
                   <button
                     onClick={() => send({ t: "alert:clear" })}
-                    className="flex h-8 press items-center gap-1.5 rounded-full bg-signal px-3 text-[12px] font-semibold text-signal-ink"
+                    className="flex h-8 items-center gap-1.5 rounded-full bg-signal px-3 text-[12px] font-semibold text-signal-ink press"
                   >
                     <EyeSlash className="size-3.5" /> Tirar da tela
                   </button>
@@ -721,7 +735,7 @@ function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; s
                   <button
                     onClick={() => show.mutate(d.id)}
                     disabled={show.isPending}
-                    className="flex h-8 press items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12px] font-semibold disabled:opacity-50"
+                    className="flex h-8 items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12px] font-semibold press disabled:opacity-50"
                   >
                     <Eye className="size-3.5" /> Mostrar na tela
                   </button>
@@ -729,7 +743,7 @@ function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; s
                 <button
                   onClick={() => mark.mutate({ id: d.id, done: !d.done })}
                   aria-pressed={d.done}
-                  className="flex h-8 press items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12px] font-medium"
+                  className="flex h-8 items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12px] font-medium press"
                 >
                   <Check weight="bold" className="size-3.5" />{" "}
                   {d.done ? "Respondida" : d.kind === "pitch" ? "Já fez o pitch" : "Respondida"}
@@ -757,6 +771,8 @@ function People({ peers, state, send }: { peers: Peer[]; state: RoomState; send:
   const staff = useMe()?.role !== "member";
   const queue = handQueue(peers, state.handOrder);
   const presenting = state.presentation?.presenter.id;
+  // Quem está com o mic aberto vem primeiro (é quem a moderação precisa achar rápido pra silenciar),
+  // depois a fila de mãos e o resto por ordem de chegada.
   const open = peers.filter((p) => p.mic);
   const ordered = [...open, ...queue.filter((p) => !p.mic), ...peers.filter((p) => !p.mic && p.hand === null)];
   const unmuted = open.filter((p) => !hosts(p.user, state)).length;
@@ -771,7 +787,7 @@ function People({ peers, state, send }: { peers: Peer[]; state: RoomState; send:
             {unmuted > 1 && (
               <button
                 onClick={() => send({ t: "mute:all" })}
-                className="ml-1 rounded-full bg-signal-stop/15 px-2 py-0.5 text-signal-stop hover:bg-signal-stop/25"
+                className="ml-1 rounded-full bg-signal-stop/15 px-2 py-0.5 text-danger hover:bg-signal-stop/25"
               >
                 mutar todos
               </button>
@@ -806,7 +822,7 @@ function People({ peers, state, send }: { peers: Peer[]; state: RoomState; send:
                   onClick={() => send({ t: "mute", peerId: p.id })}
                   aria-label={`silenciar ${p.user.name}`}
                   title="Silenciar"
-                  className="flex h-7 shrink-0 press items-center gap-1 rounded-full bg-signal-stop px-2.5 text-[12px] font-semibold text-white hover:brightness-110"
+                  className="flex h-7 shrink-0 items-center gap-1 rounded-full bg-signal-stop px-2.5 text-[12px] font-semibold text-white press"
                 >
                   <MicrophoneSlash weight="bold" className="size-3.5" /> mutar
                 </button>
