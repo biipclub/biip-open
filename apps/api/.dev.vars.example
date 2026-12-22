@@ -1,0 +1,23 @@
+# Copie pra apps/api/.dev.vars. Esse arquivo fica fora do git: nunca commite chaves.
+
+# Emails que já nascem admin, separados por vírgula
+ADMINS=voce@exemplo.com
+APP_URL=http://localhost:4420
+
+# Vídeo da sala (Cloudflare Realtime). Vazio: a sala abre, mas sem vídeo
+REALTIME_APP_ID=
+REALTIME_APP_TOKEN=
+
+# Email do código de entrada (Resend). Vazio: o código sai no terminal do wrangler dev
+RESEND_API_KEY=
+EMAIL_FROM=biip club <entrar@seu-dominio.com>
+
+# Pix da sala (AbacatePay). Vazio: o Pix fica indisponível
+ABACATEPAY_API_KEY=
+
+# Link de convite do grupo, mostrado só pra quem entrou
+WHATSAPP_GROUP_URL=
+
+# Métricas (PostHog). Vazio: nada é enviado
+POSTHOG_PROJECT_KEY=
+POSTHOG_HOST=https://us.i.posthog.com

@@ -1,0 +1,8 @@
+node_modules
+dist
+.wrangler
+.dev.vars
+.env*.local
+
+# Memória do Lagune (findings abertos de segurança): fica fora do repositório
+/.lagune/

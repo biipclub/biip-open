@@ -1,0 +1,2 @@
+ALTER TABLE donations ADD COLUMN user_id TEXT;
+ALTER TABLE donations ADD COLUMN minutes INTEGER;

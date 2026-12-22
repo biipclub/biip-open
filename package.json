@@ -1,0 +1,28 @@
+{
+  "name": "biip-connect",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @connect/web",
+    "dev:api": "npm run dev -w @connect/api",
+    "db:local": "npm run db:local -w @connect/api",
+    "check": "npm run check --workspaces",
+    "test": "npm test -w @connect/shared",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "build": "npm run build -w @connect/web",
+    "deploy": "npm run build && npx wrangler deploy",
+    "db:remote": "npx wrangler d1 migrations apply connect --remote"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.10",
+    "prettier-plugin-tailwindcss": "^0.6.14"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

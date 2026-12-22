@@ -1,0 +1,481 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@plugin "daisyui" {
+  themes: false;
+  exclude: rootscrollgutter, card;
+  logs: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #fdfbf7;
+  --color-base-200: #f6f2eb;
+  --color-base-300: #ebe5da;
+  --color-base-content: #2b2722;
+  --color-primary: #ebba4b;
+  --color-primary-content: #2e2108;
+  --color-secondary: #2b2722;
+  --color-secondary-content: #fdfbf7;
+  --color-accent: #ebba4b;
+  --color-accent-content: #2e2108;
+  --color-neutral: #2b2722;
+  --color-neutral-content: #f6f2eb;
+  --color-info: #ebba4b;
+  --color-info-content: #2e2108;
+  --color-success: #3f8f5a;
+  --color-success-content: #ffffff;
+  --color-warning: #c9714b;
+  --color-warning-content: #ffffff;
+  --color-error: #c8523f;
+  --color-error-content: #ffffff;
+  --radius-selector: 1rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "dark";
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #201e1b;
+  --color-base-200: #171614;
+  --color-base-300: #2a2824;
+  --color-base-content: #efebe4;
+  --color-primary: #f0c35a;
+  --color-primary-content: #2e2108;
+  --color-secondary: #efebe4;
+  --color-secondary-content: #201e1b;
+  --color-accent: #f0c35a;
+  --color-accent-content: #2e2108;
+  --color-neutral: #efebe4;
+  --color-neutral-content: #201e1b;
+  --color-info: #f0c35a;
+  --color-info-content: #2e2108;
+  --color-success: #6cc58a;
+  --color-success-content: #0f1c13;
+  --color-warning: #ee8467;
+  --color-warning-content: #2a1912;
+  --color-error: #ef6a5b;
+  --color-error-content: #ffffff;
+  --radius-selector: 1rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+:root,
+[data-theme="light"] {
+  --chrome: #ebe5da;
+  --chrome-fill: #e2dbce;
+  --chrome-hover: #d9d1c3;
+  --chrome-line: #d1c8b9;
+  --chrome-text: #2b2722;
+  --chrome-mute: #756d62;
+
+  --canvas: #f6f2eb;
+  --card: #fdfbf7;
+  --well: #f1ece3;
+  --fill: #ebe5da;
+  --fill-hover: #e2dbce;
+  --line: #e8e2d7;
+  --line-strong: #d9d1c3;
+  --text: #2b2722;
+  --mute: #756d62;
+  --faint: #a89f92;
+  --accent: #ebba4b;
+  --accent-hover: #e2ad3b;
+  --accent-soft: #fbefd3;
+  --accent-ink: #8a5d0a;
+  --on-accent: #2e2108;
+  --live: #3f8f5a;
+  --live-soft: #e3f0e6;
+  --danger: #c8523f;
+  --burn: #c9714b;
+  --burn-soft: #f8e6dc;
+  --star: #e2a52c;
+  --dot: #d8d0c3;
+  --ink-card: #2b2722;
+  --panel: #ece6db;
+  --shadow-card: 0 1px 2px rgb(43 39 34 / 0.04), 0 0 0 1px var(--line);
+  --shadow-lift: 0 18px 40px -20px rgb(43 39 34 / 0.22), 0 0 0 1px var(--line);
+  --shadow-menu: 0 24px 60px -18px rgb(43 39 34 / 0.26), 0 0 0 1px rgb(43 39 34 / 0.06);
+}
+
+[data-theme="dark"] {
+  --chrome: #151412;
+  --chrome-fill: #222220;
+  --chrome-hover: #2d2d2a;
+  --chrome-line: #2c2c29;
+  --chrome-text: #efebe4;
+  --chrome-mute: #958e83;
+
+  --canvas: #171614;
+  --card: #201e1b;
+  --well: #1b1a17;
+  --fill: #2a2824;
+  --fill-hover: #35322d;
+  --line: #282622;
+  --line-strong: #393631;
+  --text: #efebe4;
+  --mute: #a19a8f;
+  --faint: #6b655c;
+  --accent: #f0c35a;
+  --accent-hover: #f5ce70;
+  --accent-soft: #332a19;
+  --accent-ink: #f2c862;
+  --on-accent: #2e2108;
+  --live: #6cc58a;
+  --live-soft: #1b2e21;
+  --danger: #ef6a5b;
+  --burn: #ee8467;
+  --burn-soft: #33221b;
+  --star: #f0c35a;
+  --dot: #34312c;
+  --ink-card: #2a2824;
+  --panel: #1d1b18;
+  --shadow-card: 0 0 0 1px var(--line);
+  --shadow-lift: 0 18px 40px -20px rgb(0 0 0 / 0.6), 0 0 0 1px var(--line-strong);
+  --shadow-menu: 0 24px 60px -18px rgb(0 0 0 / 0.7), 0 0 0 1px var(--line-strong);
+}
+
+/* A administração no traço do coliseu: vinho e creme, sem canto redondo. */
+.arena-chrome {
+  color-scheme: dark;
+  --chrome: #2a0c14;
+  --chrome-fill: #431a26;
+  --chrome-hover: #5c2533;
+  --chrome-line: #5c2533;
+  --chrome-text: #f6dcae;
+  --chrome-mute: #d3a58c;
+  --canvas: #2a0c14;
+  --card: #431a26;
+  --well: #431a26;
+  --fill: #5c2533;
+  --fill-hover: #7a3444;
+  --line: #7a3444;
+  --line-strong: #a04f5c;
+  --text: #f6dcae;
+  --mute: #d3a58c;
+  --faint: #b98a78;
+  --accent: #f0c35a;
+  --accent-ink: #f2c862;
+  --on-accent: #2e2108;
+  --live: #8fd6a0;
+  --shadow-menu: 0 -4px 0 0 #3b1a12, 0 4px 0 0 #3b1a12, -4px 0 0 0 #3b1a12, 4px 0 0 0 #3b1a12;
+}
+
+/* Os campos dentro dos modais de papel, claros nos dois temas. */
+.arena-paper {
+  color-scheme: light;
+  --canvas: #f6dcae;
+  --card: #fff3d9;
+  --well: #fbe9c6;
+  --fill: #ecca92;
+  --fill-hover: #dfb878;
+  --line: #a9744f;
+  --line-strong: #3b1a12;
+  --text: #3b1a12;
+  --mute: #6b3f2c;
+  --faint: #8a6048;
+  --accent: #8e2436;
+  --accent-hover: #7c2233;
+  --accent-ink: #8e2436;
+  --on-accent: #f6dcae;
+  --live: #3f7a4a;
+  --danger: #8e2436;
+}
+
+:is(.arena-chrome, .arena-paper) :is([class*="rounded"], .card) {
+  border-radius: 0 !important;
+}
+
+/* Contorno de pixel com degrau nos cantos, o mesmo de `pixelEdge`. */
+@utility pixel-frame {
+  box-shadow:
+    0 -4px 0 0 #3b1a12,
+    0 4px 0 0 #3b1a12,
+    -4px 0 0 0 #3b1a12,
+    4px 0 0 0 #3b1a12;
+}
+
+@utility pixel-frame-sm {
+  box-shadow:
+    0 -3px 0 0 #3b1a12,
+    0 3px 0 0 #3b1a12,
+    -3px 0 0 0 #3b1a12,
+    3px 0 0 0 #3b1a12;
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Geist Variable", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Geist Variable", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Geist Mono Variable", Consolas, monospace;
+  --color-chrome: var(--chrome);
+  --color-chrome-fill: var(--chrome-fill);
+  --color-chrome-hover: var(--chrome-hover);
+  --color-chrome-line: var(--chrome-line);
+  --color-chrome-text: var(--chrome-text);
+  --color-chrome-mute: var(--chrome-mute);
+  --color-signal: #f0c35a;
+  --color-signal-ink: #2e2108;
+  --color-signal-live: #7fd197;
+  --color-signal-stop: #ee6a5c;
+  --color-on-accent: var(--on-accent);
+  --color-canvas: var(--canvas);
+  --color-card: var(--card);
+  --color-well: var(--well);
+  --color-fill: var(--fill);
+  --color-fill-hover: var(--fill-hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-mute: var(--mute);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-live: var(--live);
+  --color-live-soft: var(--live-soft);
+  --color-danger: var(--danger);
+  --color-burn: var(--burn);
+  --color-burn-soft: var(--burn-soft);
+  --color-star: var(--star);
+  --color-ink-card: var(--ink-card);
+  --color-panel: var(--panel);
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+  --shadow-menu: var(--shadow-menu);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: #151412;
+  }
+  body {
+    @apply bg-chrome font-sans text-text antialiased;
+    font-feature-settings: "ss01", "cv11";
+    overflow-x: clip;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 38%, transparent);
+  }
+  input,
+  textarea {
+    caret-color: var(--accent-ink);
+  }
+  :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  img {
+    max-width: none;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  button {
+    cursor: default;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  letter-spacing: -0.028em;
+}
+
+@utility press {
+  transition:
+    transform 160ms var(--ease-out-quint),
+    background-color 160ms,
+    color 160ms,
+    box-shadow 160ms,
+    opacity 160ms;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@utility card {
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  border-radius: 20px;
+}
+
+@keyframes pulse-live {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 55%, transparent);
+  }
+  60% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+
+.live-dot {
+  background: var(--live);
+  border-radius: 999px;
+  animation: pulse-live 2s ease-out infinite;
+}
+
+.fade-out {
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 96%);
+}
+
+.dots {
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.4px);
+  background-size: 16px 16px;
+}
+
+.floor {
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--dot) 60%, transparent) 0.7px, transparent 1px);
+  background-size: 10px 10px;
+  mask-image: radial-gradient(ellipse 70% 75% at 50% 45%, #000 15%, transparent 78%);
+}
+
+[data-paused] * {
+  animation-play-state: paused !important;
+}
+
+@keyframes tick {
+  from {
+    stroke-dashoffset: var(--arc);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.tick {
+  animation: tick 14s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.turn {
+  animation: turn 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Superfícies da página ao vivo (player, chat, cartão de perfil, banner): seguem o tema. */
+:root,
+[data-theme="light"] {
+  --live-stage: #e7dfd1;
+  --live-panel: #fdfbf7;
+  --live-raised: #f3eee5;
+  --live-input: #f6f2eb;
+  --live-overlay: rgb(253 251 247 / 0.9);
+  --live-text: #2b2722;
+  --live-mute: rgb(43 39 34 / 0.62);
+  --live-faint: rgb(43 39 34 / 0.42);
+  --live-line: rgb(43 39 34 / 0.1);
+  --live-hover: rgb(43 39 34 / 0.06);
+  --live-hover-strong: rgb(43 39 34 / 0.12);
+  --live-shadow: 0 18px 40px -20px rgb(43 39 34 / 0.22);
+  --banner-bg: var(--canvas);
+  --ascii-ink: #d9a440;
+  --ascii-ink-strong: var(--text);
+  --banner-text: #2b2722;
+  --banner-mute: rgb(43 39 34 / 0.68);
+  --banner-line: rgb(43 39 34 / 0.18);
+  --banner-accent: #8a5d0a;
+  /* nomes no chat: tons mais fechados pra ler no claro */
+  --name-0: #d42a2a;
+  --name-1: #c21f8f;
+  --name-2: #7a3fd6;
+  --name-3: #2f55d4;
+  --name-4: #0a7fb0;
+  --name-5: #138a46;
+  --name-6: #5c7d0a;
+  --name-7: #a36a00;
+  --name-8: #c2560a;
+  --name-9: #c4304f;
+}
+[data-theme="dark"] {
+  --live-stage: #151412;
+  --live-panel: #1b1a17;
+  --live-raised: #26241f;
+  --live-input: #121110;
+  --live-overlay: rgb(21 20 18 / 0.85);
+  --live-text: #efebe4;
+  --live-mute: rgb(239 235 228 / 0.62);
+  --live-faint: rgb(239 235 228 / 0.42);
+  --live-line: rgb(255 255 255 / 0.08);
+  --live-hover: rgb(255 255 255 / 0.07);
+  --live-hover-strong: rgb(255 255 255 / 0.14);
+  --live-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.6);
+  --banner-bg: var(--canvas);
+  --ascii-ink: #e3b452;
+  --ascii-ink-strong: var(--text);
+  --banner-text: #efebe4;
+  --banner-mute: rgb(239 235 228 / 0.72);
+  --banner-line: rgb(239 235 228 / 0.22);
+  --banner-accent: #f0c35a;
+  --name-0: #ff5c5c;
+  --name-1: #ff6fd8;
+  --name-2: #b67cff;
+  --name-3: #7c9dff;
+  --name-4: #3fc8ff;
+  --name-5: #4ee08a;
+  --name-6: #c6f04a;
+  --name-7: #ffd23f;
+  --name-8: #ff9a3c;
+  --name-9: #ff7a9c;
+}
+
+/* O chat e os cartões da call dentro da arena. Depois do escuro porque vale por cima dele. */
+.arena-chrome {
+  --live-stage: #2a0c14;
+  --live-panel: #431a26;
+  --live-raised: #5c2533;
+  --live-input: #2a0c14;
+  --live-overlay: rgb(42 12 20 / 0.92);
+  --live-text: #f6dcae;
+  --live-mute: #d3a58c;
+  --live-faint: #c4937f;
+  --live-line: #7a3444;
+  --live-hover: rgb(246 220 174 / 0.08);
+  --live-hover-strong: rgb(246 220 174 / 0.16);
+  --live-shadow: none;
+}

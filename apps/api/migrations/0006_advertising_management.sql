@@ -1,0 +1,2 @@
+ALTER TABLE advertising ADD COLUMN name TEXT NOT NULL DEFAULT '';
+ALTER TABLE advertising ADD COLUMN visibility TEXT NOT NULL DEFAULT 'visible';

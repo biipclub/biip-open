@@ -1,0 +1,48 @@
+# Mantido para `wrangler` rodando com cwd em apps/api (dev local).
+# Deploy CI / Workers Builds usa o wrangler.toml da raiz do monorepo.
+name = "biip-connect"
+main = "src/index.ts"
+compatibility_date = "2026-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+binding = "ASSETS"
+directory = "../web/dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/partytracks/*", "/blog", "/blog/*", "/curso", "/curso/*", "/inicio", "/eventos", "/entrar", "/apresentar", "/sala/*", "/donate", "/grupo"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "connect"
+database_id = "00000000-0000-0000-0000-000000000000" # troque pelo id do `wrangler d1 create connect`
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "connect-files"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "RoomKeeper"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomKeeper"]
+
+[triggers]
+crons = ["0 3 * * *"]
+
+[vars]
+ADMINS = "voce@exemplo.com"
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+persist = true
+
+[observability.traces]
+enabled = false
+
+[browser]
+binding = "BROWSER"

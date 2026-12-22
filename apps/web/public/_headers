@@ -1,0 +1,7 @@
+# Cabeçalhos de proteção dos assets estáticos. O Worker manda a mesma política nas respostas dele
+# (apps/api/src/lib/headers.ts), lá com um nonce por resposta pros scripts inline do blog.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: script-src 'self' https://us-assets.i.posthog.com https://static.cloudflareinsights.com; default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' wss: https://us.i.posthog.com https://us-assets.i.posthog.com https://api.github.com https://raw.githubusercontent.com https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
