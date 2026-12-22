@@ -517,6 +517,26 @@ describe("gravação pedida pela moderação", () => {
     room.receive("p-ana", { t: "record", on: true });
     expect(room.command(mod, { t: "record:ask", action: "start" })).toEqual([]);
   });
+
+  it("quem gravava saiu sem parar: a moderação ainda consegue tirar a marca e gravar de novo", () => {
+    room.connect("p-eva", person("eva", "moderator"));
+    room.receive("p-ana", { t: "record", on: true });
+    room.disconnect("p-ana");
+    expect(room.command(mod, { t: "record:ask", action: "pause" })).toEqual([]);
+    expect(types(room.command(mod, { t: "record:ask", action: "stop" }))).toEqual(["chat", "state"]);
+    expect(room.state.recording).toBeNull();
+    expect(room.command(mod, { t: "record:ask", action: "start" })).toHaveLength(1);
+  });
+
+  it("marca de gravação esquecida some quando a sala reabre, e a de agora continua", () => {
+    room.receive("p-ana", { t: "record", on: true });
+    const saved = JSON.parse(JSON.stringify(room.state));
+    const reopen = (after: number) =>
+      new RoomCore("terça de saas", [host.id], { projectOf: () => null, id: () => "x", now: () => clock + after }, { state: saved }).state
+        .recording;
+    expect(reopen(3 * 3_600_000)).not.toBeNull();
+    expect(reopen(7 * 3_600_000)).toBeNull();
+  });
 });
 
 describe("pix na call", () => {

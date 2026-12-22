@@ -32,6 +32,8 @@ const MAX_NOTE = 140;
 const MAX_TEXT = 800;
 const MAX_STATUS = 60;
 const MAX_HAND_LOG = 100;
+/** Nenhuma gravação passa disso (o mesmo teto da duração em routes/recordings.ts). */
+const MAX_TAPE = 6 * 3_600_000;
 /** Quanto tempo a mão de quem caiu fica guardada esperando a pessoa voltar. */
 export const HAND_GRACE = 3 * 60_000;
 const MAX_PINNED = 12;
@@ -102,6 +104,8 @@ export class RoomCore {
     this.state.padVolume ??= 0.8;
     this.state.scene ??= null;
     this.state.fx ??= null;
+    // Quem gravava saiu sem parar: a marca não pode ficar presa, senão a próxima call não grava.
+    if (this.state.recording && hooks.now() - this.state.recording.since > MAX_TAPE) this.state.recording = null;
     // As chamadas do biip pro Pix são do momento: não voltam quando a sala reinicia (e somem as do timer antigo).
     this.chat = (restored?.chat ?? []).filter((m) => !m.nudge);
   }
@@ -677,7 +681,14 @@ export class RoomCore {
           const by = own ?? [...this.peers.values()].find((p) => this.isHost(p.user));
           return by ? [{ to: by.id, message: { t: "record:do", action: "start" } }] : [];
         }
-        if (!rec || !this.peers.has(rec.by)) return [];
+        if (!rec) return [];
+        if (!this.peers.has(rec.by)) {
+          // Não tem mais navegador gravando: só falta tirar a marca.
+          if (msg.action !== "stop") return [];
+          this.state.recording = null;
+          this.hooks.onRecord?.(false, rec.by);
+          return [this.system("gravação parou"), this.stateOut()];
+        }
         if ((msg.action === "pause" && rec.paused) || (msg.action === "resume" && !rec.paused)) return [];
         return [{ to: rec.by, message: { t: "record:do", action: msg.action } }];
       }
