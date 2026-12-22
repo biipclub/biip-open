@@ -1,7 +1,7 @@
 import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
-import type { Period, Project } from "@connect/shared";
+import type { Project } from "@connect/shared";
 import { api, type NewEvent } from "./api";
 
 export const queryClient = new QueryClient({
@@ -15,31 +15,19 @@ export const keys = {
   rooms: ["rooms"] as const,
   room: (id: string) => ["room", id] as const,
   events: ["events"] as const,
-  slots: (id: string) => ["slots", id] as const,
   projects: ["projects"] as const,
   project: (slug: string) => ["project", slug] as const,
-  ranking: (p: Period) => ["ranking", p] as const,
-  profile: (h: string) => ["profile", h] as const,
   recordings: ["recordings"] as const,
   recording: (id: string) => ["recording", id] as const,
   notices: ["notices"] as const,
   platform: ["platform"] as const,
   members: (q: string) => ["members", q] as const,
   preview: (url: string) => ["preview", url] as const,
-  desks: ["desks"] as const,
-  stash: ["stash"] as const,
-  skill: (slug: string) => ["stash", slug] as const,
-  publicProject: (slug: string) => ["public", "project", slug] as const,
-  comments: (slug: string) => ["comments", slug] as const,
-  lessons: ["lessons"] as const,
-  lesson: (slug: string) => ["lesson", slug] as const,
-  forum: (slug: string) => ["lesson", slug, "forum"] as const,
 };
 
 export const sessionQuery = {
   queryKey: keys.session,
   queryFn: () => api.session(),
-  /** A navegação espera a sessão: tenta de novo rápido em vez de segurar a tela por segundos. */
   retryDelay: (n: number) => 150 * 2 ** n,
   staleTime: Infinity,
   refetchOnWindowFocus: "always" as const,
@@ -54,7 +42,6 @@ export const recordingsQuery = {
 };
 export const recordingQuery = (id: string) => ({ queryKey: keys.recording(id), queryFn: () => api.recording(id) });
 export const roomQuery = (id: string) => ({ queryKey: keys.room(id), queryFn: () => api.room(id) });
-export const noticesQuery = { queryKey: keys.notices, queryFn: () => api.notices(), refetchInterval: 45_000 };
 export const personCardQuery = (handle: string) => ({
   queryKey: ["person-card", handle] as const,
   queryFn: () => api.personCard(handle),
@@ -63,7 +50,6 @@ export const personCardQuery = (handle: string) => ({
 
 const useSession = () => useQuery(sessionQuery);
 export const useMe = () => useSession().data?.user ?? null;
-export const useFull = () => useMe()?.access === "full";
 
 export function useOwns(ownerId: string | null | undefined) {
   const me = useMe();
@@ -84,14 +70,6 @@ export function useStar() {
       qc.invalidateQueries({ queryKey: keys.project(project.slug) });
       qc.invalidateQueries({ queryKey: ["ranking"] });
     },
-  });
-}
-
-export function useRsvp() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, going }: { id: string; going: boolean }) => api.rsvp(id, going),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.events }),
   });
 }
 
@@ -135,14 +113,6 @@ export function useDropRecording() {
   return useMutation({
     mutationFn: (id: string) => api.dropRecording(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.recordings }),
-  });
-}
-
-export function useReadNotices() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (ids: string[]) => api.readNotices(ids),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.notices }),
   });
 }
 

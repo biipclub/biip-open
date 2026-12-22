@@ -21,11 +21,11 @@ import { spring } from "../../components/motion";
 import { PixelButton } from "../../components/PixelButton";
 import { KIND } from "../home/kinds";
 import { Colosseum } from "../start/Colosseum";
-import { CREAM, INK, PIXEL_FONT, pixelEdge } from "../start/pixel";
+import { INK, PIXEL_FONT, pixelEdge } from "../start/pixel";
+import { SkyButton } from "../start/SkyButton";
 import { useWeather } from "../start/useWeather";
 
-/** Moldura da câmera: creme por dentro, contorno escuro por fora. */
-const FRAME = `${pixelEdge(CREAM, 6)}, ${pixelEdge(INK, 10)}`;
+const FRAME = `${pixelEdge("var(--plate-face)", 6)}, ${pixelEdge("var(--frame)", 10)}`;
 
 function Toggle({
   on,
@@ -99,9 +99,12 @@ export function PreJoin({ room, me, onJoin }: { room: RoomSummary | undefined; m
         <Colosseum weather={weather} />
       </div>
       <div className="relative grid min-h-svh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] gap-8 px-6 pt-6 pb-10 sm:px-8">
-        <PixelButton icon={ArrowLeft} onClick={() => go("/arena")} className="justify-self-start">
-          Arena
-        </PixelButton>
+        <div className="relative z-20 flex justify-between">
+          <PixelButton icon={ArrowLeft} onClick={() => go("/arena")} className="justify-self-start">
+            Arena
+          </PixelButton>
+          <SkyButton />
+        </div>
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -146,10 +149,7 @@ export function PreJoin({ room, me, onJoin }: { room: RoomSummary | undefined; m
             </div>
           </div>
 
-          <section
-            className="arena-paper grid content-center gap-6 p-6 sm:p-8"
-            style={{ background: CREAM, color: INK, boxShadow: pixelEdge(INK, 6) }}
-          >
+          <section className="skin skin-paper arena-paper grid content-center gap-6 p-6 sm:p-8" style={{ color: INK }}>
             {room ? (
               <>
                 <div className="grid gap-2">

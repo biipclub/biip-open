@@ -1,19 +1,15 @@
 import { useReducedMotion } from "motion/react";
 import { useLayoutEffect, useRef } from "react";
-import { GOLD, outline } from "../features/start/Banner";
+import { GOLD, outline } from "../features/start/cloth";
 
-/** Quanto o desenho passa da altura do modal em cada ponta e a largura dele, em pixels da arte. */
 const OVER = 3;
 const WIDE = 24;
-/** Coluna da borda do modal dentro do desenho: o que vem depois fica por cima do papel. */
 const EDGE = 18;
-/** Tempo pra crescer do pé até a ponta. */
 const GROW = 1100;
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const ease = (t: number) => 1 - (1 - t) ** 3;
 
-/** O ramo da esquerda, crescido até `t` (0 a 1); o da direita é o mesmo, espelhado. */
 function drawBranch(ctx: CanvasRenderingContext2D, h: number, t: number) {
   const dot = (x: number, y: number, color: string) => {
     ctx.fillStyle = color;
@@ -21,10 +17,8 @@ function drawBranch(ctx: CanvasRenderingContext2D, h: number, t: number) {
   };
   const foot = h - 5;
   const tip = 13;
-  // Uma curva só, aberta no meio, que quase encosta no modal nas duas pontas.
   const stem = (y: number) => EDGE - 6 - 3 * Math.sin((Math.PI * (foot - y)) / (foot - tip));
 
-  /** Folha de ponta redonda: `turn` é o ângulo a partir da vertical, negativo pra fora. */
   const leaf = (x: number, y: number, turn: number, long: number, wide: number) => {
     if (long < 1.5) return;
     const [ax, ay] = [Math.sin(turn), -Math.cos(turn)];
@@ -43,7 +37,6 @@ function drawBranch(ctx: CanvasRenderingContext2D, h: number, t: number) {
   const count = Math.max(3, Math.round((foot - tip) / 10));
   for (let i = 0; i < count; i++) {
     const at = (i + 0.35) / count;
-    // Cada par abre logo depois que o ramo passa por ele.
     const open = ease(clamp((grown - at) * 5));
     const size = open * (1 - 0.3 * at);
     const y = foot - at * (foot - tip);
@@ -54,7 +47,6 @@ function drawBranch(ctx: CanvasRenderingContext2D, h: number, t: number) {
   leaf(stem(tip), tip, 0.1, Math.round(7 * last), 1.8);
 }
 
-/** Ramos de louro dourados nas laterais de um modal, da altura dele. Crescem do pé até a ponta quando ele abre. */
 export function Laurels() {
   const box = useRef<HTMLDivElement>(null);
   const still = useReducedMotion() ?? false;
@@ -64,7 +56,6 @@ export function Laurels() {
     const began = performance.now();
     let frame = 0;
     const draw = () => {
-      // No celular só sobram 16px de cada lado: o ramo encosta mais no modal.
       const px = innerWidth < 640 ? 2 : 4;
       const h = Math.round(el.offsetHeight / px) + OVER * 2;
       const t = still ? 1 : clamp((performance.now() - began) / GROW);

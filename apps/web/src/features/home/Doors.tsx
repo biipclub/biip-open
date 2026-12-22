@@ -1,74 +1,118 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { useGo } from "../../components/Href";
-import { CREAM, glowAt, INK, PIXEL_FONT, pixelEdge } from "../start/pixel";
+import type { WeatherId } from "@connect/shared";
+import { motion, useReducedMotion } from "motion/react";
+import { useState } from "react";
+import { Art } from "../../components/Art";
+import type { ArtName } from "../../components/pixelArt";
+import type { Spot, Spots, Way } from "../start/stage";
+import { Omen } from "./Omen";
 import { WhatsApp } from "./WhatsApp";
 
-/** Vão da porta do cenário, em pixels da arte (o mesmo arco de scene.ts). */
-const W = 17;
-const H = 25;
-const R = 8;
+const SIGN = "pix skin skin-ribbon flex h-[34px] items-center justify-center gap-1.5 px-7 text-[22px] leading-none whitespace-nowrap";
 
-function Glow() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useLayoutEffect(() => {
-    const ctx = ref.current!.getContext("2d")!;
-    for (let x = 0; x < W; x++) {
-      const curve = R - Math.round(Math.sqrt(R * R - (x - R) ** 2));
-      for (let y = curve; y < H; y++) {
-        ctx.fillStyle = glowAt(x, y, W, H);
-        ctx.fillRect(x, y, 1, 1);
-      }
-    }
-  }, []);
-  return (
-    <canvas
-      ref={ref}
-      width={W}
-      height={H}
-      aria-hidden
-      className="absolute bottom-0 left-1/2 -translate-x-1/2 transition-[filter] group-hover:brightness-125"
-      style={{ width: `calc(var(--art) * ${W})`, height: `calc(var(--art) * ${H})`, imageRendering: "pixelated" }}
-    />
-  );
+interface DoorProps {
+  mood: WeatherId;
+  spot: Spot;
+  way: Way;
+  side: -1 | 1;
+  scale: number;
+  nudge: number;
+  sign: string;
+  art: ArtName;
+  onClick: () => void;
 }
 
-/** Uma porta que já existe no cenário, agora acesa, com letreiro e clicável. */
-function Door({ side, sign, onClick }: { side: "left" | "right"; sign: string; onClick: () => void }) {
-  const left = side === "left";
+function Door({ mood, spot, way, side, scale, nudge, sign, art, onClick }: DoorProps) {
+  const [on, setOn] = useState(false);
+  const [kick, setKick] = useState(0);
+  const still = useReducedMotion();
   return (
     <button
       type="button"
-      onClick={onClick}
-      className="group absolute -translate-x-1/2 cursor-pointer"
-      style={{
-        left: `calc(50% ${left ? "-" : "+"} var(--gate) + var(--art) / 2)`,
-        top: "calc(var(--gate-y) - var(--art) * 28)",
-        width: "calc(var(--art) * 23)",
-        height: "calc(var(--art) * 28)",
+      onPointerEnter={() => setOn(true)}
+      onPointerLeave={() => setOn(false)}
+      onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOn(true)}
+      onBlur={() => setOn(false)}
+      onClick={() => {
+        setOn(true);
+        setKick((n) => n + 1);
+        onClick();
       }}
+      className={`group absolute cursor-pointer before:absolute before:-inset-x-6 before:-top-6 before:-bottom-16 ${on ? "z-10" : ""}`}
+      style={spot}
     >
-      <Glow />
-      {/* No celular a porta fica colada na borda: o letreiro alinha por dentro da tela. */}
-      <span
-        className={`absolute bottom-[calc(100%+16px)] grid w-max max-w-[92px] px-2 py-1.5 text-center text-[14px] leading-none font-bold transition-transform group-hover:-translate-y-0.5 sm:left-1/2 sm:max-w-[170px] sm:-translate-x-1/2 sm:px-3 sm:py-2 sm:text-[21px] ${left ? "max-sm:left-1.5" : "max-sm:right-1.5"}`}
-        style={{ background: CREAM, color: INK, fontFamily: PIXEL_FONT, boxShadow: pixelEdge(INK, 3) }}
-      >
-        {sign}
-        <i aria-hidden className="absolute top-full left-3 h-4 w-1" style={{ background: INK }} />
-        <i aria-hidden className="absolute top-full right-3 h-4 w-1" style={{ background: INK }} />
+      <Omen mood={mood} on={on} kick={kick} half={way.half} tall={way.tall} side={side} scale={scale} />
+      <span className="absolute top-[calc(100%+22px)] left-1/2 -translate-x-1/2" style={{ marginLeft: nudge }}>
+        <motion.span
+          key={mood}
+          className="block"
+          initial={still ? false : { y: -46, opacity: 0, rotate: side * 7 }}
+          animate={{ y: 0, opacity: 1, rotate: 0 }}
+          transition={{ type: "spring", stiffness: 300, damping: 13, delay: side < 0 ? 0.25 : 0.4 }}
+        >
+          <span className={`${SIGN} transition-transform duration-200 group-hover:translate-y-1 group-hover:scale-[1.06]`}>
+            <Art name={art} />
+            {sign}
+          </span>
+        </motion.span>
       </span>
     </button>
   );
 }
 
-/** As duas portas dos lados: o grupo e as gravações. Vive dentro da cena, que diz onde elas estão. */
-export function Doors() {
-  const go = useGo();
+export function Doors({
+  mood,
+  spots,
+  ways,
+  onRecordings,
+}: {
+  mood: WeatherId;
+  spots: Spots;
+  ways: [Way, Way];
+  onRecordings: (spot: Spot) => void;
+}) {
+  const nudge = Math.max(0, 142 - spots.left.left - spots.left.width / 2);
   const [group, setGroup] = useState(false);
+  const doors = [
+    {
+      side: -1 as const,
+      way: ways[0],
+      spot: spots.left,
+      sign: "Grupo do WhatsApp",
+      short: "Grupo",
+      nudge,
+      art: "balao" as const,
+      onClick: () => void setTimeout(() => setGroup(true), 420),
+    },
+    {
+      side: 1 as const,
+      way: ways[1],
+      spot: spots.right,
+      sign: "Gravações",
+      short: "Gravações",
+      nudge: -nudge,
+      art: "claquete" as const,
+      onClick: () => onRecordings(spots.right),
+    },
+  ];
   return (
     <>
-      <Door side="left" sign="Grupo do WhatsApp" onClick={() => setGroup(true)} />
-      <Door side="right" sign="Gravações" onClick={() => go("/gravacoes")} />
+      {spots.wide ? (
+        doors.map(({ short: _, ...d }) => <Door key={d.sign} mood={mood} scale={spots.scale} {...d} />)
+      ) : (
+        <div className="absolute inset-x-6 bottom-7 grid grid-cols-2 gap-5">
+          {doors.map((d) => (
+            <button
+              key={d.sign}
+              type="button"
+              onClick={() => (d.side < 0 ? setGroup(true) : onRecordings(spots.gate))}
+              className={`${SIGN} skin-press h-10 cursor-pointer px-3`}
+            >
+              <Art name={d.art} />
+              {d.short}
+            </button>
+          ))}
+        </div>
+      )}
       {group && <WhatsApp onClose={() => setGroup(false)} />}
     </>
   );

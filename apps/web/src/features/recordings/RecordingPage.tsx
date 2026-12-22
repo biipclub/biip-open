@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
-import { CheckCircle, ListChecks, PencilSimple, Sparkle } from "@phosphor-icons/react";
+import { CheckCircle, ListChecks, PencilSimple } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { watches, type Recap, type Recording } from "@connect/shared";
 import { clockTime, day, duration, weekdayOf } from "../../lib/format";
@@ -11,7 +11,7 @@ import { ConfirmButton } from "../../components/ConfirmButton";
 import { Input } from "../../components/Field";
 import { notify } from "../../components/Island";
 import { Sheet } from "../../components/Sheet";
-import { Empty } from "../../components/Empty";
+import { Character } from "../../components/Character";
 import { Chip, Section } from "../../components/Page";
 import { Segmented } from "../../components/Segmented";
 import { ArenaPage } from "../../app/ArenaPage";
@@ -26,14 +26,7 @@ type Pane = "capitulos" | "transcricao";
 function RecapView({ recap }: { recap: Recap }) {
   return (
     <div className="grid gap-8">
-      <Section
-        title="Resumo"
-        action={
-          <span className="flex items-center gap-1 text-[12px] text-faint">
-            <Sparkle className="size-3.5" /> automático
-          </span>
-        }
-      >
+      <Section title="Resumo" action={<span className="text-[12px] text-faint">automático</span>}>
         <p className="text-[15.5px] leading-relaxed text-pretty">{recap.summary}</p>
         {recap.topics.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
@@ -208,7 +201,7 @@ export function RecordingPage() {
             <span className="text-[13px] text-mute">
               {KIND[recording.kind]} · {weekdayOf(recording.startedAt)}, {day(recording.startedAt)} · {duration(recording.duration)}
             </span>
-            <h1 className="text-[34px] leading-none font-bold sm:text-[44px]" style={{ fontFamily: PIXEL_FONT }}>
+            <h1 className="text-[38px] leading-[0.95] sm:text-[54px]" style={{ fontFamily: PIXEL_FONT }}>
               {recording.title}
             </h1>
           </div>
@@ -225,9 +218,15 @@ export function RecordingPage() {
               <RecapView recap={recap} />
             ) : (
               <div className="card">
-                <Empty pose="writing" title="o resumo está saindo.">
-                  leva uns minutos depois que a sala fecha.
-                </Empty>
+                <div className="grid justify-items-center gap-3 px-6 pt-8 pb-10 text-center">
+                  <Character
+                    outfit={{ head: "oculos", clothes: "toga", hand: "pena" }}
+                    clay="mustard"
+                    className="breathe w-32 [image-rendering:pixelated]"
+                  />
+                  <p className="pix text-[28px] leading-none">O resumo está saindo</p>
+                  <p className="text-[14px] text-mute">Leva uns minutos depois que a sala fecha.</p>
+                </div>
               </div>
             )}
           </div>
@@ -246,7 +245,9 @@ export function RecordingPage() {
                 ]}
               />
               <div ref={list} className="grid max-h-[min(62vh,560px)] gap-0.5 overflow-y-auto">
-                {pane === "capitulos" ? (
+                {pane === "capitulos" && !recording.chapters.length ? (
+                  <p className="px-2.5 py-6 text-center text-[14px] text-mute">Sem capítulos nessa gravação.</p>
+                ) : pane === "capitulos" ? (
                   recording.chapters.map((c) => {
                     const on = chapterNow === c;
                     return (
@@ -286,7 +287,7 @@ export function RecordingPage() {
                     );
                   })
                 ) : (
-                  <p className="px-2.5 py-6 text-center text-[13px] text-mute">sem transcrição dessa vez.</p>
+                  <p className="px-2.5 py-6 text-center text-[13px] text-mute">Sem transcrição dessa vez.</p>
                 )}
               </div>
             </div>

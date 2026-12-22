@@ -8,7 +8,7 @@ import { Notes } from "../../components/Island";
 import { spring } from "../../components/motion";
 import { PixelButton } from "../../components/PixelButton";
 import { Colosseum } from "../start/Colosseum";
-import { CREAM, INK, PIXEL_FONT, pixelEdge } from "../start/pixel";
+import { INK, PIXEL_FONT } from "../start/pixel";
 import { useWeather } from "../start/useWeather";
 
 interface Props {
@@ -31,8 +31,8 @@ export function Ended({ room, seconds, recording, onBack }: Props) {
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={spring}
-        className="arena-paper relative grid w-full max-w-[520px] justify-items-center gap-7 p-7 text-center sm:p-10"
-        style={{ background: CREAM, color: INK, boxShadow: pixelEdge(INK, 6) }}
+        className="skin skin-paper arena-paper relative grid w-full max-w-[520px] justify-items-center gap-7 p-7 text-center sm:p-10"
+        style={{ color: INK }}
       >
         <div className="grid gap-3">
           <h1

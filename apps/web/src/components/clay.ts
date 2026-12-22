@@ -13,4 +13,3 @@ export const CLAY: Record<Clay, string> = {
 export const CLAYS = Object.keys(CLAY) as Clay[];
 
 export const pose = (p: Pose) => `/biipo/${p}.webp`;
-export const LOGO = "/biipo/logo.webp";

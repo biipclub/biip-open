@@ -12,8 +12,6 @@ import { pose } from "../../components/clay";
 import { useNotch } from "../../components/notch";
 import { Tickets, ticketsOf } from "./Tickets";
 
-// Nomes coloridos no chat, como numa plataforma de live: cada pessoa sempre com a mesma cor.
-// A paleta (--name-0…9) muda com o tema pra continuar legível no claro e no escuro.
 export function colorOf(user: Pick<PublicUser, "id">) {
   let h = 0;
   for (const ch of user.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -26,8 +24,6 @@ const RANK: Partial<Record<Badge, { n: number; bg: string }>> = {
   top3: { n: 3, bg: "#d48b5c" },
 };
 
-/** Os seloszinhos antes do nome: cargo no club, ranking da semana, sequência de presença, host da sala. */
-/** Selo com balão no hover (fixo na tela, pra não ser cortado pela rolagem do chat). */
 function Seal({
   label,
   className,
@@ -153,7 +149,6 @@ const set = (v: Shown | null) => {
   listeners.forEach((l) => l());
 };
 
-/** Abre o cartão da pessoa ao lado de onde a foto/nome foi clicado. */
 export const showPerson = (user: PublicUser, el: Element, badges: Badge[] = []) => set({ user, badges, at: el.getBoundingClientRect() });
 
 const WIDTH = 340;
@@ -177,7 +172,6 @@ export function PersonCardHost() {
     };
   }, [open]);
 
-  // Do lado esquerdo do chat (como na referência); no celular, centralizado.
   const place = (at: DOMRect) => {
     const phone = window.innerWidth < 640;
     const left = phone ? (window.innerWidth - WIDTH) / 2 : Math.max(12, at.left - WIDTH - 14);
@@ -223,7 +217,7 @@ function Card({ user, badges: given, onClose }: { user: PublicUser; badges: Badg
   return <PersonCardView user={user} badges={badges} info={info} onClose={onClose} />;
 }
 
-export function PersonCardView({
+function PersonCardView({
   user,
   badges,
   info,

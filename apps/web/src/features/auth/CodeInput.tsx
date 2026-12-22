@@ -1,9 +1,7 @@
 import { useState, type Ref } from "react";
-import { INK, pixelEdge } from "../start/pixel";
 
 const SIZE = 6;
 
-/** Seis quadradinhos por cima de um campo só: colar e o preenchimento automático do celular funcionam direto. */
 export function CodeInput({
   ref,
   value,
@@ -19,17 +17,21 @@ export function CodeInput({
 }) {
   const [focused, setFocused] = useState(false);
   return (
-    <div className={`relative grid grid-cols-6 gap-3 ${disabled ? "opacity-60" : ""}`}>
+    <div className={`relative grid grid-cols-6 gap-3.5 ${disabled ? "opacity-60" : ""}`}>
       {Array.from({ length: SIZE }, (_, i) => {
         const here = focused && !disabled && i === Math.min(value.length, SIZE - 1);
         return (
           <span
             key={i}
             aria-hidden
-            className="grid h-14 place-items-center bg-[#fff4dc] text-[26px] leading-none font-bold tabular"
-            style={{ boxShadow: pixelEdge(wrong ? "#b3262e" : here ? "#c98a1b" : INK, 3) }}
+            className="skin skin-field grid h-14 place-items-center text-[26px] leading-none font-bold tabular"
+            style={{
+              color: wrong ? "var(--panel-wrong)" : undefined,
+              translate: here ? "0 -3px" : undefined,
+              transition: "translate 140ms",
+            }}
           >
-            {value[i] ?? (here && <i className="h-6 w-[3px] animate-pulse" style={{ background: INK }} />)}
+            {value[i] ?? (here && <i className="h-6 w-[3px] animate-pulse" style={{ background: "var(--panel-accent)" }} />)}
           </span>
         );
       })}

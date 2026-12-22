@@ -54,7 +54,7 @@ export function Sheet({ open, onClose, title, subtitle, children, width = 520 }:
             dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={(_, i) => (i.offset.y > 120 || i.velocity.y > 600) && onClose()}
             style={{ maxWidth: mobile ? undefined : width }}
-            className="arena-paper relative flex max-h-[92svh] w-full flex-col overflow-hidden bg-canvas text-text pixel-frame"
+            className="skin skin-paper arena-paper relative flex max-h-[92svh] w-full flex-col text-text"
           >
             <div className="grid shrink-0 place-items-center pt-2 sm:hidden" onPointerDown={(e) => drag.start(e)}>
               <i className="h-1.5 w-10 rounded-full bg-fill-hover" />
@@ -64,7 +64,7 @@ export function Sheet({ open, onClose, title, subtitle, children, width = 520 }:
               onPointerDown={(e) => mobile && drag.start(e)}
             >
               <div className="grid gap-1">
-                <h2 className="text-[26px] leading-none font-bold [font-variant-ligatures:none]" style={{ fontFamily: PIXEL_FONT }}>
+                <h2 className="text-[34px] leading-none [font-variant-ligatures:none]" style={{ fontFamily: PIXEL_FONT }}>
                   {title}
                 </h2>
                 {subtitle && <p className="text-[13.5px] text-mute">{subtitle}</p>}

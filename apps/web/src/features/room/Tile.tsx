@@ -64,7 +64,6 @@ function PeerAudio({ peer, media, onSpeak }: { peer: Peer; media: Puller | null;
   const track = usePulled(media, peer.tracks.mic, null);
   const { speaker } = usePrefs();
   const ref = useRef<HTMLAudioElement & { setSinkId?: (id: string) => Promise<void> }>(null);
-  // Já puxamos o áudio de todos (mesmo fora da página), então aqui dá pra detectar quem fala e avisar o Call.
   const speaking = useHeld(useLevel(track) > SPEAKING);
   useEffect(() => {
     const el = ref.current;
@@ -159,10 +158,10 @@ export function Tile({ peer, media, local, isSelf, quality, spotlit = false, pin
 
       <div className="absolute inset-x-3 bottom-3 flex items-center gap-2">
         <span
-          className={`flex min-w-0 items-center gap-2 bg-[#f6dcae] py-1 pr-2.5 text-[14px] font-bold text-[#3b1a12] ${peer.mic ? "pl-2.5" : "pl-1"}`}
+          className={`flex min-w-0 items-center gap-2 bg-[var(--plate-face)] py-1 pr-2.5 text-[14px] font-bold text-[var(--plate-ink)] ${peer.mic ? "pl-2.5" : "pl-1"}`}
         >
           {!peer.mic && (
-            <span className="grid size-6 shrink-0 place-items-center bg-[#8e2436] text-[#f6dcae]">
+            <span className="grid size-6 shrink-0 place-items-center bg-[#d2343f] text-white">
               <MicOff className="size-3.5" />
             </span>
           )}
@@ -171,7 +170,7 @@ export function Tile({ peer, media, local, isSelf, quality, spotlit = false, pin
               <span className="truncate">{name}</span>
               {host && <HostTag size={18} />}
             </span>
-            {peer.status && <span className="truncate text-[11.5px] font-medium text-[#6b3f2c]">{peer.status}</span>}
+            {peer.status && <span className="truncate text-[11.5px] font-medium opacity-75">{peer.status}</span>}
           </span>
         </span>
         {peer.sharing && <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-black">tela</span>}

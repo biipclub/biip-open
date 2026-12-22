@@ -5,18 +5,18 @@ type Tone = "primary" | "secondary" | "plain" | "danger" | "chrome" | "inverse";
 type Size = "sm" | "md" | "lg";
 
 const TONE: Record<Tone, string> = {
-  primary: "bg-accent text-on-accent hover:bg-accent-hover",
-  secondary: "bg-fill text-text hover:bg-fill-hover",
+  primary: "skin skin-press skin-main",
+  secondary: "skin skin-press skin-plain",
   plain: "text-text hover:bg-fill",
-  danger: "bg-danger text-white hover:brightness-110",
-  chrome: "bg-chrome-fill text-chrome-text hover:bg-chrome-hover",
-  inverse: "bg-text text-canvas hover:opacity-90",
+  danger: "skin skin-press skin-danger",
+  chrome: "skin skin-press skin-plain",
+  inverse: "skin skin-press skin-gold",
 };
 
 const SIZE: Record<Size, string> = {
-  sm: "h-8 gap-1.5 px-3.5 text-[13px]",
-  md: "h-10 gap-2 px-4.5 text-[14px]",
-  lg: "h-12 gap-2 px-6 text-[15px]",
+  sm: "h-8 gap-1.5 px-3.5 text-[18px]",
+  md: "h-10 gap-2 px-4.5 text-[20px]",
+  lg: "h-12 gap-2 px-6 text-[24px]",
 };
 
 type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -35,7 +35,7 @@ export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
     <button
       ref={ref}
       disabled={disabled || busy}
-      className={`inline-flex shrink-0 press items-center justify-center rounded-full font-medium whitespace-nowrap select-none disabled:opacity-45 ${TONE[tone]} ${SIZE[size]} ${wide ? "w-full" : ""} ${className}`}
+      className={`pix inline-flex shrink-0 cursor-pointer items-center justify-center leading-none whitespace-nowrap select-none disabled:opacity-45 ${TONE[tone]} ${SIZE[size]} ${wide ? "w-full" : ""} ${className}`}
       {...rest}
     >
       {busy ? <span className="loading size-4 loading-spinner" /> : Icon && <Icon weight="bold" className="size-[1.1em] shrink-0" />}
@@ -64,7 +64,7 @@ export const RoundButton = forwardRef<HTMLButtonElement, RoundProps>(function Ro
       aria-label={label}
       title={label}
       aria-pressed={on}
-      className={`grid shrink-0 press place-items-center rounded-full ${TONE[tone]} ${ROUND[size]} ${className}`}
+      className={`grid shrink-0 cursor-pointer place-items-center ${TONE[tone]} ${ROUND[size]} ${className}`}
       {...rest}
     >
       <Icon weight="bold" className={size === "sm" ? "size-4" : "size-[18px]"} />

@@ -14,10 +14,8 @@ const STEPS = [
   "Chegou? Conta quem você é e o que você vende.",
 ];
 
-/** Sem convite o QR Code borrado é só enfeite: não leva pro grupo. */
 const DECOY = "https://biip.club";
 
-/** Como entrar no grupo do WhatsApp. Sem o convite no servidor, as vagas estão fechadas. */
 export function WhatsApp({ onClose }: { onClose: () => void }) {
   const link = useQuery(sessionQuery).data?.whatsapp;
   const code = useMemo(() => `data:image/svg+xml;utf8,${encodeURIComponent(renderSVG(link ?? DECOY, { border: 2, ecc: "M" }))}`, [link]);
@@ -36,7 +34,7 @@ export function WhatsApp({ onClose }: { onClose: () => void }) {
             <ol className="grid content-start gap-4">
               {STEPS.map((step, i) => (
                 <li key={step} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 text-[15px] leading-snug font-medium">
-                  <b className="text-[26px] leading-none text-[#8e2436]" style={{ fontFamily: PIXEL_FONT }}>
+                  <b className="text-[26px] leading-none text-accent" style={{ fontFamily: PIXEL_FONT }}>
                     {i + 1}
                   </b>
                   {step}
@@ -45,7 +43,7 @@ export function WhatsApp({ onClose }: { onClose: () => void }) {
             </ol>
           ) : (
             <div className="grid content-center gap-3">
-              <p className="text-[26px] leading-tight text-balance text-[#8e2436] sm:text-[30px]" style={{ fontFamily: PIXEL_FONT }}>
+              <p className="text-[26px] leading-tight text-balance text-accent sm:text-[30px]" style={{ fontFamily: PIXEL_FONT }}>
                 Em breve vamos abrir mais vagas
               </p>
               <p className="text-[15px] leading-snug font-medium">

@@ -31,19 +31,13 @@ interface Props {
   live: boolean;
   me: PublicUser | null;
   onSay: (text: string, replyTo?: string) => void;
-  /** Põe/tira um emoji numa mensagem (só dentro da call; sem isso o chat não mostra o botão). */
   onReact?: (id: string, emoji: string) => void;
-  /** Visitante tentou falar: abre o modal de entrar (com o que ele já escreveu, se tiver). */
   onGate: (draft?: string) => void;
-  /** Assistindo de fora: só comenta quem está na call. Enviar chama isso em vez de mandar pro chat. */
   onOutside?: (draft: string) => void;
-  /** Texto pra já começar no campo (o rascunho de quem escreveu antes de entrar). */
   draft?: string;
   onCollapse: () => void;
-  /** Dentro da call: abas a mais (pessoas com moderação, palco). Sem isso, o ícone de pessoas mostra a lista simples. */
   panels?: { id: string; label: string; badge?: number; node: React.ReactNode }[];
   className?: string;
-  /** Quem está dentro da call (não só assistindo): conta pro modo "só quem está na call". */
   inCall?: boolean;
   onPix?: () => void;
 }
@@ -61,7 +55,6 @@ function Name({ user, badges }: { user: PublicUser; badges?: ChatMessage["badges
   );
 }
 
-/** O chat da página inicial: escuro, nomes coloridos, selos, ranking de quem mais fala e mensagem fixada. */
 export function LiveChat({
   chat,
   state,
@@ -82,14 +75,11 @@ export function LiveChat({
 }: Props) {
   const [text, setText] = useState(draft ?? "");
   const [reply, setReply] = useState<ChatMessage | null>(null);
-  // Mensagem com as ações abertas (no toque, já que celular não tem hover) e com o seletor de emoji aberto.
   const [active, setActive] = useState<string | null>(null);
   const [picking, setPicking] = useState<string | null>(null);
   const [wait, setWait] = useState(0);
-  // Espelha as regras do servidor (RoomCore.say) pra dizer por que não dá pra falar, em vez de sumir com a mensagem.
   const mod = !!me && !!state && hostsRoom(me, state);
   const mode = state?.chatMode ?? "open";
-  // De fora da call, só a moderação fala; o resto digita e, ao enviar, é chamado pra entrar.
   const outside = !inCall && !mod && !!onOutside;
   const blocked = !!me && !mod && (mode === "off" || (mode === "call" && !inCall && !outside));
   const slow = mod ? 0 : (state?.slow ?? 0);
@@ -111,7 +101,6 @@ export function LiveChat({
   const hosts = new Set(state?.hostIds ?? []);
   const featured = state?.featured && state.featured.id !== pinHidden ? state.featured : null;
 
-  // Quem mais falou nessa sessão, como o ranking de apoiadores no topo do chat.
   const leaders = useMemo(() => {
     const n = new Map<string, { user: PublicUser; count: number }>();
     for (const m of chat) {
@@ -132,7 +121,6 @@ export function LiveChat({
     if (el && tab === "chat") el.scrollTop = el.scrollHeight;
   }, [shown.length, tab]);
 
-  // Responder/reagir só faz sentido pra quem pode falar no chat agora.
   const canAct = !!me && live && !blocked && !outside;
 
   const send = () => {
@@ -161,7 +149,7 @@ export function LiveChat({
           >
             <ArrowLineRight weight="bold" className="size-[18px]" />
           </button>
-          <b className="text-[22px] leading-none font-bold" style={{ fontFamily: PIXEL_FONT }}>
+          <b className="text-[30px] leading-none font-normal" style={{ fontFamily: PIXEL_FONT }}>
             {tab === "chat" ? "Chat" : (panel?.label ?? "Na call")}
           </b>
           <button

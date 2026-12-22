@@ -14,7 +14,6 @@ type Editing = { act: "rename" | "drop"; recording: Recording } | null;
 
 const whenOf = (r: Recording) => `${weekdayOf(r.startedAt)}, ${day(r.startedAt)} às ${time(r.startedAt)}`;
 
-/** Tudo que foi gravado: achar, assistir, trocar o nome e apagar. */
 export function Videos() {
   const list = useQuery(recordingsQuery);
   const [typed, setTyped] = useState("");
@@ -44,7 +43,7 @@ export function Videos() {
         {found.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center gap-x-5 gap-y-4 border-t-4 border-chrome-line py-4">
             <span className="relative aspect-video w-32 shrink-0 max-sm:hidden">
-              <Cover recording={r} />
+              <Cover recording={r} scale={1} sink={0.4} />
             </span>
             <span className="grid min-w-0 flex-1 gap-1 leading-tight max-sm:basis-full">
               <b className="text-[17px] font-bold">{r.title}</b>
@@ -145,7 +144,7 @@ function Drop({ recording, onClose }: { recording: Recording; onClose: () => voi
 function Failed({ error }: { error: Error | null }) {
   return (
     error && (
-      <p role="alert" className="text-[15px] font-bold text-[#8e2436]">
+      <p role="alert" className="text-[15px] font-bold text-accent-ink">
         {error.message}
       </p>
     )

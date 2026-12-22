@@ -4,14 +4,12 @@ import { PixelButton } from "../../components/PixelButton";
 import { PixelDialog } from "../../components/PixelDialog";
 import { PIXEL_FONT } from "../start/pixel";
 
-/** O lugar da pessoa em cada fila, contando de 1; `null` é fora dela. */
 export interface Places {
   ask: number | null;
   present: number | null;
   onStage: boolean;
 }
 
-/** A mão levantada: perguntar ou apresentar, cada um com a sua fila. */
 export function RaiseHand({ places, send, onClose }: { places: Places; send: (m: ClientMessage) => void; onClose: () => void }) {
   const pick = (m: ClientMessage) => {
     send(m);
@@ -59,7 +57,7 @@ function Choice({
   return (
     <section className="grid grid-rows-[auto_auto_1fr_auto] gap-3 bg-card p-5 pixel-frame-sm">
       <Icon weight="fill" className="size-9 text-accent" />
-      <h3 className="text-[26px] leading-none font-bold" style={{ fontFamily: PIXEL_FONT }}>
+      <h3 className="text-[34px] leading-none" style={{ fontFamily: PIXEL_FONT }}>
         {title}
       </h3>
       <p className="mb-2 text-[15px] leading-snug font-medium">{status || about}</p>

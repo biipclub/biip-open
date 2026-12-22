@@ -13,22 +13,20 @@ import { clockTime } from "../../lib/format";
 import { eventsQuery, keys, platformQuery, queryClient } from "../../lib/queries";
 import { leftUntil, whenOf } from "../home/when";
 import { ModPanel } from "../room/ModPanel";
-import { CREAM, INK, PIXEL_FONT, pixelEdge } from "../start/pixel";
+import { PIXEL_FONT } from "../start/pixel";
 import { Climate } from "./Climate";
 import { Events } from "./Events";
 import { People } from "./People";
 import { Videos } from "./Videos";
 import { useTitle } from "../../lib/useTitle";
 
-const TABS = { sala: "Sala", eventos: "Eventos", videos: "Vídeos", clima: "Clima", pessoas: "Pessoas" };
+const TABS = { sala: "Sala", eventos: "Eventos", videos: "Vídeos", clima: "Tema", pessoas: "Pessoas" };
 type Tab = keyof typeof TABS;
 
 const route = getRouteApi("/signed-in/admin");
 
-/** O que está prestes a acontecer com a porta da arena, esperando confirmação. */
 type Ask = { start: ConnectEvent } | "end" | null;
 
-/** A tela do administrador: uma só, com o evento, a call, o clima e as pessoas. */
 export function Admin() {
   const { aba = "sala" } = route.useSearch();
   const platform = useQuery(platformQuery);
@@ -37,7 +35,6 @@ export function Admin() {
   const open = platform.data?.open ?? null;
   const list = [...(events.data ?? [])].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
   const next = list.find((e) => e.roomId !== open?.roomId);
-  // Sem nada aberto, a sala é a do próximo evento: dá pra preparar tema, música e quadro antes de começar.
   const roomId = open?.roomId ?? next?.roomId;
 
   useTitle("Administração");
@@ -45,18 +42,17 @@ export function Admin() {
   return (
     <main className="arena-chrome flex h-svh flex-col overflow-hidden bg-chrome text-chrome-text">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-4 px-5 pt-5 pb-4">
-        <h1 className="text-[26px] leading-none font-bold [font-variant-ligatures:none] sm:text-[32px]" style={{ fontFamily: PIXEL_FONT }}>
+        <h1 className="text-[34px] leading-none [font-variant-ligatures:none] sm:text-[42px]" style={{ fontFamily: PIXEL_FONT }}>
           Administração
         </h1>
-        <nav aria-label="administração" className="flex gap-1 max-md:order-last max-md:w-full">
+        <nav aria-label="administração" className="flex gap-2 max-md:order-last max-md:w-full">
           {(Object.keys(TABS) as Tab[]).map((tab) => (
             <Link
               key={tab}
               to="/admin"
               search={{ aba: tab }}
               aria-current={tab === aba ? "page" : undefined}
-              className={`grid h-10 flex-1 place-items-center px-1.5 text-[14px] font-bold sm:px-5 sm:text-[15px] ${tab === aba ? "" : "hover:bg-chrome-fill"}`}
-              style={tab === aba ? { background: CREAM, color: INK } : undefined}
+              className={`pix grid h-10 flex-1 place-items-center px-1.5 text-[18px] leading-none sm:px-5 sm:text-[22px] ${tab === aba ? "skin skin-main" : "hover:bg-chrome-fill"}`}
             >
               {TABS[tab]}
             </Link>
@@ -108,14 +104,12 @@ function BackToArena() {
   );
 }
 
-/** Sempre à vista: a porta está aberta ou trancada, e o botão que muda isso. */
 function StageBar({ open, next, onAsk }: { open: Platform["open"]; next?: ConnectEvent; onAsk: (ask: Ask) => void }) {
   const now = useNow(1000).getTime();
   return (
     <section
       aria-label="Evento"
-      className="mx-5 mt-1 mb-5 flex shrink-0 items-center justify-between gap-4 px-4 py-3 sm:px-5"
-      style={{ background: CREAM, color: INK, boxShadow: pixelEdge("#7a3a3a", 4) }}
+      className="skin skin-plate mx-6 mt-1 mb-6 flex shrink-0 items-center justify-between gap-4 px-4 py-3 sm:px-5"
     >
       <span className="grid min-w-0 gap-1 leading-tight">
         <b className="truncate text-[17px] font-bold">{open?.title ?? next?.title ?? "Nenhum evento marcado"}</b>
@@ -155,7 +149,6 @@ function Confirm({ ask, open, onClose }: { ask: NonNullable<Ask>; open: Platform
       notify(ending ? "evento encerrado" : "a porta está aberta", "ok");
       onClose();
     },
-    // Pode ter trancado a porta e falhado ao avisar a sala: mostra o estado de verdade.
     onError: () => void queryClient.invalidateQueries({ queryKey: keys.platform }),
   });
   return (
@@ -167,7 +160,7 @@ function Confirm({ ask, open, onClose }: { ask: NonNullable<Ask>; open: Platform
             : `A porta da arena abre pra todo mundo em “${ask.start.title}”. Está marcado pra ${whenOf(ask.start).toLowerCase()}.`}
         </p>
         {act.isError && (
-          <p role="alert" className="text-[15px] font-bold text-[#8e2436]">
+          <p role="alert" className="text-[15px] font-bold text-accent-ink">
             {act.error.message}
           </p>
         )}

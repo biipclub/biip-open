@@ -5,27 +5,26 @@ import { PixelButton } from "../../components/PixelButton";
 import { useMe } from "../../lib/queries";
 import { Banner } from "../start/Banner";
 import { Curved } from "../start/Curved";
-import { CREAM, INK, PIXEL_FONT } from "../start/pixel";
+import { CREAM, BRAND_FONT } from "../start/pixel";
+import { useWeather } from "../start/useWeather";
 import { NewEvent } from "./NewEvent";
 import { whenOf } from "./when";
 
-const SHADOW = { textShadow: `0 2px 0 ${INK}` };
+const SHADOW = { textShadow: "0 2px 0 var(--drop)" };
 
-/** O que cabe em duas ou três linhas do pano. */
 const NOTE = 110;
 
-/** Nome curto grita, nome comprido cabe. */
 const sizeFor = (title: string) =>
   title.length <= 16
-    ? "text-[min(44px,11vw)] sm:text-[80px]"
+    ? "text-[min(44px,11vw)] sm:text-[66px]"
     : title.length <= 34
       ? "text-[32px] sm:text-[52px]"
       : "text-[24px] sm:text-[36px]";
 
-/** O pano do meio da arena. */
 export function Sign({ above, title, below, note }: { above?: string; title: string; below?: string; note?: string }) {
+  const { weather } = useWeather();
   return (
-    <Banner>
+    <Banner weather={weather.id}>
       {above && (
         <p className="text-[14px] leading-snug font-semibold sm:text-[19px]" style={SHADOW}>
           <Curved text={above} tilt />
@@ -33,14 +32,14 @@ export function Sign({ above, title, below, note }: { above?: string; title: str
       )}
       <h1
         className={`max-w-[min(680px,68vw)] leading-none font-bold text-balance ${sizeFor(title)}`}
-        style={{ fontFamily: PIXEL_FONT, textShadow: `0 5px 0 ${INK}` }}
+        style={{ fontFamily: BRAND_FONT, textShadow: "0 5px 0 var(--drop)" }}
       >
         <Curved text={title} />
       </h1>
       {below && (
         <p
-          className="text-[24px] leading-none font-bold text-[#ffd98a] tabular sm:text-[34px]"
-          style={{ ...SHADOW, fontFamily: PIXEL_FONT }}
+          className="text-[24px] leading-none font-bold text-[var(--accent-text)] tabular sm:text-[34px]"
+          style={{ ...SHADOW, fontFamily: BRAND_FONT }}
         >
           <Curved text={below} />
         </p>
@@ -54,11 +53,9 @@ export function Sign({ above, title, below, note }: { above?: string; title: str
   );
 }
 
-/** O próximo evento, no centro da arena. Quanto falta fica na porta, embaixo. */
 export function NextEvent({ event }: { event: ConnectEvent }) {
   const me = useMe();
   const [editing, setEditing] = useState(false);
-  // O admin cuida dos eventos na tela dele; aqui é só pra quem marcou.
   const owns = me?.id === event.host.id && me.role !== "admin";
   return (
     <section aria-label="Próximo evento" className="grid justify-items-center gap-6 text-center" style={{ color: CREAM }}>

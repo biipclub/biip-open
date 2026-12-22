@@ -150,21 +150,28 @@
   --shadow-menu: 0 24px 60px -18px rgb(0 0 0 / 0.7), 0 0 0 1px var(--line-strong);
 }
 
-/* A administração no traço do coliseu: vinho e creme, sem canto redondo. */
+:root {
+  --sk1: #2a0c14;
+  --sk2: #431a26;
+  --sk3: #5c2533;
+  --sk4: #7a3444;
+  --frame: #3b1a12;
+}
+
 .arena-chrome {
   color-scheme: dark;
-  --chrome: #2a0c14;
-  --chrome-fill: #431a26;
-  --chrome-hover: #5c2533;
-  --chrome-line: #5c2533;
+  --chrome: var(--sk1);
+  --chrome-fill: var(--sk2);
+  --chrome-hover: var(--sk3);
+  --chrome-line: var(--sk3);
   --chrome-text: #f6dcae;
   --chrome-mute: #d3a58c;
-  --canvas: #2a0c14;
-  --card: #431a26;
-  --well: #431a26;
-  --fill: #5c2533;
-  --fill-hover: #7a3444;
-  --line: #7a3444;
+  --canvas: var(--sk1);
+  --card: var(--sk2);
+  --well: var(--sk2);
+  --fill: var(--sk3);
+  --fill-hover: var(--sk4);
+  --line: var(--sk4);
   --line-strong: #a04f5c;
   --text: #f6dcae;
   --mute: #d3a58c;
@@ -173,10 +180,9 @@
   --accent-ink: #f2c862;
   --on-accent: #2e2108;
   --live: #8fd6a0;
-  --shadow-menu: 0 -4px 0 0 #3b1a12, 0 4px 0 0 #3b1a12, -4px 0 0 0 #3b1a12, 4px 0 0 0 #3b1a12;
+  --shadow-menu: 0 -4px 0 0 var(--frame), 0 4px 0 0 var(--frame), -4px 0 0 0 var(--frame), 4px 0 0 0 var(--frame);
 }
 
-/* Os campos dentro dos modais de papel, claros nos dois temas. */
 .arena-paper {
   color-scheme: light;
   --canvas: #f6dcae;
@@ -201,21 +207,21 @@
   border-radius: 0 !important;
 }
 
-/* Contorno de pixel com degrau nos cantos, o mesmo de `pixelEdge`. */
 @utility pixel-frame {
   box-shadow:
-    0 -4px 0 0 #3b1a12,
-    0 4px 0 0 #3b1a12,
-    -4px 0 0 0 #3b1a12,
-    4px 0 0 0 #3b1a12;
+    inset 0 2px 0 0 var(--sk4),
+    0 -4px 0 0 var(--frame),
+    0 4px 0 0 var(--frame),
+    -4px 0 0 0 var(--frame),
+    4px 0 0 0 var(--frame);
 }
 
 @utility pixel-frame-sm {
   box-shadow:
-    0 -3px 0 0 #3b1a12,
-    0 3px 0 0 #3b1a12,
-    -3px 0 0 0 #3b1a12,
-    3px 0 0 0 #3b1a12;
+    0 -3px 0 0 var(--frame),
+    0 3px 0 0 var(--frame),
+    -3px 0 0 0 var(--frame),
+    3px 0 0 0 var(--frame);
 }
 
 @theme inline {
@@ -345,11 +351,6 @@
   animation: pulse-live 2s ease-out infinite;
 }
 
-.fade-out {
-  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 96%);
-  mask-image: linear-gradient(to bottom, #000 58%, transparent 96%);
-}
-
 .dots {
   background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.4px);
   background-size: 16px 16px;
@@ -398,7 +399,6 @@
   }
 }
 
-/* Superfícies da página ao vivo (player, chat, cartão de perfil, banner): seguem o tema. */
 :root,
 [data-theme="light"] {
   --live-stage: #e7dfd1;
@@ -414,13 +414,10 @@
   --live-hover-strong: rgb(43 39 34 / 0.12);
   --live-shadow: 0 18px 40px -20px rgb(43 39 34 / 0.22);
   --banner-bg: var(--canvas);
-  --ascii-ink: #d9a440;
-  --ascii-ink-strong: var(--text);
   --banner-text: #2b2722;
   --banner-mute: rgb(43 39 34 / 0.68);
   --banner-line: rgb(43 39 34 / 0.18);
   --banner-accent: #8a5d0a;
-  /* nomes no chat: tons mais fechados pra ler no claro */
   --name-0: #d42a2a;
   --name-1: #c21f8f;
   --name-2: #7a3fd6;
@@ -446,8 +443,6 @@
   --live-hover-strong: rgb(255 255 255 / 0.14);
   --live-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.6);
   --banner-bg: var(--canvas);
-  --ascii-ink: #e3b452;
-  --ascii-ink-strong: var(--text);
   --banner-text: #efebe4;
   --banner-mute: rgb(239 235 228 / 0.72);
   --banner-line: rgb(239 235 228 / 0.22);
@@ -464,18 +459,189 @@
   --name-9: #ff7a9c;
 }
 
-/* O chat e os cartões da call dentro da arena. Depois do escuro porque vale por cima dele. */
 .arena-chrome {
-  --live-stage: #2a0c14;
-  --live-panel: #431a26;
-  --live-raised: #5c2533;
-  --live-input: #2a0c14;
-  --live-overlay: rgb(42 12 20 / 0.92);
+  --live-stage: var(--sk1);
+  --live-panel: var(--sk2);
+  --live-raised: var(--sk3);
+  --live-input: var(--sk1);
+  --live-overlay: color-mix(in srgb, var(--sk1) 92%, transparent);
   --live-text: #f6dcae;
   --live-mute: #d3a58c;
   --live-faint: #c4937f;
-  --live-line: #7a3444;
+  --live-line: var(--sk4);
   --live-hover: rgb(246 220 174 / 0.08);
   --live-hover-strong: rgb(246 220 174 / 0.16);
   --live-shadow: none;
+}
+
+.scene-float {
+  animation: scene-float 5s steps(10) infinite alternate;
+}
+@keyframes scene-float {
+  from {
+    translate: 0 -5px;
+  }
+  to {
+    translate: 0 5px;
+  }
+}
+
+@font-face {
+  font-family: "Jersey 10";
+  src: url("/biip/fonts/jersey.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@layer base {
+  .skin {
+    position: relative;
+  }
+}
+.skin {
+  border: 0 solid transparent;
+  border-image-slice: var(--skin-slice);
+  border-image-width: 21px;
+  border-image-outset: 4px;
+  border-image-repeat: stretch;
+}
+.skin-plain {
+  color: var(--plain-ink);
+  border-image-source: var(--plain-tile);
+}
+.skin-main {
+  color: var(--main-ink);
+  border-image-source: var(--main-tile);
+}
+.skin-option {
+  color: var(--option-ink);
+  border-image-source: var(--option-tile);
+}
+.skin-danger {
+  color: var(--danger-ink);
+  border-image-source: var(--danger-tile);
+}
+.skin-gold {
+  color: var(--gold-ink);
+  border-image-source: var(--gold-tile);
+}
+.skin-plate {
+  color: var(--plate-ink);
+  border-image-source: var(--plate-tile);
+}
+.skin-field {
+  color: var(--field-ink);
+  border-image-source: var(--field-tile);
+}
+.skin-ribbon {
+  color: var(--main-ink);
+  border-image-source: var(--ribbon-tile);
+}
+.skin-paper {
+  border-image-source: var(--paper-tile);
+}
+.pix {
+  font-family: "Jersey 10", ui-monospace, monospace;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.01em;
+}
+.rattle {
+  animation: rattle 420ms steps(9);
+}
+@keyframes rattle {
+  0%,
+  100% {
+    translate: 0;
+  }
+  20%,
+  60% {
+    translate: -4px 0;
+  }
+  40%,
+  80% {
+    translate: 4px 0;
+  }
+}
+.skin-press {
+  transition:
+    translate 140ms var(--ease-out-quint),
+    filter 140ms;
+}
+.skin-press::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 44%, var(--sheen) 44% 49%, transparent 49% 51%, var(--sheen) 51% 53%, transparent 53%)
+    100% 0 / 320% 100% no-repeat;
+  opacity: 0;
+}
+.skin-press:not(:disabled):hover {
+  translate: 0 -2px;
+  filter: brightness(1.07);
+}
+.skin-press:not(:disabled):hover::after {
+  opacity: 1;
+  animation: sheen 620ms steps(18) both;
+}
+.skin-press:not(:disabled):active {
+  translate: 0 3px;
+  filter: brightness(0.94);
+}
+[data-skin="eclipse"] .skin-main.skin-press:not(:disabled) {
+  animation: heat 2.4s steps(6) infinite alternate;
+}
+@keyframes sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+@keyframes heat {
+  from {
+    filter: brightness(0.94);
+  }
+  to {
+    filter: brightness(1.14);
+  }
+}
+.skin-field input:-webkit-autofill,
+input.skin-field:-webkit-autofill,
+input.skin-field:-webkit-autofill:hover,
+input.skin-field:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--field-ink);
+  transition: background-color 999999s;
+}
+.breathe {
+  transform-origin: 50% 100%;
+  animation: breathe 1.6s steps(4) infinite alternate;
+}
+@keyframes breathe {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.965);
+  }
+}
+.film-run {
+  animation: film-run 0.5s steps(6) infinite;
+}
+@keyframes film-run {
+  to {
+    background-position-x: -24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skin-press,
+  .skin-press::after,
+  .rattle,
+  .breathe,
+  .film-run,
+  .scene-float {
+    animation: none !important;
+  }
 }

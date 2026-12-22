@@ -1,76 +1,119 @@
 <p align="center">
-  <a href="https://biip.club">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/entrada-noite.webp" />
-      <img src=".github/assets/entrada-dia.webp" alt="biip.club: o coliseu em pixel art, com o botão Entrar na arena" width="100%" />
-    </picture>
-  </a>
+  <img src=".github/assets/arena.webp" alt="A arena do biip.club trocando de tema: Olimpo, pôr do sol, Porto, Eclipse, noite e dia" width="100%" />
+</p>
+
+<h1 align="center">biip.club</h1>
+
+<p align="center">
+  <b>Outras comunidades têm um grupo e um link do Meet.<br />A gente tem um coliseu, dois gladiadores e um demônio de fogo na porta do WhatsApp.</b>
 </p>
 
 <p align="center">
-  <b>A comunidade de quem vende online, dentro de uma arena romana em pixel art.</b><br />
-  Evento ao vivo, fila pra perguntar ou apresentar, e as gravações do que já rolou.
+  A casa de quem vende online: evento ao vivo, palco pra apresentar seu projeto e as gravações do que já rolou.<br />
+  Tudo em pixel art. Nada disso era necessário. Foi por isso que a gente fez.
 </p>
 
 <p align="center">
-  <a href="https://biip.club">Site</a> ·
+  <a href="https://biip.club"><b>Entrar na arena</b></a> ·
   <a href="#rodando">Rodar</a> ·
-  <a href="#subindo-o-seu">Subir com um clique</a> ·
+  <a href="#subindo-o-seu">Subir a sua</a> ·
   <a href="#contribuindo">Contribuir</a>
 </p>
 
-## A arena
+---
 
-<img src=".github/assets/arena.webp" alt="A arena com três portas: grupo do WhatsApp, evento e gravações" width="100%" />
+## Sete temas, zero moderação
 
-São três portas. A do meio fica com a grade abaixada até o evento começar, e mostra quanto tempo falta. A da esquerda leva pro grupo do WhatsApp, e a da direita, pras gravações.
+Trocar de tema aqui não é trocar duas cores. Muda o cenário, o pano, o botão, a porta, a luz e o bicho que mora dentro dela.
+
+| tema           | o que esperar                                 | como ele chega na tela       |
+| -------------- | --------------------------------------------- | ---------------------------- |
+| **Dia**        | coliseu, confete e um legionário animado      | tempestade de areia          |
+| **Olimpo**     | mármore, hera e um anjinho com plano de saúde | as nuvens fecham             |
+| **Pôr do sol** | feira, tocha e show ao vivo no portão         | cortina de teatro            |
+| **Noite**      | lanterna, fogos e um castelinho astrônomo     | um círculo de luar           |
+| **Porto**      | madeira molhada, chuva e peixe pulando        | uma onda leva a página       |
+| **Tempestade** | igual ao Porto, só que com raiva              | um raio racha a tela ao meio |
+| **Eclipse**    | lava, pano queimado e olhos que te seguem     | pega fogo. literalmente      |
+
+<img src=".github/assets/panos.webp" alt="O pano da entrada em três temas: festa, queimado e pôr do sol" width="100%" />
+
+## Bate antes de entrar
+
+<img src=".github/assets/login.webp" alt="A tela de login em seis temas: coliseu, templo, barraca de feira, torre, placa de navio e pedra vulcânica" width="100%" />
+
+O login é um campo de email. Um. A gente fez um templo grego em volta dele.
+
+Chega um código de 6 números e acabou: não tem senha pra você esquecer, nem "deve conter um caractere especial e o nome do seu primeiro cachorro".
+
+## As portas têm vida
+
+<img src=".github/assets/portas.webp" alt="A porta do grupo em seis temas, cada uma com um personagem diferente dentro" width="100%" />
+
+Passa o mouse e alguém atende. O pescador boia, o músico toca, o demônio encara o seu cursor.
+
+O portão do meio só abre quando tem evento. Se você clicar antes, a grade cai com tudo e levanta poeira. A gente viu que você tentou.
+
+No chão, dois gladiadores duelam o dia inteiro, sem salário. Clica na areia que eles vão até lá brigar perto de você.
 
 ## A sala
 
-<img src=".github/assets/sala.webp" alt="Sala ao vivo com cinco pessoas, chat e controles" width="100%" />
+<img src=".github/assets/sala.webp" alt="A sala ao vivo com vídeo, controles em pixel art e chat" width="100%" />
 
-Vídeo, tela compartilhada, chat, reações e enquete. Quem levanta a mão escolhe a fila: **perguntar** ou **apresentar**.
+É uma videochamada de verdade, só que ninguém pede pra você "compartilhar a agenda do time".
 
-## Os castelinhos
+- **Vídeo, tela, chat, reações e enquete**
+- **Duas filas pra quem levanta a mão:** perguntar ou apresentar. Ninguém atropela ninguém
+- **Quadro de ideias**, onde o feedback mora em vez de se perder no chat
+- **Pix dentro da call**, porque elogio não paga boleto
+- **Gravação** com capítulos e resumo
 
-<p align="center"><img src=".github/assets/personagens.webp" alt="Sete castelinhos com roupas romanas diferentes" width="100%" /></p>
+## As gravações
 
-Cada pessoa tem o seu. Dá pra trocar a cor, o capacete, a roupa, a capa e o que ele leva na mão. Tudo é desenhado em código, pixel por pixel.
+<img src=".github/assets/gravacoes.webp" alt="A página de gravações, com o convidado no palco e cartões em rolo de filme" width="100%" />
 
-<table>
-  <tr>
-    <td width="50%"><img src=".github/assets/perfil.webp" alt="Tela de perfil com as peças do personagem" /></td>
-    <td width="50%"><img src=".github/assets/gravacoes.webp" alt="Página de gravações com capas em pixel art" /></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Perfil</b><br />monta o personagem</td>
-    <td align="center"><b>Gravações</b><br />o que já rolou na arena</td>
-  </tr>
-</table>
+<p align="center"><img src=".github/assets/elenco.webp" alt="Os quatro convidados em pixel art" width="70%" /></p>
 
-## O clima
+Quem já subiu no palco ganhou versão em pixel. Eles respiram, seguem o seu mouse e recebem a luz do tema de baixo pra cima, como todo vilão de filme bom.
 
-<img src=".github/assets/clima.webp" alt="Tela de administração com os climas" width="100%" />
+## O seu castelinho
 
-Dia, sol forte, pôr do sol, noite, nublado, chuva e tempestade. O admin muda o céu de todo mundo pela administração, que também começa e encerra o evento, modera a sala e cuida dos vídeos e das pessoas.
+<img src=".github/assets/perfil.webp" alt="A tela de perfil, com as peças do personagem" width="100%" />
+
+Você é um castelo. Não faz pergunta.
+
+São 39 peças e 7 cores: capacete, toga, capa, lira, coruja e um par de asinhas que ninguém consegue justificar. Tem um botão **Sortear** pra quem trava até escolhendo pizza.
 
 ## Por baixo da areia
 
 <img src=".github/assets/arquitetura.webp" alt="Arquitetura: apps/web fala com apps/api, que usa RoomKeeper, D1, R2, Browser Rendering e Realtime" width="100%" />
 
-As regras da sala moram no `RoomCore`, uma classe pura: recebe uma mensagem e devolve o que mandar e pra quem. O `RoomKeeper` só cuida da conexão. Por isso dá pra testar a sala sem WebSocket nem Worker.
+Parece brincadeira por cima. Por baixo é sério:
+
+- **As regras da sala moram no `RoomCore`**, uma classe pura: entra uma mensagem, sai o que mandar e pra quem. Dá pra testar a sala inteira sem abrir um WebSocket.
+- **O `RoomKeeper`** é um Durable Object que só cuida de conexão e memória.
+- **Cada botão é desenhado na hora**, no tamanho exato, e guardado. Sem imagem esticada, sem linha de 1px no meio.
+- **O cenário é renderizado na resolução da sua tela**, e o parallax anda em pixel inteiro.
+- **Pediu menos movimento no sistema?** A arena respeita e para quieta.
 
 ```
 apps/
   api/      Worker: login, rotas, salas e migrations
-  web/      o site: arena, sala, gravações, perfil e administração
+  web/      a arena
+    features/start        temas, panos, cenários, botões e transições
+    features/home         portas, portão e gladiadores
+    features/room         a sala ao vivo
+    features/recordings   palco, elenco e player
+    features/profile      o castelinho
 packages/
   shared/   tipos, protocolo e regras da sala
 ```
 
+**Feito com** React 19, TanStack Router e Query, Tailwind 4, Motion, Hono, Cloudflare Workers, D1, R2, Durable Objects e Realtime. E canvas. Muito canvas.
+
 ## Rodando
 
-Precisa de Node 22 ou mais novo.
+Precisa de Node 22 ou mais novo, e de uns dois minutos.
 
 ```bash
 git clone https://github.com/biipclub/biip-open.git
@@ -90,12 +133,12 @@ npm run dev
 
 Abre `http://localhost:4420`. Sem a chave do Resend, o código de login aparece no terminal da API. Sem as chaves do Realtime, a sala abre, mas o vídeo não sai.
 
-| comando          | o que faz                 |
-| ---------------- | ------------------------- |
-| `npm run check`  | confere os tipos          |
-| `npm test`       | testes das regras da sala |
-| `npx vitest run` | todos os testes           |
-| `npm run format` | arruma a formatação       |
+| comando          | o que faz                                   |
+| ---------------- | ------------------------------------------- |
+| `npm run check`  | confere os tipos                            |
+| `npm test`       | testa as regras da sala                     |
+| `npx vitest run` | testa tudo                                  |
+| `npm run format` | arruma a formatação e evita discussão no PR |
 
 Os botões de som `impostor`, `dexter`, `faaah` e `chocado` vêm mudos. Pra usar, coloque os seus arquivos em `apps/web/public/sons/<nome>.mp3`.
 
@@ -143,8 +186,27 @@ Opcionais, com `npx wrangler secret put NOME` ou no painel da Cloudflare:
 
 ## Contribuindo
 
-Abre uma issue contando a ideia ou o problema, ou manda direto um PR. Antes de enviar, rode `npm run format`, `npm run check` e `npx vitest run`.
+Achou um bug? Abre uma issue. Teve uma ideia? Abre também. Já fez? Manda o PR.
+
+Antes de enviar, roda `npm run format`, `npm run check` e `npx vitest run`. Um tema novo é sempre bem-vindo, contanto que tenha alguém morando dentro da porta.
+
+## Quem fez isso
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://github.com/tanashic0dex"><img src="https://github.com/tanashic0dex.png?size=160" width="96" alt="tanashic0dex" /></a><br />
+      <b><a href="https://github.com/tanashic0dex">tanashic0dex</a></b><br />
+      olhou um botão pronto e disse "tá uma merda, refaz". Umas quarenta vezes. Tinha razão.
+    </td>
+    <td align="center" width="50%">
+      <a href="https://github.com/bolodissenoura"><img src="https://github.com/bolodissenoura.png?size=160" width="96" alt="bolodissenoura" /></a><br />
+      <b><a href="https://github.com/bolodissenoura">Daniel, o bolodissenoura</a></b><br />
+      acordou um dia, transformou o site num coliseu e foi dormir. Ninguém pediu. Todo mundo gostou.
+    </td>
+  </tr>
+</table>
 
 ## Licença
 
-[MIT](LICENSE)
+[MIT](LICENSE). Pega, usa, muda, constrói o seu coliseu. Só avisa pra gente ir visitar.

@@ -11,7 +11,7 @@ const ms = (d: string | Date | number) => (typeof d === "number" ? d : typeof d 
 export const time = (d: string | Date) => clock.format(ms(d)).replace(":00", "h").replace(":", "h");
 export const day = (d: string | Date) => dayMonth.format(ms(d)).replace(".", "");
 export const weekdayOf = (d: string | Date) => weekday.format(ms(d)).replace("-feira", "");
-export const count = (n: number) => (n < 10_000 ? n.toLocaleString("pt-BR") : compact.format(n));
+const count = (n: number) => (n < 10_000 ? n.toLocaleString("pt-BR") : compact.format(n));
 
 export function ago(d: string | Date | number) {
   const s = Math.round((ms(d) - Date.now()) / 1000);

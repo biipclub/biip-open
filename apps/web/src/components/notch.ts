@@ -9,7 +9,7 @@ interface Size {
   h: number;
 }
 
-export function notched(box: Size, top: Size | null, end: Size, r = CORNER, k = BEND, round = false, inner = k) {
+function notched(box: Size, top: Size | null, end: Size, r = CORNER, k = BEND, round = false, inner = k) {
   const { w: W, h: H } = box;
   if (!W || !H) return "";
   const c = top ? (top.w - GAP) / 2 : 0;

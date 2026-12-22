@@ -15,12 +15,11 @@ import { useEffect, useState } from "react";
 import { Limiter, REACT_LIMIT, REACTIONS, type ClientMessage, type Reaction } from "@connect/shared";
 import { notify } from "../../components/Island";
 
-const KEY = "relative grid size-10 shrink-0 cursor-pointer place-items-center pixel-frame-sm transition-colors sm:size-11";
-const ON = "bg-[#f6dcae] text-[#3b1a12] hover:bg-[#ffecc8]";
-const HOT = "bg-[#f0b445] text-[#3b1a12]";
-const OFF = "bg-[#8e2436] text-[#f6dcae] hover:bg-[#a52c41]";
+const KEY = "skin skin-press grid size-10 shrink-0 cursor-pointer place-items-center sm:size-11";
+const ON = "skin-plain";
+const HOT = "skin-gold";
+const OFF = "skin-danger";
 
-// Mesmo limite do servidor: aqui só pra avisar em vez de a reação sumir calada.
 const reacts = new Limiter(REACT_LIMIT);
 let warned = 0;
 function react(send: (m: ClientMessage) => void, reaction: Reaction) {
@@ -84,7 +83,6 @@ function Round({
   );
 }
 
-/** O próprio botão de mic se enche de verde com o nível da voz — confirmação viva de que o microfone capta. */
 function MicButton({ on, track, onClick }: { on: boolean; track: MediaStreamTrack | null; onClick: () => void }) {
   const level = useLevel(on ? track : null);
   const label = on ? "mutar" : "falar";
@@ -215,7 +213,7 @@ export function Controls({ local, places, onMic, onCam, onShare, onLeave, onDevi
   }, [onMic, onCam, send]);
 
   return (
-    <div className="flex items-center gap-2.5 pb-1 sm:gap-3.5">
+    <div className="flex items-center gap-3 pb-1.5 sm:gap-4">
       <MicButton on={!!local?.mic} track={local?.micTrack ?? null} onClick={onMic} />
       <Round
         icon={local?.cam ? Video : VideoOff}
@@ -247,7 +245,7 @@ export function Controls({ local, places, onMic, onCam, onShare, onLeave, onDevi
         onClick={onLeave}
         aria-label="sair da sala"
         title="sair da sala"
-        className="flex h-10 shrink-0 cursor-pointer items-center gap-2 bg-[#c2383c] px-2.5 text-[15px] font-bold text-white pixel-frame-sm hover:bg-[#d2484a] sm:h-11 sm:px-4"
+        className="pix skin skin-danger skin-press flex h-10 shrink-0 cursor-pointer items-center gap-2 px-2.5 text-[22px] leading-none sm:h-11 sm:px-4"
       >
         <PhoneOff weight="fill" className="size-[18px]" />
         <span className="max-sm:hidden">Sair</span>

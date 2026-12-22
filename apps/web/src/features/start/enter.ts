@@ -1,5 +1,4 @@
 const INK = "#1c0810";
-/** Tamanho do degrau da íris, no mesmo grão da arte. */
 const STEP = 6;
 const RISE_MS = 520;
 const DIVE_MS = 820;
@@ -7,7 +6,6 @@ const CLOSE_AFTER_MS = 330;
 const CLOSE_MS = DIVE_MS - CLOSE_AFTER_MS;
 const OPEN_MS = 480;
 
-/** Roda `draw` de 0 a 1 em `ms`, esperando `delay` antes. */
 function tween(ms: number, delay: number, draw: (k: number) => void) {
   return new Promise<void>((done) => {
     const began = performance.now() + delay;
@@ -21,7 +19,6 @@ function tween(ms: number, delay: number, draw: (k: number) => void) {
   });
 }
 
-/** Cortina escura com um furo redondo em pixel, por cima de tudo: vive fora do React pra atravessar a troca de página. */
 function iris() {
   const canvas = document.createElement("canvas");
   const w = (canvas.width = Math.ceil(innerWidth / STEP));
@@ -32,7 +29,6 @@ function iris() {
   const ctx = canvas.getContext("2d")!;
   const full = Math.hypot(w, h) / 2 + 1;
   return {
-    /** `size` 1 deixa ver tudo, 0 fecha de vez. */
     hole(size: number) {
       const r = full * size;
       ctx.clearRect(0, 0, w, h);
@@ -51,7 +47,6 @@ function iris() {
 
 interface Stage {
   scene: HTMLElement;
-  /** Tudo que sai da frente: o pano, os botões. */
   props: HTMLElement[];
   ready: Promise<unknown>;
   go: () => Promise<unknown>;
@@ -59,7 +54,6 @@ interface Stage {
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** A íris fecha, troca de página e abre já na próxima. */
 export async function throughIris(go: () => Promise<unknown>, ready: Promise<unknown> = Promise.resolve(), closeAfter = 0) {
   if (calm()) return void (await go());
   const curtain = iris();
@@ -72,7 +66,6 @@ export async function throughIris(go: () => Promise<unknown>, ready: Promise<unk
   }
 }
 
-/** Entrar na arena: o pano sobe, a câmera atravessa a porta e a íris leva pra próxima página. */
 export async function enterArena({ scene, props, ready, go }: Stage) {
   if (!calm()) {
     for (const el of props)
@@ -81,12 +74,11 @@ export async function enterArena({ scene, props, ready, go }: Stage) {
         easing: "cubic-bezier(0.5, 0, 0.8, 0.4)",
         fill: "forwards",
       });
-    // A origem da cena é a porta: a câmera anda até ela ficar no meio da tela e atravessa.
-    const door = parseFloat(getComputedStyle(scene).transformOrigin.split(" ")[1]!);
+    const [across, door] = getComputedStyle(scene).transformOrigin.split(" ").map(parseFloat) as [number, number];
     scene.animate(
       [
         { scale: 1, translate: "0 0" },
-        { scale: 9, translate: `0 ${innerHeight / 2 - door}px` },
+        { scale: 9, translate: `${innerWidth / 2 - across}px ${innerHeight / 2 - door}px` },
       ],
       { duration: DIVE_MS, easing: "cubic-bezier(0.6, 0, 0.9, 0.5)", fill: "forwards" },
     );

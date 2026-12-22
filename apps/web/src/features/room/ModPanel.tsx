@@ -54,16 +54,10 @@ import { PIXEL_FONT } from "../start/pixel";
 
 type Send = (m: ClientMessage) => void;
 
-/**
- * A sala vista pela administração, dentro da tela /admin.
- * Conecta como quem assiste; os comandos valem na hora pra todo mundo.
- */
 export function ModPanel({ roomId }: { roomId: string }) {
   const { data: room } = useQuery({ ...roomQuery(roomId), refetchInterval: 30_000 });
   const { view, send, say } = useWatch(roomId, true);
   const cols = useColumns();
-  // Som do deck (música e pads) neste painel: ligado por padrão pra administração ouvir o que toca.
-  // Quem também está na call em outra aba pode deixar mudo aqui pra não ouvir em dobro.
   const [sound, setSound] = useState(true);
   useDeckSound(view.state, view.pads, sound);
   const state = view.state;
@@ -127,7 +121,6 @@ const COLS = { left: 320, right: 340 };
 const MIN_SIDE = 240;
 const MIN_MIDDLE = 360;
 
-/** Larguras das colunas laterais do painel da sala, arrastáveis e lembradas neste navegador. */
 function useColumns() {
   const box = useRef<HTMLDivElement>(null);
   const [cols, setCols] = useState<typeof COLS>(() => {
@@ -149,7 +142,6 @@ function useColumns() {
   return { box, ...cols, drag, reset: () => setCols(COLS) };
 }
 
-/** A borda entre duas colunas: arrasta pra redimensionar, dois cliques volta ao padrão. */
 function Splitter({
   at,
   onDrag,
@@ -198,7 +190,7 @@ function Panel({
   return (
     <section className={`flex min-h-0 flex-col ${className}`}>
       <header className="flex h-10 shrink-0 items-center justify-between border-b border-chrome-line px-4">
-        <b className="text-[19px] leading-none font-bold [font-variant-ligatures:none]" style={{ fontFamily: PIXEL_FONT }}>
+        <b className="text-[27px] leading-none font-normal [font-variant-ligatures:none]" style={{ fontFamily: PIXEL_FONT }}>
           {title}
         </b>
         {action}
@@ -232,7 +224,6 @@ function Metrics({
 }) {
   const now = useNow(1000).getTime();
   const session = startedAt && peers.length ? clockTime(Math.max(0, Math.floor((now - Date.parse(startedAt)) / 1000))) : "—";
-  // `watching` conta toda conexão aberta: quem está na call, quem assiste e este painel.
   const outside = Math.max(0, view.watching - peers.length - 1);
   const messages = view.chat.filter((m) => m.kind !== "system").length;
   const rec = view.state?.recording;
@@ -275,7 +266,6 @@ interface Event {
   text: string;
 }
 
-/** Linha do tempo da sala: quem entrou e saiu, mãos, e o que a moderação/sala fez (vem do chat de sistema). */
 function Activity({ chat, peers, state }: { chat: ChatMessage[]; peers: Peer[]; state: RoomState }) {
   useNow(30_000);
   const seen = useRef(new Map<string, Peer>());
@@ -328,7 +318,6 @@ function Activity({ chat, peers, state }: { chat: ChatMessage[]; peers: Peer[]; 
   );
 }
 
-/** O chat visto pela moderação: passar o mouse mostra fixar, apagar e banir. */
 function ModChat({ chat, state, send, onSay }: { chat: ChatMessage[]; state: RoomState; send: Send; onSay: (text: string) => void }) {
   const staff = useMe()?.role !== "member";
   const [text, setText] = useState("");
@@ -468,11 +457,9 @@ function Tile({
 
 type Ask = "title" | "announce" | "poll";
 
-/** Ações que mudam a call na hora, pra todo mundo. */
 function QuickActions({ state, peers, send }: { state: RoomState; peers: Peer[]; send: Send }) {
   const [ask, setAsk] = useState<Ask | null>(null);
   const loud = peers.filter((p) => p.mic && !hosts(p.user, state)).length;
-  // A gravação roda no navegador de alguém da moderação/host que está dentro da call.
   const recorder = peers.some((p) => hosts(p.user, state));
   const hands = handQueue(peers).length;
   const done = (m: ClientMessage, said: string) => {
@@ -620,15 +607,12 @@ function AskSheet({ ask, state, onClose, send }: { ask: Ask; state: RoomState; o
   );
 }
 
-/** Quem está na call, mãos levantadas primeiro, com as ações por pessoa. */
 const brl = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-/** Pix na call: o QR na tela e os Pix que caíram (pergunta pra ler, pitch pra chamar). */
 function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; send: Send }) {
   const client = useQueryClient();
   const key = ["donations", roomId];
   const list = useQuery({ queryKey: key, queryFn: () => api.roomDonations(roomId), refetchInterval: 15_000 });
-  // Caiu Pix novo (o alerta mudou): atualiza a lista na hora.
   useEffect(() => {
     if (state.alert) client.invalidateQueries({ queryKey: key });
   }, [state.alert?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -773,8 +757,6 @@ function People({ peers, state, send }: { peers: Peer[]; state: RoomState; send:
   const staff = useMe()?.role !== "member";
   const queue = handQueue(peers, state.handOrder);
   const presenting = state.presentation?.presenter.id;
-  // Quem está com o mic aberto vem primeiro (é quem a moderação precisa achar rápido pra silenciar),
-  // depois a fila de mãos e o resto por ordem de chegada.
   const open = peers.filter((p) => p.mic);
   const ordered = [...open, ...queue.filter((p) => !p.mic), ...peers.filter((p) => !p.mic && p.hand === null)];
   const unmuted = open.filter((p) => !hosts(p.user, state)).length;

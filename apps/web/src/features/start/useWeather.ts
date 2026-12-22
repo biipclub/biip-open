@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { platformQuery } from "../../lib/queries";
+import { burst } from "./burst";
+import { dressAll, watchSkins } from "./paint";
+import { applySkin } from "./skin";
+import { wipe } from "./wipe";
 import { saveWeather, savedWeather, WEATHERS } from "./weather";
 
-/** O último clima geral visto neste navegador: a cena já abre com ele, sem piscar outro céu antes. */
 const LAST = "clima-geral";
-/** Qual era o clima geral quando a pessoa trocou o dela. */
 const OVER = "clima-sobre";
 
 function read(key: string) {
@@ -19,17 +21,20 @@ function read(key: string) {
 function write(key: string, value: string) {
   try {
     localStorage.setItem(key, value);
-  } catch {
-    // Sem armazenamento a escolha vale só nesta visita.
-  }
+  } catch {}
 }
 
-/** O clima da cena: o do admin pra todo mundo, até a pessoa trocar o dela. Quando o admin muda de novo, volta a valer o dele. */
+let own = { at: savedWeather(), over: read(OVER) };
+const last = read(LAST);
+const listeners = new Set<() => void>();
+const listen = (l: () => void) => {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+};
+
 export function useWeather() {
   const { data } = useQuery(platformQuery);
-  const [at, setAt] = useState(savedWeather);
-  const [last] = useState(() => read(LAST));
-  const [over, setOver] = useState(() => read(OVER));
+  const { at, over } = useSyncExternalStore(listen, () => own);
   const general = (data ? data.weather : last) ?? "";
   const index = over === general ? -1 : WEATHERS.findIndex((w) => w.id === general);
   const now = index < 0 ? at : index;
@@ -40,12 +45,32 @@ export function useWeather() {
 
   return {
     weather: WEATHERS[now]!,
-    change: () => {
-      const next = (now + 1) % WEATHERS.length;
-      setAt(next);
-      saveWeather(next);
-      setOver(general);
-      write(OVER, general);
+    pick: (next: number) => {
+      if (next === now) return;
+      wipe(WEATHERS[next]!.id, () => {
+        own = { at: next, over: general };
+        saveWeather(next);
+        write(OVER, general);
+        listeners.forEach((l) => l());
+      });
     },
   };
+}
+
+export function Skin() {
+  const { weather } = useWeather();
+  useLayoutEffect(() => {
+    applySkin(weather.id);
+    dressAll();
+  }, [weather.id]);
+  useLayoutEffect(watchSkins, []);
+  useEffect(() => {
+    const press = (e: PointerEvent) => {
+      const el = (e.target as Element).closest?.(".skin-press, [role=radio]");
+      if (el && !el.matches(":disabled") && !matchMedia("(prefers-reduced-motion: reduce)").matches) burst(e.clientX, e.clientY);
+    };
+    window.addEventListener("pointerdown", press);
+    return () => window.removeEventListener("pointerdown", press);
+  }, []);
+  return null;
 }

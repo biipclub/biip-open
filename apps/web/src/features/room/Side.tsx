@@ -6,31 +6,11 @@ import {
   VideoCamera as Video,
   VideoCameraSlash as VideoOff,
 } from "@phosphor-icons/react";
-import { badgeInfo, subMonths, type Badge, type ClientMessage, type Peer, type RoomState } from "@connect/shared";
-import { SubBadge, DevTag } from "../../components/SubBadge";
+import { type ClientMessage, type Peer, type RoomState } from "@connect/shared";
 import { Avatar } from "../../components/Avatar";
 import { ProjectShot } from "../../components/ProjectShot";
 import { StarButton } from "../../components/StarButton";
 import { Queues } from "./Queues";
-
-export function Badges({ badges, className = "" }: { badges?: Badge[]; className?: string }) {
-  if (!badges?.length) return null;
-  return (
-    <span className={`inline-flex gap-0.5 ${className}`}>
-      {badges.map((b) => (
-        <span key={b} title={badgeInfo(b).says} aria-label={badgeInfo(b).says} className="cursor-default text-[11px]">
-          {subMonths(b) ? (
-            <SubBadge months={subMonths(b)!} size={12} />
-          ) : b === "dev" ? (
-            <DevTag size={13} />
-          ) : b === "verified" ? null : (
-            badgeInfo(b).emoji
-          )}
-        </span>
-      ))}
-    </span>
-  );
-}
 
 export function People({ peers, self }: { peers: Peer[]; self: string | null }) {
   const row = (p: Peer) => (

@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { MagnifyingGlass, Microphone, TerminalWindow } from "@phosphor-icons/react";
 import { subSays } from "@connect/shared";
 
-export interface Tone {
+interface Tone {
   n: number;
   name: string;
   color: string;
@@ -24,11 +24,9 @@ const PALETTE: [string, string][] = [
   ["safira", "#3557d6"],
 ];
 
-export const TONES: Tone[] = PALETTE.map(([name, color], i) => ({ n: i + 1, name, color }));
+const TONES: Tone[] = PALETTE.map(([name, color], i) => ({ n: i + 1, name, color }));
 
-export const FOUNDER = "#e4b156";
-
-export const toneOf = (months: number) => TONES[(Math.max(1, months) - 1) % TONES.length];
+const toneOf = (months: number) => TONES[(Math.max(1, months) - 1) % TONES.length];
 
 export function Glare({ id, width, height, delay }: { id: string; width: number; height: number; delay: number }) {
   const still = useReducedMotion();

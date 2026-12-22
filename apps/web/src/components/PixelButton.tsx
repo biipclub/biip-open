@@ -1,36 +1,36 @@
 import type { Icon as Glyph } from "@phosphor-icons/react";
 import type { ButtonHTMLAttributes } from "react";
-import { CREAM, INK, PIXEL_EDGE, pixelEdge } from "../features/start/pixel";
+import { Art } from "./Art";
+import type { ArtName } from "./pixelArt";
 
 const TONE = {
-  cream: { background: CREAM, color: INK },
-  wine: { background: "#8e2436", color: CREAM },
-  gold: { background: "#f0b445", color: INK },
+  cream: "skin-plain",
+  wine: "skin-main",
+  gold: "skin-gold",
 };
 
 const SIZE = {
-  sm: "h-9 gap-1.5 px-3 text-[14px]",
-  md: "h-11 gap-2 px-4 text-[15px]",
-  lg: "h-14 gap-3 px-8 text-[18px] sm:h-16 sm:text-[20px]",
+  sm: "h-9 gap-1.5 px-4 text-[20px]",
+  md: "h-11 gap-2 px-4 text-[22px]",
+  lg: "h-14 gap-3 px-8 text-[26px] sm:h-16 sm:text-[28px]",
 };
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   tone?: keyof typeof TONE;
   size?: keyof typeof SIZE;
   icon?: Glyph;
-  /** Abre em outra aba. */
+  art?: ArtName;
   href?: string;
 };
 
-/** Botão no traço do coliseu. */
-export function PixelButton({ tone = "cream", size = "md", icon: Icon, href, className = "", children, ...rest }: Props) {
+export function PixelButton({ tone = "cream", size = "md", icon: Icon, art, href, className = "", children, ...rest }: Props) {
   const look = {
-    className: `flex shrink-0 press cursor-pointer items-center justify-center font-bold whitespace-nowrap transition-transform not-disabled:hover:-translate-y-0.5 not-disabled:active:translate-y-0.5 disabled:cursor-default disabled:opacity-60 ${SIZE[size]} ${className}`,
-    style: { ...TONE[tone], boxShadow: size === "sm" ? pixelEdge(INK, 3) : PIXEL_EDGE },
+    className: `skin skin-press flex shrink-0 cursor-pointer items-center justify-center pix leading-none whitespace-nowrap disabled:cursor-default disabled:opacity-60 ${TONE[tone]} ${SIZE[size]} ${className}`,
   };
   const inner = (
     <>
-      {Icon && <Icon weight="fill" className="size-[1.15em] shrink-0" />}
+      {art && <Art name={art} className="-ml-1" />}
+      {Icon && <Icon weight="fill" className="size-[18px] shrink-0" />}
       {children}
     </>
   );

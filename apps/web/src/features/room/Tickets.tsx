@@ -8,14 +8,12 @@ const BRT = { timeZone: "America/Sao_Paulo" } as const;
 export function ticketsOf(stickers: Presence[]) {
   return stickers.flatMap((s) => {
     const spot = SPOTLIGHT[s.eventId];
-    if (!spot?.photo || !spot.sticker) return [];
+    if (!spot) return [];
     const at = new Date(s.startsAt);
     return [
       {
         ...s,
-        ...spot.sticker,
-        photo: spot.photo,
-        series: spot.eyebrow,
+        ...spot,
         date: at.toLocaleDateString("pt-BR", { ...BRT, day: "2-digit", month: "2-digit" }).replace("/", "."),
         year: at.toLocaleDateString("pt-BR", { ...BRT, year: "numeric" }),
       },

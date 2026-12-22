@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion } from "motion/react";
 import { ArrowRight, ArrowUpRight, ChatCircleText, Microphone, Plus, QrCode, SealCheck, X } from "@phosphor-icons/react";
 import { renderSVG } from "uqr";
@@ -7,7 +7,6 @@ import { useMe } from "../../lib/queries";
 import { cue } from "../../lib/sound";
 import { Avatar } from "../../components/Avatar";
 import { Sheet } from "../../components/Sheet";
-import { hold } from "../../components/Island";
 import { BlurText } from "../../components/BlurText";
 import { DonateFlow, SponsorFlow } from "./Donate";
 
@@ -382,16 +381,27 @@ function IslandDonate({ donation, endsAt, onClear }: { donation: Donation; endsA
 export function IslandPix({ alert, onClear }: { alert: RoomState["alert"]; onClear?: () => void }) {
   const live = useLiveAlert(alert);
   const key = live ? `${live.alert.id}:${live.alert.shownAt}` : null;
-  const clear = useRef(onClear);
-  clear.current = onClear;
-  const canClear = !!onClear;
   useEffect(() => {
-    if (!live || !key) return;
-    cue("cash", 0.05);
-    hold(<IslandDonate key={key} donation={live.alert} endsAt={live.endsAt} onClear={canClear ? () => clear.current?.() : undefined} />);
-    return () => hold(null);
-  }, [key, canClear]); // eslint-disable-line react-hooks/exhaustive-deps
-  return null;
+    if (key) cue("cash", 0.05);
+  }, [key]);
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-center">
+      <AnimatePresence>
+        {live && (
+          <motion.div
+            key={key}
+            initial={{ y: -40, opacity: 0, scale: 0.94 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: -30, opacity: 0, scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 420, damping: 26 }}
+            className="pointer-events-auto bg-chrome text-chrome-text pixel-frame"
+          >
+            <IslandDonate donation={live.alert} endsAt={live.endsAt} onClear={onClear} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
 }
 
 export function DonationPin({ alert }: { alert: RoomState["alert"] }) {

@@ -13,6 +13,7 @@ import { identifyUser } from "../lib/posthog";
 import { keys, queryClient, sessionQuery, useMe } from "../lib/queries";
 import { afterLogin, ARENA } from "../features/auth/next";
 import { useCall } from "../features/room/active";
+import { Skin } from "../features/start/useWeather";
 import { RouteError } from "./fallbacks";
 import { NotFound } from "./NotFound";
 
@@ -44,7 +45,6 @@ const session = async () => {
   try {
     return await queryClient.ensureQueryData(sessionQuery);
   } catch {
-    // Falhou a rede, não a conta: segue como quem não entrou, mas marca pra conferir de novo na próxima tela.
     queryClient.setQueryData(keys.session, null);
     void queryClient.invalidateQueries({ queryKey: keys.session, refetchType: "none" });
     return null;
@@ -53,11 +53,16 @@ const session = async () => {
 const page = lazyRouteComponent;
 
 const root = createRootRoute({
+  component: () => (
+    <>
+      <Skin />
+      <Outlet />
+    </>
+  ),
   notFoundComponent: NotFound,
   errorComponent: RouteError,
 });
 
-/** Tela de início: o coliseu e o botão que leva pra arena. */
 const start = createRoute({
   getParentRoute: () => root,
   path: "/",
@@ -79,13 +84,11 @@ const login = createRoute({
 
 const LOST = "/signed-in/$";
 
-/** Tudo depois da tela de início pede conta; quem ainda não disse o nome também passa pelo /entrar. */
 const signedIn = createRoute({
   getParentRoute: () => root,
   id: "signed-in",
   beforeLoad: async ({ location, matches }) => {
     const s = await session();
-    // Endereço que não existe mostra o 404 na hora, sem mandar ninguém entrar antes.
     if (!s?.user.onboarded && matches.at(-1)?.routeId === LOST) throw notFound();
     if (!s?.user.onboarded) throw redirect({ to: "/entrar", search: location.href === ARENA ? {} : { de: location.href } });
     return { user: s.user };
@@ -99,7 +102,6 @@ const room = createRoute({
   component: page(() => import("../features/room/Room"), "Room"),
 });
 
-/** Uma tela só pra administrar tudo. O servidor confere o papel de novo em cada ação. */
 const admin = createRoute({
   getParentRoute: () => signedIn,
   path: "/admin",
@@ -111,10 +113,8 @@ const admin = createRoute({
   component: page(() => import("../features/admin/Admin"), "Admin"),
 });
 
-/** Dentro do signedIn pra não derrubar a call de quem erra o endereço no meio dela. */
 const lost = createRoute({ getParentRoute: () => signedIn, path: "$", component: NotFound });
 
-/** A arena: os eventos, quem está ao vivo e o que vem por aí. */
 const home = createRoute({
   getParentRoute: () => signedIn,
   path: "/arena",
@@ -137,7 +137,6 @@ const recording = createRoute({
   component: page(() => import("../features/recordings/RecordingPage"), "RecordingPage"),
 });
 
-/** Endereços do biip antigo que muita gente salvou. */
 const moved = ["/inicio", "/eventos"].map((path) =>
   createRoute({
     getParentRoute: () => root,

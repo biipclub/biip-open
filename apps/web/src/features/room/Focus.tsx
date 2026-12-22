@@ -10,7 +10,7 @@ const PRESETS = [
   { minutes: 50, rest: 10 },
 ];
 
-export function phaseOf(focus: Focus, now: number) {
+function phaseOf(focus: Focus, now: number) {
   const cycle = (focus.minutes + focus.rest) * 60_000;
   const into = Math.max(0, now - focus.startedAt) % cycle;
   const working = into < focus.minutes * 60_000;

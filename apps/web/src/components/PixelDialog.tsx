@@ -1,22 +1,22 @@
 import { X } from "@phosphor-icons/react";
 import { useEffect, useRef, type ReactNode } from "react";
-import { CREAM, INK, PIXEL_FONT, pixelEdge } from "../features/start/pixel";
+import { INK, PIXEL_FONT } from "../features/start/pixel";
 import { Laurels } from "./Laurels";
 import { PixelButton } from "./PixelButton";
 
-/** Modal no traço do coliseu. Monta aberto; Esc, o X e clicar fora fecham. O filho decide o que rola. */
 export function PixelDialog({
   title,
   icon,
   laurels,
+  themed = false,
   width,
   onClose,
   children,
 }: {
   title: string;
   icon?: ReactNode;
-  /** Ramos de louro nas laterais. */
   laurels?: boolean;
+  themed?: boolean;
   width: number;
   onClose: () => void;
   children: ReactNode;
@@ -31,17 +31,14 @@ export function PixelDialog({
       aria-label={title}
       onClose={onClose}
       onPointerDown={(e) => e.target === dialog.current && dialog.current.close()}
-      className="arena-paper m-auto max-w-none overflow-visible bg-transparent p-0 text-left backdrop:bg-[#1c0810]/70"
-      style={{ color: INK, width: `min(${width}px, calc(100vw - 32px))` }}
+      className={`${themed ? "" : "arena-paper"} m-auto max-w-none overflow-visible bg-transparent p-0 text-left backdrop:bg-black/65`}
+      style={{ color: themed ? "var(--plate-ink)" : INK, width: `min(${width}px, calc(100vw - 32px))` }}
     >
       {laurels && <Laurels />}
-      <div
-        className="grid max-h-[calc(100dvh-48px)] grid-rows-[auto_minmax(0,1fr)]"
-        style={{ background: CREAM, boxShadow: pixelEdge(INK, 6) }}
-      >
+      <div className={`skin ${themed ? "skin-plate" : "skin-paper"} grid max-h-[calc(100dvh-48px)] grid-rows-[auto_minmax(0,1fr)]`}>
         <header className={`flex items-center justify-between gap-4 px-5 pt-5 pb-4 ${laurels ? "sm:px-10" : "sm:px-7"}`}>
           <h2
-            className="flex items-center gap-3 text-[28px] leading-none font-bold [font-variant-ligatures:none] sm:gap-4 sm:text-[36px]"
+            className="flex items-center gap-3 text-[36px] leading-none [font-variant-ligatures:none] sm:gap-4 sm:text-[46px]"
             style={{ fontFamily: PIXEL_FONT }}
           >
             {icon}

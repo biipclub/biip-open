@@ -24,15 +24,9 @@ export function Segmented<T extends string>({ value, options, onChange, label, c
             role="tab"
             aria-selected={on}
             onClick={() => onChange(o.value)}
-            className={`relative flex flex-1 items-center justify-center gap-1.5 rounded-full font-medium whitespace-nowrap transition-colors ${size === "sm" ? "h-7 px-3 text-[12.5px]" : "h-8 px-4 text-[13px]"} ${on ? "text-text" : "text-mute hover:text-text"}`}
+            className={`pix relative flex flex-1 items-center justify-center gap-1.5 rounded-full leading-none whitespace-nowrap transition-colors ${size === "sm" ? "h-9 px-3 text-[19px]" : "h-10 px-4 text-[20px]"} ${on ? "text-[var(--main-ink)]" : "text-mute hover:text-text"}`}
           >
-            {on && (
-              <motion.span
-                layoutId={`seg-${id}`}
-                transition={spring}
-                className="absolute inset-0 rounded-full bg-card shadow-[0_1px_3px_rgb(0_0_0/0.12),0_0_0_0.5px_rgb(0_0_0/0.04)]"
-              />
-            )}
+            {on && <motion.span layoutId={`seg-${id}`} transition={spring} className="skin skin-main absolute! inset-1" />}
             <span className="relative">{o.label}</span>
             {!!o.badge && (
               <span className="relative grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-semibold text-on-accent tabular">

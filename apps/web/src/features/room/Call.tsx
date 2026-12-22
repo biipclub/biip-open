@@ -4,7 +4,6 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowsOutSimple,
-  Crown,
   ShareNetwork,
   ChatCircle,
   Microphone,
@@ -58,6 +57,7 @@ import { ScreenTile, Speakers, Tile, useHeld } from "./Tile";
 import { useRecording } from "./useRecording";
 import { Colosseum } from "../start/Colosseum";
 import { PIXEL_FONT } from "../start/pixel";
+import { SkyButton } from "../start/SkyButton";
 import { useWeather } from "../start/useWeather";
 
 const MIC_FAILURE = {
@@ -75,7 +75,6 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
   const [media, setMedia] = useState<Media | null>(null);
   const local = useMediaState(media);
   const { view, send, markRead } = useRoom(roomId, user, true);
-  // O tema pode mudar ao vivo pelo painel da moderação.
   const title = view.state?.title ?? room?.title ?? "sala";
   const [sideOpen, setSideOpen] = useState(true);
   const [draft] = useState(() => takeDraft(roomId));
@@ -84,7 +83,6 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
   const joinedAt = useRef(Date.now());
   const stage = useRef<HTMLElement>(null);
   const full = useFullscreen(stage);
-  // Em tela cheia o painel lateral fica de fora: o chat vem junto, flutuando (dá pra esconder).
   const [floatChat, setFloatChat] = useState(true);
   const [donating, setDonating] = useState(false);
   const [sponsoring, setSponsoring] = useState(false);
@@ -97,7 +95,6 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
     spokeAt.current.set(peerId, Date.now());
     bumpSpoke();
   }, []);
-  // Pinados, depois quem fala/compartilha, depois câmera aberta, depois o resto — cada um parado no seu lugar (ver arrange).
   const pinned = view.state?.pinned;
   const order = useRef<string[]>([]);
   const peers = useMemo(() => {
@@ -138,8 +135,6 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
     };
   }, []);
 
-  // Cada welcome é uma conexão nova com a sala (inclusive depois de cair): o servidor só sabe das
-  // faixas e do mic/câmera se a gente contar de novo. Sem isso, quem reconecta some pros outros.
   const joined = useRef(false);
   useEffect(() => {
     if (!view.self || !media) return;
@@ -199,7 +194,6 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
     if (view.ended) leave();
   }, [view.ended]);
 
-  // A sala saiu do ar e mandou todo mundo pra outra: troca de call direto, sem passar pela tela de saída.
   useEffect(() => {
     const to = view.movedTo;
     if (!to || to === roomId) return;
@@ -219,7 +213,6 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
     leave();
   }, [view.kicked]);
 
-  // A moderação (pelo Call Manager) mandou este navegador gravar, pausar, retomar ou parar.
   useEffect(() => {
     const cmd = view.recordCmd;
     if (!cmd) return;
@@ -232,7 +225,6 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
     if (view.notice) notify(`📣 ${view.notice.text}`, "info", undefined, 8000);
   }, [view.notice?.at]);
 
-  // Mute forçado pela moderação: desliga o mic local e avisa.
   const mutedSeen = useRef(0);
   useEffect(() => {
     if (view.muted === mutedSeen.current) return;
@@ -243,7 +235,6 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
 
   const expand = () => navigate({ to: "/sala/$roomId", params: { roomId } });
   const shrink = () => {
-    // Quem volta pra arena já vê a própria sala acesa.
     queryClient.invalidateQueries({ queryKey: keys.rooms });
     navigate({ to: "/arena" });
   };
@@ -280,7 +271,6 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
     </span>
   );
 
-  // Quem "puxa" a sala no cartão de baixo: host presente, senão quem chegou primeiro.
   const lead = peers.find((p) => state && hosts(p.user, state)) ?? peers[0] ?? null;
   const chatPanel = (
     <LiveChat
@@ -321,34 +311,36 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
   return (
     <div data-theme="dark" className="arena-chrome fixed inset-0 z-[70] flex flex-col overflow-hidden bg-[#431022] text-chrome-text">
       <div className="absolute inset-0 overflow-hidden">
-        <Colosseum weather={weather} />
+        <Colosseum weather={weather} calm />
       </div>
       <Speakers peers={peers} self={view.self} media={media} onSpeak={markSpoke} />
       <AudioBlocked />
       <PersonCardHost />
       <DonateSheet roomId={roomId} open={donating} onClose={() => setDonating(false)} />
       <SponsorSheet roomId={roomId} sponsor={state?.sponsor ?? null} open={sponsoring} onClose={() => setSponsoring(false)} />
-      <header className="relative grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 pt-5 pb-4">
+      <header className="relative z-20 grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 pt-5 pb-4">
         <PixelButton icon={ArrowLeft} onClick={shrink} title="voltar pra arena sem sair da call" className="justify-self-start max-sm:px-3">
           <span className="max-sm:sr-only">Arena</span>
         </PixelButton>
         <div className="flex h-11 items-center bg-chrome-fill pixel-frame">{status}</div>
-        {me.role === "admin" && (
-          <PixelButton
-            icon={Crown}
-            onClick={() => window.open("/admin", "admin")}
-            title="abre a administração em outra aba"
-            className="justify-self-end max-sm:px-3"
-          >
-            <span className="max-sm:sr-only">Administrar</span>
-          </PixelButton>
-        )}
+        <div className="flex items-center gap-4 justify-self-end">
+          <SkyButton />
+          {me.role === "admin" && (
+            <PixelButton
+              art="coroa"
+              onClick={() => window.open("/admin", "admin")}
+              title="abre a administração em outra aba"
+              className="max-sm:hidden"
+            >
+              <span>Administrar</span>
+            </PixelButton>
+          )}
+        </div>
       </header>
 
       <div className="relative min-h-0 flex-1">
         <div className="flex h-full min-h-0">
           <main className="flex min-w-0 flex-1 flex-col overflow-y-auto text-text">
-            {/* Em tela cheia o coliseu fica de fora, então o palco leva o próprio fundo. */}
             <section ref={stage} className={`@container relative shrink-0 text-text ${full.on ? "bg-chrome" : ""}`}>
               <div
                 className={`relative mx-auto w-full ${full.on ? "h-svh" : "aspect-video max-h-[calc(100svh-180px)] min-h-[320px] max-sm:min-h-[460px]"}`}
@@ -413,7 +405,7 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
                       <button
                         onClick={() => setFloatChat((v) => !v)}
                         aria-pressed={floatChat}
-                        className={`flex h-9 press items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold backdrop-blur-sm ${floatChat ? "bg-chrome-text text-[#3b1a12]" : "bg-chrome-fill text-chrome-text hover:bg-chrome-hover"}`}
+                        className={`flex h-9 press items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold backdrop-blur-sm ${floatChat ? "bg-chrome-text text-[var(--frame)]" : "bg-chrome-fill text-chrome-text hover:bg-chrome-hover"}`}
                       >
                         <ChatCircle weight="fill" className="size-4" /> chat
                       </button>
@@ -489,7 +481,6 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
                   </div>
                 )}
 
-                {/* Acima do slide do deck (z-25): os menus dos controles abrem por cima dele. */}
                 <div className="absolute inset-x-3 bottom-3 z-30 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-3 sm:inset-x-4">
                   <div className="hidden justify-self-start @min-[1000px]:block">
                     <AnimatePresence>{state?.pix && <PixTicket roomId={roomId} onOpen={() => setDonating(true)} />}</AnimatePresence>
@@ -578,7 +569,7 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
               </AnimatePresence>
 
               <section className="grid gap-4 bg-card p-5 pixel-frame">
-                <h2 className="text-[22px] leading-none font-bold" style={{ fontFamily: PIXEL_FONT }}>
+                <h2 className="text-[30px] leading-none" style={{ fontFamily: PIXEL_FONT }}>
                   Sobre a sala
                 </h2>
                 <p className="max-w-[70ch] text-[15px] leading-relaxed">{room ? ABOUT[room.kind] : ABOUT.livre}</p>
@@ -689,7 +680,6 @@ function Mini({ title, peers, self, state, media, local, onExpand, onLeave }: Mi
   );
 }
 
-/** Mensagem do chat colocada em evidência pela moderação — aparece sobre o grid pra todo mundo. */
 function Featured({ message, canClear, onClear }: { message: ChatMessage; canClear: boolean; onClear: () => void }) {
   return (
     <motion.div
@@ -731,7 +721,6 @@ function Arriving() {
   );
 }
 
-// Safari/iOS/Firefox seguraram o áudio da sala: um toque em qualquer lugar destrava, este botão deixa isso óbvio.
 function AudioBlocked() {
   const blocked = useAudioBlocked();
   return (
