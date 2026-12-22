@@ -137,7 +137,18 @@ const recording = createRoute({
   component: page(() => import("../features/recordings/RecordingPage"), "RecordingPage"),
 });
 
-const tree = root.addChildren([start, login, signedIn.addChildren([home, room, admin, recordings, recording, lost])]);
+/** Endereços do biip antigo que muita gente salvou. */
+const moved = ["/inicio", "/eventos"].map((path) =>
+  createRoute({
+    getParentRoute: () => root,
+    path,
+    beforeLoad: () => {
+      throw redirect({ to: "/arena", replace: true });
+    },
+  }),
+);
+
+const tree = root.addChildren([start, login, ...moved, signedIn.addChildren([home, room, admin, recordings, recording, lost])]);
 
 export const router = createRouter({
   routeTree: tree,
