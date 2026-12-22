@@ -10,7 +10,7 @@ compatibility_flags = ["nodejs_compat"]
 binding = "ASSETS"
 directory = "apps/web/dist"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*", "/partytracks/*", "/blog", "/blog/*", "/curso", "/curso/*", "/inicio", "/eventos", "/entrar", "/apresentar", "/sala/*", "/donate", "/grupo"]
+run_worker_first = ["/api/*", "/partytracks/*", "/entrar", "/sala/*"]
 
 [[d1_databases]]
 binding = "DB"
