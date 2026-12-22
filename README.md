@@ -1,96 +1,131 @@
 <p align="center">
-  <img src=".github/assets/hero.svg" alt="biip club" width="100%" />
+  <a href="https://biip.club">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/entrada-noite.webp" />
+      <img src=".github/assets/entrada-dia.webp" alt="biip.club: o coliseu em pixel art, com o botão Entrar na arena" width="100%" />
+    </picture>
+  </a>
 </p>
 
 <p align="center">
-  <a href="https://biip.club">biip.club</a>
-  ·
-  <a href="https://www.biip.club">www.biip.club</a>
+  <b>A comunidade de quem vende online, dentro de uma arena romana em pixel art.</b><br />
+  Evento ao vivo, fila pra perguntar ou apresentar, e as gravações do que já rolou.
 </p>
-
-O **biip club** é a comunidade de quem vende online. O app é uma arena romana em pixel art: tem evento ao vivo com vídeo, fila pra perguntar ou apresentar, e as gravações do que já rolou.
-
-Ele roda na Cloudflare: um Worker, um banco D1, um bucket R2 e um Durable Object por sala. O vídeo passa pelo SFU do Cloudflare Realtime.
-
-## O que tem dentro
-
-**Arena.** A porta do meio abre quando tem evento ao vivo. Fora disso, mostra quanto falta pro próximo e deixa colocar na agenda.
-
-**Sala.** Vídeo em grade, compartilhar tela, chat, reações, enquete e duas filas: perguntar e apresentar.
-
-**Gravações.** Feitas no navegador do host e enviadas em partes direto pro R2.
-
-**Perfil.** Cada pessoa tem um castelinho em pixel art e escolhe capacete, lança, roupa e outras peças.
-
-**Administração.** Uma tela só pra começar e encerrar evento, moderar a sala, cuidar dos vídeos e das pessoas e mudar o clima.
-
-## Como funciona
 
 <p align="center">
-  <img src=".github/assets/architecture.svg" alt="arquitetura do biip club" width="100%" />
+  <a href="https://biip.club">Site</a> ·
+  <a href="#rodando">Rodar</a> ·
+  <a href="#subindo-o-seu">Subir o seu</a> ·
+  <a href="#contribuindo">Contribuir</a>
 </p>
 
-A regra da sala mora no `RoomCore` (`packages/shared`), que é uma classe pura: recebe mensagem, devolve o que mandar e pra quem. O `RoomKeeper` só cuida do transporte e da hibernação. Por isso a lógica de palco, voto, quadro e enquete tem teste sem precisar de WebSocket nem de Worker.
+## A arena
 
-O cliente não guarda estado da sala. Ele aplica o que o servidor manda num store pequeno com `useSyncExternalStore`, e a mídia fica numa camada separada que reaproveita a mesma faixa quando o palco, a grade e o mini player pedem a mesma pessoa.
+<img src=".github/assets/arena.webp" alt="A arena com três portas: grupo do WhatsApp, evento e gravações" width="100%" />
+
+São três portas. A do meio fica com a grade abaixada até o evento começar, e mostra quanto tempo falta. A da esquerda leva pro grupo do WhatsApp, e a da direita, pras gravações.
+
+## A sala
+
+<img src=".github/assets/sala.webp" alt="Sala ao vivo com cinco pessoas, chat e controles" width="100%" />
+
+Vídeo, tela compartilhada, chat, reações e enquete. Quem levanta a mão escolhe a fila: **perguntar** ou **apresentar**.
+
+## Os castelinhos
+
+<p align="center"><img src=".github/assets/personagens.webp" alt="Sete castelinhos com roupas romanas diferentes" width="100%" /></p>
+
+Cada pessoa tem o seu. Dá pra trocar a cor, o capacete, a roupa, a capa e o que ele leva na mão. Tudo é desenhado em código, pixel por pixel.
+
+<table>
+  <tr>
+    <td width="50%"><img src=".github/assets/perfil.webp" alt="Tela de perfil com as peças do personagem" /></td>
+    <td width="50%"><img src=".github/assets/gravacoes.webp" alt="Página de gravações com capas em pixel art" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Perfil</b><br />monta o personagem</td>
+    <td align="center"><b>Gravações</b><br />o que já rolou na arena</td>
+  </tr>
+</table>
+
+## O clima
+
+<img src=".github/assets/clima.webp" alt="Tela de administração com os climas" width="100%" />
+
+Dia, sol forte, pôr do sol, noite, nublado, chuva e tempestade. O admin muda o céu de todo mundo pela administração, que também começa e encerra o evento, modera a sala e cuida dos vídeos e das pessoas.
+
+## Por baixo da areia
+
+<img src=".github/assets/arquitetura.webp" alt="Arquitetura: apps/web fala com apps/api, que usa RoomKeeper, D1, R2, Browser Rendering e Realtime" width="100%" />
+
+As regras da sala moram no `RoomCore`, uma classe pura: recebe uma mensagem e devolve o que mandar e pra quem. O `RoomKeeper` só cuida da conexão. Por isso dá pra testar a sala sem WebSocket nem Worker.
+
+```
+apps/
+  api/      Worker: login, rotas, salas e migrations
+  web/      o site: arena, sala, gravações, perfil e administração
+packages/
+  shared/   tipos, protocolo e regras da sala
+```
 
 ## Rodando
 
-Precisa de Node 22+.
+Precisa de Node 22 ou mais novo.
 
 ```bash
+git clone https://github.com/biipclub/biip-open.git
+cd biip-open
 npm install
 cp apps/api/.dev.vars.example apps/api/.dev.vars   # põe seu email em ADMINS
 npm run db:local
 npm run build
-npm run dev:api    # Worker em :8787
-npm run dev        # site em :4420, em outro terminal
+npm run dev:api
 ```
 
-Sem `RESEND_API_KEY`, o código de login sai no terminal do `npm run dev:api`. Sem as chaves do Realtime a sala abre, mas o vídeo não sai.
+Em outro terminal:
 
-| script           | o que faz                   |
-| ---------------- | --------------------------- |
-| `npm run check`  | TypeScript nos três pacotes |
-| `npm test`       | testes das regras da sala   |
-| `npx vitest run` | todos os testes             |
-| `npm run format` | Prettier                    |
-| `npm run deploy` | build e `wrangler deploy`   |
+```bash
+npm run dev
+```
+
+Abre `http://localhost:4420`. Sem a chave do Resend, o código de login aparece no terminal da API. Sem as chaves do Realtime, a sala abre, mas o vídeo não sai.
+
+| comando          | o que faz                 |
+| ---------------- | ------------------------- |
+| `npm run check`  | confere os tipos          |
+| `npm test`       | testes das regras da sala |
+| `npx vitest run` | todos os testes           |
+| `npm run format` | arruma a formatação       |
 
 Os botões de som `impostor`, `dexter`, `faaah` e `chocado` vêm mudos. Pra usar, coloque os seus arquivos em `apps/web/public/sons/<nome>.mp3`.
 
 ## Subindo o seu
 
 ```bash
-npx wrangler d1 create connect                 # copia o id pros dois wrangler.toml
+npx wrangler d1 create connect
 npx wrangler r2 bucket create connect-files
+```
+
+Coloque o id do banco e o seu email em `ADMINS` nos dois `wrangler.toml`. O da raiz vale no deploy, o de `apps/api` só no seu computador. Depois:
+
+```bash
 npm run db:remote
 npm run deploy
 ```
 
-Troque o email de `ADMINS` nos dois `wrangler.toml`: quem entra pela primeira vez com um desses emails já nasce admin. O `wrangler.toml` da raiz vale no deploy; o de `apps/api` é só pro ambiente local.
+As chaves entram com `npx wrangler secret put NOME`, nunca no código:
 
-As chaves entram como secret, nunca no código:
+| nome                                     | pra quê                       |
+| ---------------------------------------- | ----------------------------- |
+| `REALTIME_APP_ID` e `REALTIME_APP_TOKEN` | vídeo da sala                 |
+| `RESEND_API_KEY` e `EMAIL_FROM`          | código de login por email     |
+| `ABACATEPAY_API_KEY`                     | Pix dentro da sala (opcional) |
+| `WHATSAPP_GROUP_URL`                     | convite do grupo (opcional)   |
+| `POSTHOG_PROJECT_KEY`                    | métricas (opcional)           |
 
-```bash
-npx wrangler secret put REALTIME_APP_ID
-npx wrangler secret put REALTIME_APP_TOKEN
-npx wrangler secret put RESEND_API_KEY
-npx wrangler secret put EMAIL_FROM            # domínio verificado no Resend
-npx wrangler secret put ABACATEPAY_API_KEY    # opcional: Pix dentro da sala
-npx wrangler secret put WHATSAPP_GROUP_URL    # opcional: convite do grupo
-npx wrangler secret put POSTHOG_PROJECT_KEY   # opcional: métricas
-```
+## Contribuindo
 
-## Estrutura
-
-```
-apps/
-  api/      Worker: auth, routes, realtime (Durable Object + proxy do SFU), migrations
-  web/      app: app (router), components, features/*, lib, styles
-packages/
-  shared/   tipos, protocolo da sala, RoomCore
-```
+Abre uma issue contando a ideia ou o problema, ou manda direto um PR. Antes de enviar, rode `npm run format`, `npm run check` e `npx vitest run`.
 
 ## Licença
 
