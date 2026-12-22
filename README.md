@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://biip.club">Site</a> ·
   <a href="#rodando">Rodar</a> ·
-  <a href="#subindo-o-seu">Subir o seu</a> ·
+  <a href="#subindo-o-seu">Subir com um clique</a> ·
   <a href="#contribuindo">Contribuir</a>
 </p>
 
@@ -101,27 +101,45 @@ Os botões de som `impostor`, `dexter`, `faaah` e `chocado` vêm mudos. Pra usar
 
 ## Subindo o seu
 
+<p align="center">
+  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/biipclub/biip-open"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" /></a>
+</p>
+
+O botão copia o projeto pro seu GitHub, cria o banco, o bucket e as salas na sua conta da Cloudflare e publica. Antes de clicar, deixe pronto:
+
+1. O **R2 ativado** na sua conta da Cloudflare. Ela pode pedir um cartão, mesmo no plano grátis.
+2. Uma chave do [Resend](https://resend.com/api-keys), que manda o código de login. Sem ela ninguém entra.
+3. Um app do [Cloudflare Realtime](https://dash.cloudflare.com/?to=/:account/realtime/sfu), se quiser vídeo na sala.
+
+Na tela, troque `ADMINS` pelo seu email. O remetente que já vem em `EMAIL_FROM` só entrega no email da sua conta do Resend: serve pra você testar. Pra abrir pra mais gente, verifique um domínio no Resend e use um endereço dele.
+
+<details>
+<summary><b>Prefiro pelo terminal</b></summary>
+
 ```bash
 npx wrangler d1 create connect
 npx wrangler r2 bucket create connect-files
 ```
 
-Coloque o id do banco e o seu email em `ADMINS` nos dois `wrangler.toml`. O da raiz vale no deploy, o de `apps/api` só no seu computador. Depois:
+No `wrangler.toml` da raiz, coloque o id do banco e o seu email em `ADMINS`. O de `apps/api` só vale no seu computador. Depois:
 
 ```bash
-npm run db:remote
+npm run build
 npm run deploy
+npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put REALTIME_APP_ID
+npx wrangler secret put REALTIME_APP_TOKEN
 ```
 
-As chaves entram com `npx wrangler secret put NOME`, nunca no código:
+</details>
 
-| nome                                     | pra quê                       |
-| ---------------------------------------- | ----------------------------- |
-| `REALTIME_APP_ID` e `REALTIME_APP_TOKEN` | vídeo da sala                 |
-| `RESEND_API_KEY` e `EMAIL_FROM`          | código de login por email     |
-| `ABACATEPAY_API_KEY`                     | Pix dentro da sala (opcional) |
-| `WHATSAPP_GROUP_URL`                     | convite do grupo (opcional)   |
-| `POSTHOG_PROJECT_KEY`                    | métricas (opcional)           |
+Opcionais, com `npx wrangler secret put NOME` ou no painel da Cloudflare:
+
+| nome                  | pra quê            |
+| --------------------- | ------------------ |
+| `ABACATEPAY_API_KEY`  | Pix dentro da sala |
+| `WHATSAPP_GROUP_URL`  | convite do grupo   |
+| `POSTHOG_PROJECT_KEY` | métricas           |
 
 ## Contribuindo
 

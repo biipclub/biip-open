@@ -1,5 +1,6 @@
 # Config na raiz do monorepo — Workers Builds e `npm run deploy` usam daqui.
-# No dashboard Cloudflare: Root directory = / (raiz do repo), Build = npm run build, Deploy = npx wrangler deploy
+# O botão "Deploy to Cloudflare" do README também lê este arquivo e troca os nomes e ids pelos de quem clicou.
+# No dashboard Cloudflare: Root directory = / (raiz do repo), Build = npm run build, Deploy = npm run deploy
 name = "biip-connect"
 main = "apps/api/src/index.ts"
 compatibility_date = "2026-06-01"
@@ -34,6 +35,7 @@ crons = ["0 3 * * *"]
 
 [vars]
 ADMINS = "voce@exemplo.com"
+EMAIL_FROM = "biip club <onboarding@resend.dev>"
 
 [observability.logs]
 enabled = true

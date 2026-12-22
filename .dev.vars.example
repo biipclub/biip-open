@@ -1,0 +1,5 @@
+# As chaves que o botão "Deploy to Cloudflare" pede na tela.
+# Pra rodar no seu computador, use apps/api/.dev.vars.example.
+RESEND_API_KEY=
+REALTIME_APP_ID=
+REALTIME_APP_TOKEN=

@@ -15,8 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "build": "npm run build -w @connect/web",
-    "deploy": "npm run build && npx wrangler deploy",
-    "db:remote": "npx wrangler d1 migrations apply connect --remote"
+    "deploy": "npm run db:remote && npx wrangler deploy",
+    "db:remote": "npx wrangler d1 migrations apply DB --remote"
   },
   "devDependencies": {
     "prettier": "^3.9.10",
@@ -24,5 +24,36 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "cloudflare": {
+    "bindings": {
+      "ADMINS": {
+        "description": "Seu email. Quem entra pela primeira vez com ele já nasce admin. Pra mais de um, separe por vírgula."
+      },
+      "EMAIL_FROM": {
+        "description": "Quem assina o email do código. O endereço `onboarding@resend.dev` só entrega no email da sua própria conta do Resend. Pra outras pessoas entrarem, verifique um [domínio](https://resend.com/domains) e use um endereço dele."
+      },
+      "RESEND_API_KEY": {
+        "description": "Manda o código de login por email. Sem ela ninguém entra. Crie em [resend.com/api-keys](https://resend.com/api-keys)."
+      },
+      "REALTIME_APP_ID": {
+        "description": "Vídeo da sala. Crie um app em [Cloudflare Realtime](https://dash.cloudflare.com/?to=/:account/realtime/sfu) e copie o App ID."
+      },
+      "REALTIME_APP_TOKEN": {
+        "description": "O token do mesmo app do Realtime. Sem os dois a sala abre, mas sem vídeo."
+      },
+      "DB": {
+        "description": "Pessoas, eventos, sessões e a lista de gravações."
+      },
+      "FILES": {
+        "description": "Vídeos das gravações e imagens. O R2 precisa estar ativado na sua conta."
+      },
+      "ROOMS": {
+        "description": "Uma sala ao vivo por objeto."
+      },
+      "BROWSER": {
+        "description": "Tira o print dos projetos."
+      }
+    }
   }
 }

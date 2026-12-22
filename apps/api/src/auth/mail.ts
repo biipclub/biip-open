@@ -100,7 +100,7 @@ export async function sendCode(env: Env, email: string, code: string, origin: st
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: env.EMAIL_FROM ?? "biip club <onboarding@resend.dev>", to: [email], ...codeMail(code, email, origin) }),
+    body: JSON.stringify({ from: env.EMAIL_FROM || "biip club <onboarding@resend.dev>", to: [email], ...codeMail(code, email, origin) }),
     signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) {
@@ -123,7 +123,7 @@ ${origin}`;
     method: "POST",
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
     body: JSON.stringify({
-      from: env.EMAIL_FROM ?? "biip club <onboarding@resend.dev>",
+      from: env.EMAIL_FROM || "biip club <onboarding@resend.dev>",
       to: [email],
       subject: "tentativas de entrar na sua conta do biip club",
       text,
