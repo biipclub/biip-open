@@ -14,10 +14,13 @@ const STEPS = [
   "Chegou? Conta quem você é e o que você vende.",
 ];
 
-/** Como entrar no grupo do WhatsApp. */
+/** Sem convite o QR Code borrado é só enfeite: não leva pro grupo. */
+const DECOY = "https://biip.club";
+
+/** Como entrar no grupo do WhatsApp. Sem o convite no servidor, as vagas estão fechadas. */
 export function WhatsApp({ onClose }: { onClose: () => void }) {
   const link = useQuery(sessionQuery).data?.whatsapp;
-  const code = useMemo(() => link && `data:image/svg+xml;utf8,${encodeURIComponent(renderSVG(link, { border: 2, ecc: "M" }))}`, [link]);
+  const code = useMemo(() => `data:image/svg+xml;utf8,${encodeURIComponent(renderSVG(link ?? DECOY, { border: 2, ecc: "M" }))}`, [link]);
   return (
     <PixelDialog
       title="Grupo do WhatsApp"
@@ -29,26 +32,44 @@ export function WhatsApp({ onClose }: { onClose: () => void }) {
       <div className="grid gap-6 overflow-y-auto px-5 pt-1 pb-7 sm:px-10">
         <p className="text-[16px] leading-snug font-medium">É onde a galera conversa entre um evento e outro.</p>
         <div className="grid gap-7 sm:grid-cols-[minmax(0,1fr)_168px]">
-          <ol className="grid content-start gap-4">
-            {STEPS.map((step, i) => (
-              <li key={step} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 text-[15px] leading-snug font-medium">
-                <b className="text-[26px] leading-none text-[#8e2436]" style={{ fontFamily: PIXEL_FONT }}>
-                  {i + 1}
-                </b>
-                {step}
-              </li>
-            ))}
-          </ol>
-          {code && (
-            <img src={code} alt="QR Code do grupo" className="size-[168px] bg-white max-sm:hidden" style={{ boxShadow: pixelEdge() }} />
+          {link ? (
+            <ol className="grid content-start gap-4">
+              {STEPS.map((step, i) => (
+                <li key={step} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 text-[15px] leading-snug font-medium">
+                  <b className="text-[26px] leading-none text-[#8e2436]" style={{ fontFamily: PIXEL_FONT }}>
+                    {i + 1}
+                  </b>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <div className="grid content-center gap-3">
+              <p className="text-[26px] leading-tight text-balance text-[#8e2436] sm:text-[30px]" style={{ fontFamily: PIXEL_FONT }}>
+                Em breve vamos abrir mais vagas
+              </p>
+              <p className="text-[15px] leading-snug font-medium">
+                O grupo está fechado por enquanto. Quando abrir, o convite aparece aqui.
+              </p>
+            </div>
           )}
+          <div className="size-[168px] overflow-hidden bg-white max-sm:hidden" style={{ boxShadow: pixelEdge() }}>
+            <img
+              src={code}
+              alt={link ? "QR Code do grupo" : ""}
+              draggable={false}
+              className={`size-full ${link ? "" : "blur-[7px] select-none"}`}
+            />
+          </div>
         </div>
         {link ? (
           <PixelButton tone="wine" icon={WhatsappLogo} href={link} className="mb-1 sm:justify-self-start">
             Abrir no WhatsApp
           </PixelButton>
         ) : (
-          <p className="text-[15px] font-semibold">O convite não está disponível agora. Tenta de novo mais tarde.</p>
+          <PixelButton tone="wine" icon={WhatsappLogo} disabled className="mb-1 sm:justify-self-start">
+            Abrir no WhatsApp
+          </PixelButton>
         )}
       </div>
     </PixelDialog>

@@ -1,4 +1,4 @@
-import { Crown, SignOut, User } from "@phosphor-icons/react";
+import { Crown, GithubLogo, SignOut, User } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useLogoutConfirm } from "../../app/LogoutConfirm";
@@ -13,7 +13,10 @@ import { CREAM, INK, PIXEL_FONT, pixelEdge } from "../start/pixel";
 /** Contorno pra marca se ler em cima do céu e da pedra. */
 const pixelText = ["2px 0", "-2px 0", "0 2px", "0 -2px"].map((at) => `${at} 0 ${INK}`).join(", ");
 
-/** O topo da arena: a marca, a administração (só pro admin) e a conta. */
+/** O biip é aberto: qualquer um pode ver o código e contribuir. */
+const GITHUB = "https://github.com/biipclub/biip-open";
+
+/** O topo da arena: a marca, o GitHub, a administração (só pro admin) e a conta. */
 export function ArenaBar() {
   const go = useGo();
   const admin = useMe()?.role === "admin";
@@ -28,9 +31,12 @@ export function ArenaBar() {
         biip.club
       </Link>
       <nav aria-label="principal" className="flex items-center gap-4">
+        <PixelButton icon={GithubLogo} href={GITHUB} className="max-sm:px-3">
+          <span className="max-sm:sr-only">GitHub</span>
+        </PixelButton>
         {admin && (
-          <PixelButton icon={Crown} onClick={() => go("/admin")}>
-            Administrar
+          <PixelButton icon={Crown} onClick={() => go("/admin")} className="max-sm:px-3">
+            <span className="max-sm:sr-only">Administrar</span>
           </PixelButton>
         )}
         <Account />
