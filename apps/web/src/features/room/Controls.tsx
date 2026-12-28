@@ -226,7 +226,7 @@ export function Controls({ local, places, onMic, onCam, onShare, onLeave, onDevi
           onClick={onCam}
         />
       </span>
-      <i aria-hidden="true" className="mx-0.5 h-6 w-px bg-line-strong max-sm:hidden" />
+      <i aria-hidden="true" className="mx-0.5 h-6 w-px bg-line-strong @max-[520px]:hidden" />
       <DeviceMenu onDevice={onDevice} />
       <ReactionPicker send={send} />
       <Round
@@ -244,7 +244,7 @@ export function Controls({ local, places, onMic, onCam, onShare, onLeave, onDevi
         onClick={() => setRaising(true)}
       />
       {raising && <RaiseHand places={places} send={send} onClose={() => setRaising(false)} />}
-      <i aria-hidden="true" className="mx-0.5 h-6 w-px bg-line-strong max-sm:hidden" />
+      <i aria-hidden="true" className="mx-0.5 h-6 w-px bg-line-strong @max-[520px]:hidden" />
       <motion.button
         whileHover={{ y: -2 }}
         whileTap={{ scale: 0.92 }}
@@ -254,7 +254,7 @@ export function Controls({ local, places, onMic, onCam, onShare, onLeave, onDevi
         className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-signal-stop px-3 text-[14px] font-semibold text-white hover:brightness-105 sm:h-11 sm:px-4"
       >
         <PhoneOff weight="fill" className="size-[18px]" />
-        <span className="max-sm:hidden">Sair</span>
+        <span className="@max-[520px]:hidden">Sair</span>
       </motion.button>
     </div>
   );

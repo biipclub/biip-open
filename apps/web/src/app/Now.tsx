@@ -48,7 +48,7 @@ function NextIdle({ event, now, compact }: { event: ConnectEvent; now: number; c
     <div className="flex h-9 items-center gap-2 px-3.5">
       <Clock3 className="size-[15px] text-chrome-mute" />
       {!compact && <span className="max-w-[200px] truncate text-[13px] font-medium">{event.title}</span>}
-      <span className="text-[12px] text-signal tabular">em {until(event.startsAt, now)}</span>
+      <span className="text-[12px] text-accent-ink tabular">em {until(event.startsAt, now)}</span>
     </div>
   );
 }

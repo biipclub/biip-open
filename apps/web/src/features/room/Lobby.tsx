@@ -30,10 +30,10 @@ export function Lobby({ roomId, loading = false }: { roomId?: string; loading?: 
   const soon = !room?.live && event && Date.parse(event.startsAt) > Date.now() ? event : undefined;
 
   const step = !me?.onboarded ? "login" : waiting || !roomId ? null : "devices";
-  // Fechar vale só pro passo atual: quando o próximo chega, o modal volta.
-  const [closed, setClosed] = useState<typeof step>(null);
+  // Só abre no clique em "Entrar na call": quem está só olhando não precisa de conta nem de câmera.
+  const [open, setOpen] = useState(false);
   const body = useRef<HTMLDivElement>(null);
-  const showing = step !== null && step !== closed;
+  const showing = open && step !== null;
 
   // O diálogo abre com o foco no "fechar"; aqui a pessoa já quer digitar.
   useEffect(() => {
@@ -55,7 +55,7 @@ export function Lobby({ roomId, loading = false }: { roomId?: string; loading?: 
   return (
     <Shell title={room?.title ?? "Ao vivo"}>
       <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="relative grid content-start gap-3">
+        <div className="@container relative grid content-start gap-3">
           <div className="relative aspect-[4/3] overflow-hidden rounded-[24px] bg-(--live-stage) text-(--live-text) shadow-lift sm:aspect-video md:min-h-[480px] md:w-full">
             {people.length ? <Tiles people={people} /> : !waiting && <Waiting event={soon} room={!!roomId} />}
             {room?.live && (
@@ -64,7 +64,7 @@ export function Lobby({ roomId, loading = false }: { roomId?: string; loading?: 
               </span>
             )}
           </div>
-          <div className="flex items-center gap-3 rounded-[20px] bg-(--live-overlay) p-3 text-(--live-text) shadow-(--live-shadow) ring-1 ring-(--live-line) backdrop-blur-md sm:gap-4 sm:p-4 md:absolute md:inset-x-4 md:bottom-4">
+          <div className="flex items-center gap-3 rounded-[20px] bg-(--live-overlay) p-3 text-(--live-text) shadow-(--live-shadow) ring-1 ring-(--live-line) backdrop-blur-md sm:gap-4 sm:p-4 @max-[619px]:flex-wrap @min-[620px]:absolute @min-[620px]:inset-x-4 @min-[620px]:bottom-4">
             {lead ? (
               <Avatar user={lead} size="lg" className="max-sm:hidden" />
             ) : (
@@ -97,8 +97,8 @@ export function Lobby({ roomId, loading = false }: { roomId?: string; loading?: 
             {step && (
               <button
                 type="button"
-                onClick={() => setClosed(null)}
-                className="flex h-10 shrink-0 press items-center gap-2 rounded-full bg-signal px-4 text-[14px] font-semibold text-signal-ink hover:brightness-105"
+                onClick={() => setOpen(true)}
+                className="flex h-10 shrink-0 press items-center justify-center gap-2 rounded-full bg-signal px-4 text-[14px] font-semibold text-signal-ink hover:brightness-105 @max-[619px]:w-full"
               >
                 <VideoCamera weight="fill" className="size-4" /> Entrar na call
               </button>
@@ -115,7 +115,7 @@ export function Lobby({ roomId, loading = false }: { roomId?: string; loading?: 
         </aside>
       </section>
       {showing && (
-        <Modal title="Entrar na call" width={step === "login" ? 440 : 560} onClose={() => setClosed(step)}>
+        <Modal title="Entrar na call" width={step === "login" ? 440 : 560} onClose={() => setOpen(false)}>
           <div ref={body} className="overflow-y-auto px-6 pb-6">
             {step === "login" ? <LoginSteps /> : <DeviceStep me={me!} onJoin={join} />}
           </div>
@@ -127,7 +127,7 @@ export function Lobby({ roomId, loading = false }: { roomId?: string; loading?: 
 
 function Tiles({ people }: { people: PublicUser[] }) {
   return (
-    <ul className="absolute inset-0 grid auto-rows-[minmax(110px,1fr)] grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2 overflow-hidden p-2 pt-12 md:pb-[112px]">
+    <ul className="absolute inset-0 grid auto-rows-[minmax(110px,1fr)] grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2 overflow-hidden p-2 pt-12 @min-[620px]:pb-[112px]">
       {people.slice(0, TILES).map((p) => (
         <li
           key={p.id}
@@ -146,7 +146,7 @@ function Tiles({ people }: { people: PublicUser[] }) {
 function Waiting({ event, room }: { event?: ConnectEvent; room: boolean }) {
   const now = useNow(1000).getTime();
   return (
-    <div className="absolute inset-0 grid place-items-center p-6 md:pb-[124px]">
+    <div className="absolute inset-0 grid place-items-center p-6 @min-[620px]:pb-[124px]">
       <div className="grid justify-items-center gap-3 text-center">
         <Biipo is="waving" className="h-20 w-auto sm:h-28" />
         <b className="display text-[20px] font-semibold sm:text-[24px]">
