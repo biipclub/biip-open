@@ -1,17 +1,17 @@
+import { CalendarPlus, VideoCamera } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import type { ConnectEvent, PublicUser } from "@connect/shared";
-import { Avatar } from "../../components/Avatar";
+import { Avatar, AvatarStack } from "../../components/Avatar";
 import { CLAY } from "../../components/clay";
 import { useNow } from "../../components/Clock";
-import { Pipes, TopLine } from "../../components/Hn";
-import { Notes } from "../../components/Island";
-import { PixelButton } from "../../components/PixelButton";
-import { PixelDialog } from "../../components/PixelDialog";
+import { Biipo } from "../../components/Biipo";
+import { ChatAurora } from "../../components/ChatAurora";
+import { Shell } from "../../app/Shell";
+import { Modal } from "../../components/Modal";
 import { unlockAudio } from "../../lib/audio";
 import { googleCalendarUrl } from "../../lib/calendar";
-import { plural } from "../../lib/format";
 import { eventsQuery, roomQuery, useMe } from "../../lib/queries";
 import { LoginSteps } from "../auth/Login";
 import { leftUntil, whenOf } from "../home/when";
@@ -51,73 +51,91 @@ export function Lobby({ roomId, loading = false }: { roomId?: string; loading?: 
   };
 
   const people = room?.people ?? [];
+  const lead = people[0];
   return (
-    <div className="flex h-dvh flex-col bg-canvas">
-      <TopLine />
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <main className="flex min-h-0 flex-col gap-3 p-3">
-          <div className="grid min-h-0 flex-1 overflow-y-auto border border-line bg-fill p-2">
+    <Shell title={room?.title ?? "Ao vivo"}>
+      <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="relative grid content-start gap-3">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[24px] bg-(--live-stage) text-(--live-text) shadow-lift sm:aspect-video md:min-h-[480px] md:w-full">
             {people.length ? <Tiles people={people} /> : !waiting && <Waiting event={soon} room={!!roomId} />}
+            {room?.live && (
+              <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-signal-stop px-2.5 py-1 text-[11.5px] font-bold tracking-wide text-white uppercase sm:top-4 sm:left-4">
+                <i className="size-1.5 rounded-full bg-white" /> ao vivo
+              </span>
+            )}
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <div className="mr-auto min-w-0 leading-snug">
-              <h1 className="text-[15px] font-bold wrap-anywhere">{room?.title ?? "biip.club"}</h1>
-              <p className="text-[11px] text-mute">
-                <Pipes>
-                  {room?.live && <b className="text-live">ao vivo</b>}
-                  {room && <span>{plural(room.count, "pessoa", "pessoas")} na sala</span>}
-                  {soon && <span>{whenOf(soon)}</span>}
-                  {soon && (
-                    <a href={googleCalendarUrl(soon)} target="_blank" rel="noreferrer" className="underline">
-                      colocar na agenda
-                    </a>
-                  )}
-                  {!room && <span>a comunidade de quem vende online</span>}
-                </Pipes>
-              </p>
+          <div className="flex items-center gap-3 rounded-[20px] bg-(--live-overlay) p-3 text-(--live-text) shadow-(--live-shadow) ring-1 ring-(--live-line) backdrop-blur-md sm:gap-4 sm:p-4 md:absolute md:inset-x-4 md:bottom-4">
+            {lead ? (
+              <Avatar user={lead} size="lg" className="max-sm:hidden" />
+            ) : (
+              <img src="/biipo/logo-180.png" alt="" className="size-[52px] shrink-0 rounded-full bg-(--live-hover) p-2 max-sm:hidden" />
+            )}
+            <div className="grid min-w-0 flex-1 gap-1">
+              <h1 className="truncate text-[16px] font-semibold sm:text-[18px]">{room?.title ?? "biip club"}</h1>
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-(--live-mute)">
+                {people.length > 0 && (
+                  <span className="flex items-center gap-2 tabular">
+                    <AvatarStack people={people} max={4} size="xs" ring="ring-(--live-panel)" />
+                    {room!.count} na call
+                  </span>
+                )}
+                {room && !people.length && <span>sala vazia</span>}
+                {soon && <span>{whenOf(soon)}</span>}
+                {soon && (
+                  <a
+                    href={googleCalendarUrl(soon)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-1.5 font-medium hover:text-(--live-text)"
+                  >
+                    <CalendarPlus className="size-4" /> colocar na agenda
+                  </a>
+                )}
+                {!room && <span>a comunidade de quem vende online</span>}
+              </div>
             </div>
             {step && (
-              <PixelButton tone="wine" onClick={() => setClosed(null)}>
-                Entrar na call
-              </PixelButton>
+              <button
+                type="button"
+                onClick={() => setClosed(null)}
+                className="flex h-10 shrink-0 press items-center gap-2 rounded-full bg-signal px-4 text-[14px] font-semibold text-signal-ink hover:brightness-105"
+              >
+                <VideoCamera weight="fill" className="size-4" /> Entrar na call
+              </button>
             )}
           </div>
-        </main>
-        <aside className="flex min-h-0 flex-col border-l border-line max-lg:hidden">
-          <h2 className="border-b border-line px-3 py-2 text-[13px] font-bold">Chat</h2>
-          <p className="px-3 py-3 text-[12px] text-mute">A conversa aparece aqui quando você entrar.</p>
+        </div>
+        <aside className="relative flex min-h-0 flex-col overflow-hidden rounded-[22px] bg-card ring-[1.5px] ring-line-strong max-lg:hidden">
+          <ChatAurora beat={0} stir={0} className="h-[280px]" />
+          <h2 className="relative flex h-14 shrink-0 items-center border-b border-line px-4 text-[16px] font-semibold">Chat</h2>
+          <div className="relative grid flex-1 content-center justify-items-center gap-3 px-8 text-center">
+            <Biipo is="phone" className="h-20 w-auto" />
+            <p className="text-[14px] text-mute">A conversa aparece aqui quando você entrar.</p>
+          </div>
         </aside>
-      </div>
+      </section>
       {showing && (
-        <PixelDialog title="Entrar na call" width={step === "login" ? 400 : 520} onClose={() => setClosed(step)}>
-          <div ref={body} className="overflow-y-auto px-4 pb-5">
-            {step === "login" ? (
-              <>
-                <p className="pb-4 text-[12px] text-mute">A comunidade de quem vende online. Toda semana, ao vivo e de graça.</p>
-                <LoginSteps />
-              </>
-            ) : (
-              <DeviceStep me={me!} onJoin={join} />
-            )}
+        <Modal title="Entrar na call" width={step === "login" ? 440 : 560} onClose={() => setClosed(step)}>
+          <div ref={body} className="overflow-y-auto px-6 pb-6">
+            {step === "login" ? <LoginSteps /> : <DeviceStep me={me!} onJoin={join} />}
           </div>
-        </PixelDialog>
+        </Modal>
       )}
-      <Notes />
-    </div>
+    </Shell>
   );
 }
 
 function Tiles({ people }: { people: PublicUser[] }) {
   return (
-    <ul className="grid auto-rows-[minmax(130px,1fr)] grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2">
+    <ul className="absolute inset-0 grid auto-rows-[minmax(110px,1fr)] grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2 overflow-hidden p-2 pt-12 md:pb-[112px]">
       {people.slice(0, TILES).map((p) => (
         <li
           key={p.id}
-          className="relative grid place-items-center border border-line pt-6"
-          style={{ background: `color-mix(in srgb, ${CLAY[p.clay]} 26%, var(--well))` }}
+          className="relative grid place-items-center overflow-hidden rounded-[18px] ring-1 ring-(--live-line) ring-inset"
+          style={{ background: `color-mix(in srgb, ${CLAY[p.clay]} 26%, var(--live-stage))` }}
         >
           <Avatar user={p} size="xl" />
-          <span className="absolute top-1.5 left-1.5 max-w-[calc(100%-12px)] truncate bg-canvas px-2 py-0.5 text-[12px]">{p.name}</span>
+          <span className="absolute top-2.5 left-3 max-w-[calc(100%-24px)] truncate text-[13px] font-semibold">{p.name}</span>
         </li>
       ))}
     </ul>
@@ -128,9 +146,18 @@ function Tiles({ people }: { people: PublicUser[] }) {
 function Waiting({ event, room }: { event?: ConnectEvent; room: boolean }) {
   const now = useNow(1000).getTime();
   return (
-    <div className="grid content-center justify-items-center gap-1 text-center text-[14px]">
-      <p>{room ? "Ninguém na sala ainda. Você chega primeiro." : "Nenhum evento marcado por enquanto."}</p>
-      {event && <p className="text-[12px] text-mute">O evento começa em {leftUntil(event.startsAt, now)}, mas a sala já está aberta.</p>}
+    <div className="absolute inset-0 grid place-items-center p-6 md:pb-[124px]">
+      <div className="grid justify-items-center gap-3 text-center">
+        <Biipo is="waving" className="h-20 w-auto sm:h-28" />
+        <b className="display text-[20px] font-semibold sm:text-[24px]">
+          {room ? "Ninguém na sala ainda" : "Nenhum evento marcado por enquanto"}
+        </b>
+        {room && (
+          <p className="max-w-[40ch] text-[13.5px] text-(--live-mute)">
+            {event ? `O evento começa em ${leftUntil(event.startsAt, now)}, mas a sala já está aberta.` : "Você chega primeiro."}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

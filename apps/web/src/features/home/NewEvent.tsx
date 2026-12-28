@@ -4,8 +4,8 @@ import { useCreateEvent, useDropEvent, useUpdateEvent } from "../../lib/queries"
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { Input, Label, Select, TextArea } from "../../components/Field";
 import { notify } from "../../components/Island";
-import { PixelButton } from "../../components/PixelButton";
-import { PixelDialog } from "../../components/PixelDialog";
+import { Button } from "../../components/Button";
+import { Modal } from "../../components/Modal";
 import { Switch } from "../../components/Switch";
 import { KIND } from "./kinds";
 
@@ -58,8 +58,8 @@ function Form({ onClose, event }: { onClose: () => void; event?: ConnectEvent })
   };
 
   return (
-    <PixelDialog title={event ? "Editar evento" : "Marcar evento"} width={600} onClose={onClose}>
-      <form onSubmit={submit} className="grid gap-4 overflow-y-auto px-4 pb-5">
+    <Modal title={event ? "Editar evento" : "Marcar evento"} width={600} onClose={onClose}>
+      <form onSubmit={submit} className="grid gap-4 overflow-y-auto px-6 pb-6">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {KINDS.map((k) => (
             <button
@@ -67,10 +67,10 @@ function Form({ onClose, event }: { onClose: () => void; event?: ConnectEvent })
               key={k.id}
               onClick={() => set({ kind: k.id })}
               aria-pressed={form.kind === k.id}
-              className={`grid content-start gap-0.5 border p-2 text-left press ${form.kind === k.id ? "border-[#a67c00] bg-accent text-black" : "border-line bg-well hover:bg-fill"}`}
+              className={`grid press content-start gap-1 rounded-[16px] p-3.5 text-left transition-colors ${form.kind === k.id ? "bg-accent text-on-accent" : "bg-fill hover:bg-fill-hover"}`}
             >
-              <b className="text-[12px]">{KIND[k.id]}</b>
-              <span className={`text-[11px] leading-snug ${form.kind === k.id ? "opacity-80" : "text-mute"}`}>{k.text}</span>
+              <b className="text-[14px] font-semibold">{KIND[k.id]}</b>
+              <span className={`text-[12.5px] leading-snug ${form.kind === k.id ? "opacity-80" : "text-mute"}`}>{k.text}</span>
             </button>
           ))}
         </div>
@@ -113,12 +113,12 @@ function Form({ onClose, event }: { onClose: () => void; event?: ConnectEvent })
             </Select>
           </div>
         </div>
-        <label className="flex items-center justify-between gap-3 text-[13px]">
+        <label className="flex items-center justify-between gap-3 rounded-[16px] bg-fill px-4 py-3 text-[14px] font-medium">
           Repete toda semana
           <Switch on={form.weekly} onChange={(weekly) => set({ weekly })} label="repete toda semana" />
         </label>
         {(create.isError || update.isError || drop.isError) && (
-          <p role="alert" className="text-[13px] text-danger">
+          <p role="alert" className="rounded-[14px] bg-burn-soft px-4 py-3 text-[13px] text-burn">
             Não deu pra salvar agora. Tenta de novo.
           </p>
         )}
@@ -139,11 +139,11 @@ function Form({ onClose, event }: { onClose: () => void; event?: ConnectEvent })
               Apagar
             </ConfirmButton>
           )}
-          <PixelButton type="submit" size="sm" tone="wine" disabled={create.isPending || update.isPending} className="ml-auto">
+          <Button type="submit" tone="primary" disabled={create.isPending || update.isPending} className="ml-auto">
             {event ? "Salvar" : "Marcar evento"}
-          </PixelButton>
+          </Button>
         </div>
       </form>
-    </PixelDialog>
+    </Modal>
   );
 }

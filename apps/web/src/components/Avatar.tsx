@@ -1,13 +1,12 @@
 import type { PublicUser } from "@connect/shared";
-import { User } from "@phosphor-icons/react";
 import { AvatarFrame } from "./AvatarFrame";
-import { CLAY } from "./clay";
+import { CLAY, pose } from "./clay";
 
 const SIZES = { xs: 22, sm: 30, md: 38, lg: 52, xl: 88, xxl: 120 } as const;
 type Size = keyof typeof SIZES;
 
 interface Props {
-  user: Pick<PublicUser, "name" | "avatarUrl" | "clay" | "outfit"> & Partial<Pick<PublicUser, "handle" | "role">>;
+  user: Pick<PublicUser, "name" | "avatarUrl" | "clay" | "pose"> & Partial<Pick<PublicUser, "handle" | "role">>;
   size?: Size;
   className?: string;
 }
@@ -17,12 +16,19 @@ export function Avatar({ user, size = "md", className = "" }: Props) {
   const host = user.role === "host" && px >= 52;
   const face = (
     <span
-      role="img"
-      aria-label={user.name}
-      className={`relative inline-grid shrink-0 place-items-center overflow-hidden align-top text-text ${host ? "" : className}`}
-      style={{ width: px, height: px, background: `color-mix(in srgb, ${CLAY[user.clay]} 30%, var(--card))` }}
+      className={`relative inline-grid shrink-0 overflow-hidden rounded-full align-top ${host ? "" : className}`}
+      style={{ width: px, height: px, background: user.avatarUrl ? undefined : `color-mix(in srgb, ${CLAY[user.clay]} 30%, var(--card))` }}
     >
-      <User aria-hidden weight="fill" className="size-[68%]" />
+      {user.avatarUrl ? (
+        <img src={user.avatarUrl} alt={user.name} draggable={false} className="size-full object-cover" />
+      ) : (
+        <img
+          src={pose(user.pose)}
+          alt={user.name}
+          draggable={false}
+          className="absolute inset-x-0 bottom-[3%] mx-auto h-[80%] w-auto object-contain"
+        />
+      )}
     </span>
   );
   if (!host) return face;
@@ -40,7 +46,7 @@ export function AvatarStack({
   size = "sm",
   ring = "ring-card",
 }: {
-  people: Pick<PublicUser, "id" | "name" | "avatarUrl" | "clay" | "outfit">[];
+  people: Pick<PublicUser, "id" | "name" | "avatarUrl" | "clay" | "pose">[];
   max?: number;
   size?: Size;
   ring?: string;

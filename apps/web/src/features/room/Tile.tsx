@@ -129,16 +129,13 @@ export function Tile({ peer, media, local, isSelf, quality, spotlit = false, pin
       layoutId={`tile-${peer.id}`}
       transition={{ type: "spring", stiffness: 320, damping: 32 }}
       data-speaking={speaking || undefined}
-      className={`group relative isolate overflow-hidden bg-chrome-fill pixel-frame ${className}`}
+      className={`group relative isolate overflow-hidden rounded-[22px] bg-chrome-fill ${className}`}
       style={style}
     >
       {cam ? (
         <Video track={cam} peer={peer.id} mirror={isSelf} />
       ) : (
-        <div
-          className="absolute inset-0 grid place-items-center pt-6"
-          style={{ background: `color-mix(in srgb, ${clay} 26%, var(--well))` }}
-        >
+        <div className="absolute inset-0 grid place-items-center pt-6" style={{ background: `color-mix(in srgb, ${clay} 26%, #222220)` }}>
           <div className="relative grid">
             <motion.span
               className="absolute inset-0 rounded-full will-change-transform"
@@ -152,18 +149,22 @@ export function Tile({ peer, media, local, isSelf, quality, spotlit = false, pin
       )}
 
       <motion.span
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 rounded-[22px]"
         initial={false}
         animate={{
-          boxShadow: speaking ? "inset 0 0 0 3px #d99a00" : host ? `inset 0 0 0 3px ${HOST_GREEN}` : "inset 0 0 0 0px rgba(217,154,0,0)",
+          boxShadow: speaking
+            ? "inset 0 0 0 3px #f0c35a"
+            : host
+              ? `inset 0 0 0 3px ${HOST_GREEN}`
+              : "inset 0 0 0 1px rgba(255,255,255,0.06)",
         }}
         transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
       />
 
-      <div className={`absolute top-1.5 left-1.5 flex items-center gap-1.5 ${pinned ? "right-12" : "right-1.5"}`}>
-        <span className={`flex min-w-0 items-center gap-2 bg-canvas py-0.5 pr-2 text-[12px] text-text ${peer.mic ? "pl-2" : "pl-0.5"}`}>
+      <div className={`absolute top-3 left-3 flex items-center gap-2 ${pinned ? "right-14" : "right-3"}`}>
+        <span className="flex min-w-0 items-center gap-1.5 text-[13.5px] font-medium text-white [text-shadow:0_1px_8px_rgb(0_0_0/0.6)]">
           {!peer.mic && (
-            <span className="grid size-5 shrink-0 place-items-center bg-signal-stop text-white">
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-signal-stop">
               <MicOff className="size-3.5" />
             </span>
           )}
@@ -172,7 +173,7 @@ export function Tile({ peer, media, local, isSelf, quality, spotlit = false, pin
               <span className="truncate">{name}</span>
               {host && <HostTag size={18} />}
             </span>
-            {peer.status && <span className="truncate text-[11px] text-mute">{peer.status}</span>}
+            {peer.status && <span className="truncate text-[11.5px] font-normal text-white/75">{peer.status}</span>}
           </span>
         </span>
         {peer.sharing && <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-black">tela</span>}
@@ -182,7 +183,7 @@ export function Tile({ peer, media, local, isSelf, quality, spotlit = false, pin
         <button
           onClick={onPin}
           aria-label={spotlit ? "tirar do palco" : "fixar no palco"}
-          className="absolute right-1.5 bottom-1.5 grid size-8 place-items-center rounded-full bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+          className="absolute right-3 bottom-3 grid size-8 place-items-center rounded-full bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
         >
           {spotlit ? <PinOff className="size-4" /> : <MoreVertical className="size-4" />}
         </button>
@@ -204,7 +205,7 @@ export function Tile({ peer, media, local, isSelf, quality, spotlit = false, pin
             animate={{ scale: 1, rotate: [0, -14, 10, -6, 0] }}
             exit={{ scale: 0 }}
             transition={{ type: "spring", stiffness: 420, damping: 14 }}
-            className="absolute bottom-1.5 left-1.5 grid size-9 place-items-center rounded-full bg-accent text-black"
+            className="absolute bottom-3 left-3 grid size-9 place-items-center rounded-full bg-[#ee8467] text-[#2a1912]"
           >
             <Hand className="size-[18px]" />
           </motion.span>
@@ -228,7 +229,7 @@ export function ScreenTile({
   const remote = usePulled(media, isSelf ? undefined : peer.tracks.screen, null);
   const track = isSelf ? local?.screenTrack : remote;
   return (
-    <div className="relative h-full w-full overflow-hidden bg-chrome pixel-frame">
+    <div className="relative h-full w-full overflow-hidden rounded-[22px] bg-chrome shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)]">
       {track ? (
         <Video track={track} fit="contain" />
       ) : (

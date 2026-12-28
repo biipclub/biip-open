@@ -5,9 +5,9 @@ export const CLAY: Record<Clay, string> = {
   coral: "#EE8467",
   sage: "#8FA67F",
   sky: "#5DB6DA",
-  ember: "#F6B26B",
+  ember: "#E08144",
   lilac: "#AE93D6",
-  rose: "#F598A6",
+  rose: "#D86A63",
 };
 
 export const CLAYS = Object.keys(CLAY) as Clay[];

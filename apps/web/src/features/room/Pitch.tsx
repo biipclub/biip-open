@@ -42,7 +42,7 @@ export function Pitch({
       animate={{ y: 0, opacity: 1, scale: 1 }}
       exit={{ y: -16, opacity: 0 }}
       transition={{ type: "spring", stiffness: 380, damping: 30 }}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-card p-3 pixel-frame"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[28px] bg-card p-2 shadow-[0_0_0_1px_var(--line-strong)]"
     >
       <div className="flex min-w-0 items-center gap-3">
         <span className="relative grid shrink-0">
@@ -74,7 +74,7 @@ export function Pitch({
             href={p.project.url}
             target="_blank"
             rel="noreferrer"
-            className="grid size-8 place-items-center rounded-full bg-fill press"
+            className="grid size-8 press place-items-center rounded-full bg-fill"
             aria-label={`abrir ${p.project.name}`}
           >
             <ArrowUpRight className="size-4" />

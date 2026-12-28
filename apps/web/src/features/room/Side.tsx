@@ -94,7 +94,7 @@ export function StagePanel({
                   href={p.project.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex h-8 items-center gap-1 rounded-full bg-card px-3.5 text-[12.5px] font-medium press"
+                  className="flex h-8 press items-center gap-1 rounded-full bg-card px-3.5 text-[12.5px] font-medium"
                 >
                   abrir <ArrowUpRight className="size-3.5" />
                 </a>

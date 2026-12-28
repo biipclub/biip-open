@@ -1,10 +1,12 @@
+import { Microphone, MicrophoneSlash, VideoCamera, VideoCameraSlash, type Icon } from "@phosphor-icons/react";
+import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { User } from "@connect/shared";
 import { Avatar } from "../../components/Avatar";
 import { Select } from "../../components/Field";
-import { Pipes, TextButton } from "../../components/Hn";
+import { Biipo, Says } from "../../components/Biipo";
 import { LevelBars } from "../../components/LevelBars";
-import { PixelButton } from "../../components/PixelButton";
+import { Button } from "../../components/Button";
 import { deviceLabel, openMedia, stopStream, useDevices, type Permission } from "../../lib/devices";
 import { useLevel } from "../../lib/level";
 import { setPrefs, usePrefs } from "../../lib/prefs";
@@ -57,32 +59,44 @@ function Ask({ onAllowed, onJoin }: { onAllowed: () => void; onJoin: () => void 
   };
 
   return (
-    <div className="grid gap-3 text-[13px] leading-normal">
-      <p>Libera a câmera e o microfone pra participar. O navegador vai pedir a permissão.</p>
+    <div className="grid justify-items-center gap-4 text-center">
+      <Biipo is="waving" className="h-24 w-auto" />
+      <p className="max-w-[40ch] text-[15px] leading-relaxed text-mute">
+        Libera a câmera e o microfone pra participar. O navegador vai pedir a permissão.
+      </p>
       {error && (
-        <p role="alert" className="text-danger">
+        <p role="alert" className="rounded-[14px] bg-burn-soft px-4 py-3 text-[13px] text-burn">
           {error === "denied"
             ? "O navegador bloqueou. Libera no cadeado ao lado do endereço e tenta de novo."
             : "Não achamos câmera nem microfone neste aparelho."}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <PixelButton tone="wine" onClick={allow} autoFocus disabled={busy}>
+      <div className="grid w-full gap-1 pt-1">
+        <Button tone="primary" size="lg" wide onClick={allow} autoFocus disabled={busy}>
           {busy ? "Esperando você liberar..." : error ? "Tentar de novo" : "Liberar câmera e microfone"}
-        </PixelButton>
-        <TextButton onClick={without} className="text-[12px] underline">
-          entrar sem os dois
-        </TextButton>
+        </Button>
+        <Button tone="plain" size="lg" wide type="button" onClick={without}>
+          Entrar sem os dois
+        </Button>
       </div>
     </div>
   );
 }
 
-function Toggle({ on, onClick, name, off }: { on: boolean; onClick: () => void; name: string; off: string }) {
+function Toggle({ on, onClick, icon: On, off: Off, label }: { on: boolean; onClick: () => void; icon: Icon; off: Icon; label: string }) {
+  const Glyph = on ? On : Off;
   return (
-    <TextButton onClick={onClick} aria-pressed={on}>
-      {name}: <b className={on ? "text-live" : "text-danger"}>{on ? off.replace("des", "") : off}</b>
-    </TextButton>
+    <motion.button
+      type="button"
+      whileTap={{ scale: 0.88 }}
+      onClick={onClick}
+      aria-pressed={on}
+      aria-label={label}
+      title={label}
+      className={`grid size-12 place-items-center rounded-full transition-colors ${on ? "bg-black/45 text-white backdrop-blur-sm hover:bg-black/60" : "bg-signal-stop text-white"}`}
+    >
+      <Glyph className="size-5" />
+    </motion.button>
   );
 }
 
@@ -123,31 +137,42 @@ function Check({ me, onJoin }: { me: User; onJoin: () => void }) {
 
   return (
     <div className="grid gap-4">
-      <div>
-        <div className="relative aspect-video border border-line-strong bg-well">
+      <div className="rounded-[28px] p-1.5 shadow-[inset_0_0_0_1px_var(--line-strong)]">
+        <div className="relative aspect-video overflow-hidden rounded-[22px] bg-chrome text-chrome-text">
           {camOn ? (
             <video ref={video} autoPlay playsInline muted className="absolute inset-0 size-full -scale-x-100 object-cover" />
           ) : (
-            <div className="grid h-full content-center justify-items-center gap-3 px-6 text-center">
+            <div className="grid h-full content-center justify-items-center gap-3 px-6 pb-14 text-center">
               <Avatar user={me} size="xl" />
-              <p className="max-w-[34ch] text-[12px] text-mute">
+              <p className="max-w-[34ch] text-[13px] text-chrome-mute">
                 {error === "denied"
                   ? "O navegador bloqueou a câmera. Libera no cadeado ao lado do endereço."
-                  : "Câmera desligada. Você entra só com o seu nome."}
+                  : "Câmera desligada. Você entra com o seu biipo."}
               </p>
             </div>
           )}
-        </div>
-        <div className="flex items-center gap-3 pt-2 text-[13px]">
-          <Pipes>
-            <Toggle on={prefs.micOnJoin} name="microfone" off="desligado" onClick={() => setPrefs({ micOnJoin: !prefs.micOnJoin })} />
-            <Toggle on={prefs.camOnJoin} name="câmera" off="desligada" onClick={() => setPrefs({ camOnJoin: !prefs.camOnJoin })} />
-          </Pipes>
-          {prefs.micOnJoin && <LevelBars level={level} bars={18} className="ml-auto h-3 w-24" />}
+          {prefs.micOnJoin && level > 0.3 && <Says className="absolute top-3 left-3">tô te ouvindo</Says>}
+          <div className="absolute inset-x-3 bottom-3 flex items-center gap-2">
+            <Toggle
+              on={prefs.micOnJoin}
+              icon={Microphone}
+              off={MicrophoneSlash}
+              label={prefs.micOnJoin ? "entrar com o microfone desligado" : "entrar com o microfone ligado"}
+              onClick={() => setPrefs({ micOnJoin: !prefs.micOnJoin })}
+            />
+            <Toggle
+              on={prefs.camOnJoin}
+              icon={VideoCamera}
+              off={VideoCameraSlash}
+              label={prefs.camOnJoin ? "entrar com a câmera desligada" : "entrar com a câmera ligada"}
+              onClick={() => setPrefs({ camOnJoin: !prefs.camOnJoin })}
+            />
+            {prefs.micOnJoin && <LevelBars level={level} bars={18} className="ml-auto h-4 w-24" />}
+          </div>
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-[12px]">
+        <label className="grid gap-2 text-[13px] font-medium">
           Câmera
           <Select value={prefs.cam ?? ""} onChange={(e) => setPrefs({ cam: e.target.value || null })}>
             <option value="">Câmera padrão</option>
@@ -158,7 +183,7 @@ function Check({ me, onJoin }: { me: User; onJoin: () => void }) {
             ))}
           </Select>
         </label>
-        <label className="grid gap-1 text-[12px]">
+        <label className="grid gap-2 text-[13px] font-medium">
           Microfone
           <Select value={prefs.mic ?? ""} onChange={(e) => setPrefs({ mic: e.target.value || null })}>
             <option value="">Microfone padrão</option>
@@ -170,9 +195,9 @@ function Check({ me, onJoin }: { me: User; onJoin: () => void }) {
           </Select>
         </label>
       </div>
-      <PixelButton tone="wine" onClick={onJoin} autoFocus className="justify-self-start">
+      <Button tone="primary" size="lg" wide icon={VideoCamera} onClick={onJoin} autoFocus>
         Entrar na call
-      </PixelButton>
+      </Button>
     </div>
   );
 }

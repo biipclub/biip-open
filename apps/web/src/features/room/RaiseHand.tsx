@@ -1,6 +1,6 @@
 import type { ClientMessage } from "@connect/shared";
-import { PixelButton } from "../../components/PixelButton";
-import { PixelDialog } from "../../components/PixelDialog";
+import { Button } from "../../components/Button";
+import { Modal } from "../../components/Modal";
 
 /** O lugar da pessoa em cada fila, contando de 1; `null` é fora dela. */
 export interface Places {
@@ -16,8 +16,8 @@ export function RaiseHand({ places, send, onClose }: { places: Places; send: (m:
     onClose();
   };
   return (
-    <PixelDialog title="Levantar a mão" width={600} onClose={onClose}>
-      <div className="grid gap-3 overflow-y-auto px-4 pb-5 sm:grid-cols-2">
+    <Modal title="Levantar a mão" width={600} onClose={onClose}>
+      <div className="grid gap-3 overflow-y-auto px-6 pb-6 sm:grid-cols-2">
         <Choice
           title="Perguntar"
           about="Você entra na fila de perguntas e fala quando chamarem."
@@ -32,7 +32,7 @@ export function RaiseHand({ places, send, onClose }: { places: Places; send: (m:
           onPick={() => pick({ t: "lineup:me", on: places.present === null })}
         />
       </div>
-    </PixelDialog>
+    </Modal>
   );
 }
 
@@ -51,12 +51,19 @@ function Choice({
 }) {
   const status = busy ?? (place && `Você é o ${place}º da fila`);
   return (
-    <section className="grid grid-rows-[auto_1fr_auto] justify-items-start gap-2 border border-line bg-well p-3">
-      <h3 className="text-[13px] font-bold">{title}</h3>
-      <p className="text-[12px] leading-normal">{status || about}</p>
-      <PixelButton tone={place ? "cream" : "wine"} disabled={!!busy} onClick={onPick} aria-label={place ? `Sair da fila: ${title}` : title}>
+    <section className="grid grid-rows-[auto_1fr_auto] gap-2 rounded-[20px] bg-fill p-4">
+      <h3 className="text-[16px] font-semibold">{title}</h3>
+      <p className="text-[13.5px] leading-snug text-mute">{status || about}</p>
+      <Button
+        wide
+        className="mt-2"
+        tone={place ? "inverse" : "primary"}
+        disabled={!!busy}
+        onClick={onPick}
+        aria-label={place ? `Sair da fila: ${title}` : title}
+      >
         {place ? "Sair da fila" : "Entrar na fila"}
-      </PixelButton>
+      </Button>
     </section>
   );
 }

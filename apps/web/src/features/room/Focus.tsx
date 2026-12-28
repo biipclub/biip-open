@@ -24,7 +24,7 @@ export function FocusIsland({ focus, now }: { focus: Focus | null; now: number }
   const p = phaseOf(focus, now);
   return (
     <span className="flex h-9 items-center gap-2 px-4 text-[12.5px] font-medium">
-      {p.working ? <Target className="size-3.5 text-accent-ink" /> : <Coffee className="size-3.5 text-live" />}
+      {p.working ? <Target className="size-3.5 text-signal" /> : <Coffee className="size-3.5 text-signal-live" />}
       {p.working ? "foco" : "pausa"} <span className="text-chrome-mute tabular">{clockTime(p.left)}</span>
     </span>
   );
@@ -85,7 +85,7 @@ export function FocusBar({
     <motion.div
       initial={{ y: -12, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-card p-3 pixel-frame"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[28px] bg-card p-2 shadow-[0_0_0_1px_var(--line-strong)]"
     >
       <div className="flex items-center gap-3">
         <span className="relative grid size-11 place-items-center">
@@ -130,7 +130,7 @@ export function FocusBar({
         {focus ? (
           <button
             onClick={() => send({ t: "focus:stop" })}
-            className="flex h-10 items-center gap-1.5 rounded-full bg-fill px-4 text-[13px] font-medium press hover:bg-fill-hover"
+            className="flex h-10 press items-center gap-1.5 rounded-full bg-fill px-4 text-[13px] font-medium hover:bg-fill-hover"
           >
             <Square className="size-3.5" /> parar
           </button>
@@ -139,7 +139,7 @@ export function FocusBar({
             <button
               key={p.minutes}
               onClick={() => send({ t: "focus:start", ...p })}
-              className="flex h-10 items-center gap-1.5 rounded-full bg-accent px-4 text-[13px] font-semibold text-on-accent press hover:bg-accent-hover"
+              className="flex h-10 press items-center gap-1.5 rounded-full bg-accent px-4 text-[13px] font-semibold text-on-accent hover:bg-accent-hover"
             >
               <Play className="size-3.5" weight="fill" /> {p.minutes} + {p.rest}
             </button>

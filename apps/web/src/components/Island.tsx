@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { Check, WarningCircle as CircleAlert, Info } from "@phosphor-icons/react";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cue } from "../lib/sound";
-import { PixelButton } from "./PixelButton";
 
 type Tone = "ok" | "warn" | "info";
 
@@ -53,7 +52,7 @@ function useNote() {
 }
 
 const ICON = { ok: Check, warn: CircleAlert, info: Info };
-const TINT = { ok: "text-live", warn: "text-danger", info: "text-accent-ink" };
+const TINT = { ok: "bg-signal-live text-signal-ink", warn: "bg-[#ee8467] text-[#2a1912]", info: "bg-signal text-signal-ink" };
 
 /** Os avisos, sempre no canto de baixo à esquerda. */
 export function Notes() {
@@ -73,22 +72,23 @@ export function Notes() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -24, transition: { duration: 0.14 } }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto flex max-w-[min(420px,calc(100vw-48px))] items-center gap-2 border border-line-strong bg-canvas px-3 py-2 text-[13px] leading-snug text-text"
+            className="pointer-events-auto flex max-w-[min(460px,calc(100vw-48px))] items-center gap-3 rounded-[22px] bg-chrome py-1.5 pr-4 pl-2 text-[13.5px] leading-tight font-medium text-chrome-text shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5),0_0_0_1px_var(--chrome-line)]"
           >
-            <Icon weight="bold" className={`size-4 shrink-0 ${TINT[note.tone]}`} />
+            <span className={`grid size-7 shrink-0 place-items-center rounded-full ${TINT[note.tone]}`}>
+              <Icon className="size-4" />
+            </span>
             <span className="min-w-0 break-words">{note.text}</span>
             {note.action && (
-              <PixelButton
-                size="sm"
-                tone="wine"
-                className="ml-1"
+              <button
+                type="button"
+                className="-mr-2 h-7 shrink-0 press rounded-full bg-chrome-hover px-3 text-[12.5px] font-semibold"
                 onClick={() => {
                   note.action!.run();
                   dismiss(note.id);
                 }}
               >
                 {note.action.label}
-              </PixelButton>
+              </button>
             )}
           </motion.div>
         )}

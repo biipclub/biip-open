@@ -101,7 +101,7 @@ function Form({ room, prefill, onDone }: { room: string; prefill?: Prefill; onDo
               key={c}
               type="button"
               onClick={() => setAmount(String(c / 100))}
-              className={`h-10 rounded-full px-4 text-[14px] font-semibold ring-1 transition-colors press ${cents === c ? "bg-accent/15 text-accent-ink ring-accent" : "bg-well ring-line hover:bg-fill"}`}
+              className={`h-10 press rounded-full px-4 text-[14px] font-semibold ring-1 transition-colors ${cents === c ? "bg-accent/15 text-accent-ink ring-accent" : "bg-well ring-line hover:bg-fill"}`}
             >
               {chip(c)}
             </button>
@@ -211,7 +211,7 @@ function Form({ room, prefill, onDone }: { room: string; prefill?: Prefill; onDo
       </div>
 
       {create.isError && (
-        <p role="alert" className="text-[13px] text-danger">
+        <p role="alert" className="rounded-[14px] bg-burn-soft px-4 py-3 text-[13px] text-burn">
           {create.error instanceof ApiError ? create.error.message : "Não deu pra continuar agora. Tenta de novo."}
         </p>
       )}
@@ -219,7 +219,7 @@ function Form({ room, prefill, onDone }: { room: string; prefill?: Prefill; onDo
       <button
         type="submit"
         disabled={!ok || create.isPending}
-        className="flex h-12 items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-semibold text-on-accent press hover:bg-accent-hover disabled:opacity-50"
+        className="flex h-12 press items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-50"
       >
         {create.isPending ? (
           <span className="loading loading-sm loading-dots" />
@@ -349,7 +349,7 @@ function Pay({
             /* ignore */
           }
         }}
-        className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-accent text-[14px] font-semibold text-on-accent press hover:bg-accent-hover"
+        className="flex h-11 w-full press items-center justify-center gap-2 rounded-full bg-accent text-[14px] font-semibold text-on-accent hover:bg-accent-hover"
       >
         <Copy size={17} weight="bold" />
         {copied ? "Código copiado" : "Copiar código Pix"}
@@ -446,7 +446,7 @@ function SponsorForm({
               type="button"
               onClick={() => setMinutes(m)}
               aria-pressed={minutes === m}
-              className={`grid h-14 content-center justify-items-center rounded-[16px] ring-[1.5px] transition-colors press ${minutes === m ? "bg-accent/15 text-accent-ink ring-accent" : "bg-well ring-line hover:bg-fill"}`}
+              className={`grid h-14 press content-center justify-items-center rounded-[16px] ring-[1.5px] transition-colors ${minutes === m ? "bg-accent/15 text-accent-ink ring-accent" : "bg-well ring-line hover:bg-fill"}`}
             >
               <b className="text-[15px] leading-none font-bold">{m} min</b>
               <span className="mt-1 text-[11.5px] font-semibold opacity-75">{chip(sponsorPrice(m, current))}</span>
@@ -485,14 +485,14 @@ function SponsorForm({
         <p className="text-[11.5px] text-faint">O Pix sai no seu nome. O CPF só vai pro pagamento, a gente não guarda.</p>
       </div>
       {create.isError && (
-        <p role="alert" className="text-[13px] text-danger">
+        <p role="alert" className="rounded-[14px] bg-burn-soft px-4 py-3 text-[13px] text-burn">
           {create.error instanceof ApiError ? create.error.message : "Não deu pra continuar agora. Tenta de novo."}
         </p>
       )}
       <button
         type="submit"
         disabled={!ok || create.isPending}
-        className="flex h-12 items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-semibold text-on-accent press hover:bg-accent-hover disabled:opacity-50"
+        className="flex h-12 press items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-50"
       >
         {create.isPending ? (
           <span className="loading loading-sm loading-dots" />

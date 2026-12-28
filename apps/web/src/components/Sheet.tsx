@@ -1,6 +1,8 @@
 import { AnimatePresence, motion, useDragControls } from "motion/react";
+import { X } from "@phosphor-icons/react";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { RoundButton } from "./Button";
 
 interface Props {
   open: boolean;
@@ -35,7 +37,7 @@ export function Sheet({ open, onClose, title, subtitle, children, width = 520 }:
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
         >
-          <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+          <div className="absolute inset-0 bg-[#141413]/40" onClick={onClose} />
           <motion.section
             role="dialog"
             aria-modal="true"
@@ -51,24 +53,22 @@ export function Sheet({ open, onClose, title, subtitle, children, width = 520 }:
             dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={(_, i) => (i.offset.y > 120 || i.velocity.y > 600) && onClose()}
             style={{ maxWidth: mobile ? undefined : width }}
-            className="relative flex max-h-[92svh] w-full flex-col overflow-hidden bg-canvas text-text pixel-frame"
+            className="relative flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-[28px] bg-card shadow-menu sm:rounded-[28px]"
           >
             <div className="grid shrink-0 place-items-center pt-2 sm:hidden" onPointerDown={(e) => drag.start(e)}>
               <i className="h-1.5 w-10 rounded-full bg-fill-hover" />
             </div>
             <header
-              className="flex shrink-0 items-center justify-between gap-4 bg-accent px-3 py-1.5 text-[14px] text-black"
+              className="flex shrink-0 items-start justify-between gap-4 px-6 pt-4 sm:pt-6"
               onPointerDown={(e) => mobile && drag.start(e)}
             >
-              <h2 className="font-bold">{title}</h2>
-              <button type="button" onClick={onClose} className="hover:underline pointer-coarse:py-2">
-                fechar
-              </button>
+              <div className="grid gap-1">
+                <h2 className="display text-[20px] font-semibold">{title}</h2>
+                {subtitle && <p className="text-[13.5px] text-mute">{subtitle}</p>}
+              </div>
+              <RoundButton icon={X} label="fechar" tone="secondary" size="sm" onClick={onClose} />
             </header>
-            <div className="min-h-0 overflow-y-auto px-4 pt-4 pb-[max(16px,env(safe-area-inset-bottom))]">
-              {subtitle && <p className="pb-4 text-[13px] text-mute">{subtitle}</p>}
-              {children}
-            </div>
+            <div className="min-h-0 overflow-y-auto px-6 pt-5 pb-[max(24px,env(safe-area-inset-bottom))]">{children}</div>
           </motion.section>
         </motion.div>
       )}

@@ -72,6 +72,7 @@ export function PixTicket({ roomId, onOpen, className = "" }: { roomId: string; 
       onHoverStart={() => setPeek(true)}
       onHoverEnd={() => setPeek(false)}
       aria-label="Mandar um Pix pra call"
+      data-theme="dark"
       initial={{ opacity: 0, y: 14, rotate: -3 }}
       animate={{ opacity: 1, y: 0, rotate: 0 }}
       exit={{ opacity: 0, y: 10, rotate: 2 }}
@@ -102,7 +103,7 @@ export function PixTicket({ roomId, onOpen, className = "" }: { roomId: string; 
         <DonateQr roomId={roomId} className="size-[46px] !rounded-[8px] !p-1" />
       </span>
       <span className="absolute inset-y-0 right-12 left-[76px] grid content-center gap-0.5 leading-tight">
-        <span className="flex items-center gap-1.5 text-[9.5px] font-bold tracking-[0.16em] text-accent-ink uppercase">
+        <span className="flex items-center gap-1.5 text-[9.5px] font-bold tracking-[0.16em] text-accent uppercase">
           <i className="live-dot size-1.5 bg-accent" /> pix na call
         </span>
         <b className="truncate text-[13.5px] font-semibold">Pergunta ou pitch</b>
@@ -125,6 +126,7 @@ export function PixChip({ roomId, onOpen, className = "" }: { roomId: string; on
       onHoverStart={() => setPeek(true)}
       onHoverEnd={() => setPeek(false)}
       aria-label="Mandar um Pix pra call"
+      data-theme="dark"
       initial={{ opacity: 0, scale: 0.6 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.7 }}
@@ -271,7 +273,7 @@ function HoneyPin({ donation, endsAt }: { donation: Donation; endsAt: number }) 
           initial={still ? false : { scale: 0, rotate: -90 }}
           animate={{ scale: 1, rotate: 0 }}
           transition={{ ...POP, delay: 0.1 }}
-          className="grid size-9 shrink-0 place-items-center rounded-full bg-signal-ink text-accent-ink"
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-signal-ink text-signal"
         >
           <Icon weight="fill" className="size-4" />
         </motion.span>
@@ -295,7 +297,7 @@ function HoneyPin({ donation, endsAt }: { donation: Donation; endsAt: number }) 
           <b className="truncate text-[15px] leading-tight font-bold">
             <BlurText text={donation.name} delay={0.45} step={0.03} />
           </b>
-          <span className="shrink-0 rounded-full bg-signal/15 px-2 py-0.5 text-[9.5px] font-black tracking-[0.14em] text-accent-ink uppercase ring-1 ring-signal/60">
+          <span className="shrink-0 rounded-full bg-signal/15 px-2 py-0.5 text-[9.5px] font-black tracking-[0.14em] text-signal uppercase ring-1 ring-signal/60">
             sponsor
           </span>
         </span>
@@ -328,13 +330,13 @@ function IslandDonate({ donation, endsAt, onClear }: { donation: Donation; endsA
   const left = Math.max(0, endsAt - Date.now()) / 1000;
   return (
     <div role="status" className="relative grid w-[min(380px,84vw)] gap-3 p-4">
-      <div className="flex items-center gap-2 text-[11.5px] font-medium text-accent-ink">
+      <div className="flex items-center gap-2 text-[11.5px] font-medium text-signal">
         <Icon weight="fill" className="size-3.5" /> biip donate · {KIND[donation.kind]}
         {onClear && (
           <button
             onClick={onClear}
             aria-label="tirar o Pix da tela"
-            className="ml-auto grid size-6 place-items-center rounded-full bg-fill text-text press hover:bg-fill-hover"
+            className="ml-auto grid size-6 press place-items-center rounded-full bg-white/10 text-chrome-text hover:bg-white/16"
           >
             <X weight="bold" className="size-3" />
           </button>
@@ -417,7 +419,7 @@ export function DonationLine({ donation }: { donation: Donation }) {
   return (
     <div className="-mx-1.5 my-0.5 grid gap-0.5 rounded-[8px] border-l-[3px] border-signal bg-signal/8 py-1.5 pr-2 pl-2.5 leading-snug">
       <span className="flex min-w-0 items-center gap-1.5 text-[13.5px]">
-        <span className="shrink-0 text-[10px] font-bold tracking-[0.14em] text-accent-ink uppercase">biip donate</span>
+        <span className="shrink-0 text-[10px] font-bold tracking-[0.14em] text-signal uppercase">biip donate</span>
         <b className="truncate font-semibold">{donation.name}</b>
         <span className="shrink-0 rounded-full bg-signal px-1.5 text-[11.5px] font-bold text-signal-ink tabular">
           {money(donation.amount)}
@@ -506,7 +508,7 @@ function SponsorCard({ name, site, tag, big }: { name: string; site: string; tag
         <SiteIcon name={name} site={site} size={big ? 56 : 42} />
       </motion.span>
       <span className="grid min-w-0 flex-1 leading-tight">
-        <span className="flex items-center gap-1.5 text-[9.5px] font-black tracking-[0.18em] text-accent-ink uppercase">{tag}</span>
+        <span className="flex items-center gap-1.5 text-[9.5px] font-black tracking-[0.18em] text-accent uppercase">{tag}</span>
         <b className={`truncate font-bold ${big ? "mt-0.5 text-[18px]" : "text-[14px]"}`}>
           <BlurText text={name || "Seu projeto"} delay={0.1} step={0.03} />
         </b>
@@ -535,6 +537,7 @@ export function SponsorSlot({
   const spring = { type: "spring", stiffness: 380, damping: 22 } as const;
   return (
     <div
+      data-theme="dark"
       className={`relative w-[272px] max-w-full min-w-[180px] origin-bottom-right bg-transparent @max-[959px]:w-[230px] @max-[959px]:min-w-0 @max-[959px]:scale-[0.62] ${className}`}
     >
       <AnimatePresence mode="popLayout" initial={false}>
@@ -592,7 +595,7 @@ export function SponsorSlot({
               <Plus weight="bold" className="size-5 transition-transform group-hover:rotate-90" />
             </span>
             <span className="grid min-w-0 flex-1 leading-tight">
-              <span className="flex items-center gap-1.5 text-[9.5px] font-black tracking-[0.18em] text-accent-ink uppercase">
+              <span className="flex items-center gap-1.5 text-[9.5px] font-black tracking-[0.18em] text-accent uppercase">
                 <i className="live-dot size-1.5 bg-accent" /> slot de sponsor
               </span>
               <b className="truncate text-[14px] font-bold">Seu projeto aqui</b>
@@ -634,7 +637,7 @@ export function SponsorSheet({
         current={live ? live.sponsor : null}
         prefill={me ? { name: me.name, email: me.email ?? "" } : undefined}
         preview={({ name, site, minutes }) => (
-          <div className="grid gap-2 rounded-[26px] bg-fill p-3 ring-[1.5px] ring-line-strong">
+          <div data-theme="dark" className="grid gap-2 rounded-[26px] bg-[#0d0c0b] p-3 ring-[1.5px] ring-line-strong">
             <span className="px-1 text-[10px] font-bold tracking-[0.16em] text-mute uppercase">assim fica na tela</span>
             <div className="group flex items-center gap-3 rounded-[22px] bg-card p-2.5 text-text ring-[1.5px] ring-accent">
               <SponsorCard
@@ -673,7 +676,7 @@ export function BiipNudge({ message, onPix }: { message: ChatMessage; onPix?: ()
         >
           <img src="/biipo/logo-64.png" alt="" draggable={false} className="size-5 object-contain" />
         </motion.span>
-        <b className="font-bold text-accent-ink">biip</b>
+        <b className="font-bold text-signal">biip</b>
         <SealCheck weight="fill" className="size-4 text-[#7c9dff]" aria-label="perfil oficial" />
         <span className="rounded-full px-1.5 text-[9px] font-black tracking-[0.14em] text-(--live-mute) uppercase ring-1 ring-(--live-line)">
           oficial
@@ -684,9 +687,9 @@ export function BiipNudge({ message, onPix }: { message: ChatMessage; onPix?: ()
         <button
           type="button"
           onClick={onPix}
-          className="mt-2 flex h-8 items-center gap-1.5 rounded-full bg-signal pr-3 pl-1 text-[12.5px] font-bold text-signal-ink press"
+          className="mt-2 flex h-8 press items-center gap-1.5 rounded-full bg-signal pr-3 pl-1 text-[12.5px] font-bold text-signal-ink"
         >
-          <span className="grid size-6 place-items-center rounded-full bg-signal-ink text-accent-ink">
+          <span className="grid size-6 place-items-center rounded-full bg-signal-ink text-signal">
             <QrCode weight="bold" className="size-3.5" />
           </span>
           mandar um Pix

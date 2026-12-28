@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
+import { WhatsappLogo } from "@phosphor-icons/react";
 import { useMemo } from "react";
 import { renderSVG } from "uqr";
-import { PixelButton } from "../../components/PixelButton";
-import { PixelDialog } from "../../components/PixelDialog";
+import { Button } from "../../components/Button";
+import { Modal } from "../../components/Modal";
 import { sessionQuery } from "../../lib/queries";
 
 const STEPS = [
@@ -19,9 +20,9 @@ export function WhatsApp({ onClose }: { onClose: () => void }) {
   const link = useQuery(sessionQuery).data?.whatsapp;
   const code = useMemo(() => `data:image/svg+xml;utf8,${encodeURIComponent(renderSVG(link ?? DECOY, { border: 2, ecc: "M" }))}`, [link]);
   return (
-    <PixelDialog title="Grupo do WhatsApp" width={560} onClose={onClose}>
-      <div className="grid gap-4 overflow-y-auto px-4 pb-5 text-[13px] leading-normal">
-        <p>É onde a galera conversa entre um evento e outro.</p>
+    <Modal title="Grupo do WhatsApp" width={560} onClose={onClose}>
+      <div className="grid gap-4 overflow-y-auto px-6 pb-6 text-[14px] leading-relaxed">
+        <p className="text-mute">É onde a galera conversa entre um evento e outro.</p>
         <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_168px]">
           {link ? (
             <ol className="grid list-decimal content-start gap-2 pl-5">
@@ -31,11 +32,11 @@ export function WhatsApp({ onClose }: { onClose: () => void }) {
             </ol>
           ) : (
             <div className="grid content-start gap-2">
-              <p className="font-bold">Em breve vamos abrir mais vagas</p>
-              <p>O grupo está fechado por enquanto. Quando abrir, o convite aparece aqui.</p>
+              <p className="text-[16px] font-semibold">Em breve vamos abrir mais vagas</p>
+              <p className="text-mute">O grupo está fechado por enquanto. Quando abrir, o convite aparece aqui.</p>
             </div>
           )}
-          <div className="size-[168px] overflow-hidden border border-line-strong bg-white max-sm:hidden">
+          <div className="size-[168px] overflow-hidden rounded-[20px] bg-white shadow-lift max-sm:hidden">
             <img
               src={code}
               alt={link ? "QR Code do grupo" : ""}
@@ -45,15 +46,20 @@ export function WhatsApp({ onClose }: { onClose: () => void }) {
           </div>
         </div>
         {link ? (
-          <PixelButton tone="wine" href={link} className="justify-self-start">
-            Abrir no WhatsApp
-          </PixelButton>
+          <a
+            href={link}
+            target="_blank"
+            rel="noreferrer"
+            className="flex h-12 press items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-medium text-on-accent hover:bg-accent-hover"
+          >
+            <WhatsappLogo weight="fill" className="size-5" /> Abrir no WhatsApp
+          </a>
         ) : (
-          <PixelButton tone="wine" disabled className="justify-self-start">
+          <Button tone="primary" size="lg" wide disabled icon={WhatsappLogo}>
             Abrir no WhatsApp
-          </PixelButton>
+          </Button>
         )}
       </div>
-    </PixelDialog>
+    </Modal>
   );
 }

@@ -18,8 +18,8 @@ export interface Meta {
   type?: string;
 }
 
-const HOME = "/og/inicio.png";
-const LIVE = "/og/ao-vivo.png";
+const HOME = "/og/comunidade.png";
+const LIVE = "/og/call.png";
 
 /** HTMLRewriter escapa texto e atributos sozinho — nada de concatenar HTML cru aqui. */
 /** Extra das páginas com conteúdo indexável: vai no <head> (JSON-LD, canonical) e dentro do #root (o React troca ao subir). */

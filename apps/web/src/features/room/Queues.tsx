@@ -56,7 +56,7 @@ export function Queues({ state, peers, host, send }: { state: RoomState; peers: 
 function Queue({ title, empty, children }: { title: string; empty: string; children: ReactNode[] }) {
   return (
     <section className="grid gap-2">
-      <h3 className="flex items-baseline justify-between text-[14px] font-bold">
+      <h3 className="flex items-baseline justify-between text-[14px] font-semibold">
         {title}
         <span className="text-mute tabular">{children.length}</span>
       </h3>
@@ -67,8 +67,10 @@ function Queue({ title, empty, children }: { title: string; empty: string; child
 
 function Row({ n, user, note, children }: { n: number; user: PublicUser; note?: string; children: ReactNode }) {
   return (
-    <li className="flex items-center gap-2.5 bg-fill px-2.5 py-2">
-      <span className="grid size-6 shrink-0 place-items-center bg-accent text-[13px] font-bold text-on-accent tabular">{n}</span>
+    <li className="flex items-center gap-2.5 rounded-[14px] bg-fill px-2.5 py-2">
+      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-[12.5px] font-bold text-on-accent tabular">
+        {n}
+      </span>
       <Avatar user={user} size="sm" />
       <span className="grid min-w-0 flex-1 leading-tight">
         <b className="truncate text-[14px] font-semibold">{user.name}</b>

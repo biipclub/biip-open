@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { SCENES, type Outfit, type RoomState, type SceneId } from "@connect/shared";
-import { Character } from "../../components/Character";
-import { PIXEL_FONT } from "../start/pixel";
+import { SCENES, type RoomState, type SceneId } from "@connect/shared";
 
 /** Recebeu agora (não é efeito velho de quem entrou depois): roda uma vez por `at`. */
 function useFresh(at: number | undefined, ms: number) {
@@ -17,10 +15,10 @@ function useFresh(at: number | undefined, ms: number) {
   return live;
 }
 
-const CAST: Record<SceneId, Outfit> = {
-  starting: { head: "centuriao", clothes: "armadura", hand: "estandarte" },
-  brb: { clothes: "toga", hand: "calice" },
-  ending: { head: "louros", clothes: "toga", cape: "vermelha" },
+const CAST: Record<SceneId, string> = {
+  starting: "/biipo/celebrating.webp",
+  brb: "/biipo/phone.webp",
+  ending: "/biipo/waving.webp",
 };
 
 export interface Box {
@@ -41,7 +39,7 @@ export function DeckOverlay({ state, box }: { state: RoomState | null; box: Box 
   return (
     <div
       className="pointer-events-none absolute inset-0 z-[25] m-auto text-center"
-      style={{ containerType: "size", width: box?.w, height: box?.h, fontFamily: PIXEL_FONT, color: "var(--text)" }}
+      style={{ containerType: "size", width: box?.w, height: box?.h }}
     >
       <AnimatePresence>
         {scene && (
@@ -51,32 +49,32 @@ export function DeckOverlay({ state, box }: { state: RoomState | null; box: Box 
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
-            className="absolute inset-0 grid place-items-center bg-canvas pixel-frame"
+            className="absolute inset-0 grid place-items-center rounded-[22px] bg-[radial-gradient(120%_140%_at_0%_100%,rgb(240_195_90/0.28),transparent_55%),radial-gradient(120%_140%_at_100%_0%,rgb(127_209_151/0.16),transparent_50%),rgb(21_20_18/0.55)] text-[#efebe4] backdrop-blur-2xl [text-shadow:0_2px_18px_rgb(0_0_0/0.6)]"
           >
             <div className="relative grid justify-items-center gap-[3cqh] px-[4cqw]">
-              <motion.div
+              <motion.img
+                src={CAST[scene.id]}
+                alt=""
                 animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-                className="w-[min(44cqh,40cqw)]"
-              >
-                <Character outfit={CAST[scene.id]} clay="mustard" className="w-full" />
-              </motion.div>
-              <b className="text-[clamp(20px,min(9cqw,15cqh),88px)] leading-none font-bold">{scene.title}</b>
-              <p className="font-sans text-[clamp(13px,min(3cqw,5cqh),22px)] leading-snug font-medium">{scene.text}</p>
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+                className="h-[min(44cqh,40cqw)] w-auto"
+              />
+              <b className="display text-[clamp(20px,min(9cqw,15cqh),88px)] leading-none font-bold tracking-tight">{scene.title}</b>
+              <p className="text-[clamp(13px,min(3cqw,5cqh),22px)] leading-snug text-[#efebe4]/70">{scene.text}</p>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
       {wipe && (
-        <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden rounded-[22px]">
           <motion.div
             key={wipe}
             initial={{ x: "-110%" }}
             animate={{ x: ["-110%", "0%", "0%", "110%"] }}
             transition={{ duration: 1.5, times: [0, 0.35, 0.65, 1], ease: "easeInOut" }}
-            className="absolute inset-0 grid place-items-center bg-accent text-black"
+            className="absolute inset-0 grid place-items-center bg-[#f0c35a]"
           >
-            <b className="text-[clamp(28px,min(14cqw,24cqh),120px)] leading-none font-bold">biip.club</b>
+            <img src="/biipo/logo-180.png" alt="" className="h-[min(40cqh,40cqw)] w-auto" />
           </motion.div>
         </div>
       )}
@@ -88,7 +86,7 @@ export function DeckOverlay({ state, box }: { state: RoomState | null; box: Box 
             initial={{ opacity: 0, scale: 0.4 }}
             animate={{ opacity: [0, 1, 1, 0], scale: [0.4, 1.1, 1, 1.4] }}
             transition={{ duration: 0.95, delay: i, times: [0, 0.2, 0.7, 1] }}
-            className="absolute inset-0 grid place-items-center text-[min(60cqh,60cqw)] leading-none font-bold text-text"
+            className="absolute inset-0 grid place-items-center display text-[min(60cqh,60cqw)] leading-none font-bold text-[#f0c35a] drop-shadow-[0_10px_30px_rgb(0_0_0/0.6)]"
           >
             {n}
           </motion.b>
@@ -97,7 +95,7 @@ export function DeckOverlay({ state, box }: { state: RoomState | null; box: Box 
   );
 }
 
-const CONFETTI = ["#ffcc00", "#000000", "#828282", "#ffe680"];
+const CONFETTI = ["#f0c35a", "#ff5c5c", "#4ee08a", "#5cc8ff", "#b48cff", "#ff7ad9"];
 
 /**
  * Confete na tela toda (não só no vídeo): vai pro body, ou pro elemento em tela cheia quando tiver um,
@@ -111,8 +109,9 @@ function Confetti() {
         drift: (Math.random() - 0.5) * 30,
         delay: Math.random() * 0.35,
         fall: 0.9 + Math.random() * 0.6,
+        spin: (Math.random() - 0.5) * 1080,
         color: CONFETTI[i % CONFETTI.length],
-        size: 4 * (2 + Math.floor(Math.random() * 3)),
+        size: 7 + Math.random() * 7,
       })),
     [],
   );
@@ -121,11 +120,11 @@ function Confetti() {
       {bits.map((b, i) => (
         <motion.i
           key={i}
-          initial={{ y: "-5vh", x: 0, opacity: 1 }}
-          animate={{ y: "105vh", x: `${b.drift}vw`, opacity: [1, 1, 0.9, 0] }}
+          initial={{ y: "-5vh", x: 0, rotate: 0, opacity: 1 }}
+          animate={{ y: "105vh", x: `${b.drift}vw`, rotate: b.spin, opacity: [1, 1, 0.9, 0] }}
           transition={{ duration: b.fall, delay: b.delay, ease: [0.3, 0, 0.8, 1] }}
-          className="absolute top-0 block"
-          style={{ left: `${b.x}%`, width: b.size, height: b.size, background: b.color }}
+          className="absolute top-0 block h-3.5 rounded-[2px]"
+          style={{ left: `${b.x}%`, width: b.size, background: b.color }}
         />
       ))}
     </div>,

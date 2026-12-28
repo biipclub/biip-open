@@ -45,12 +45,11 @@ import { useNow } from "../../components/Clock";
 import { Input, Label } from "../../components/Field";
 import { Queues } from "./Queues";
 import { notify } from "../../components/Island";
-import { PixelDialog } from "../../components/PixelDialog";
+import { Modal } from "../../components/Modal";
 import { Badges, colorOf, PersonCardHost, showPerson } from "./PersonCard";
 import { DeckPanel, useDeckSound } from "./Deck";
 import { DonateQr, donateUrl } from "./Pix";
 import { useWatch } from "./store";
-import { PIXEL_FONT } from "../start/pixel";
 
 type Send = (m: ClientMessage) => void;
 
@@ -70,7 +69,7 @@ export function ModPanel({ roomId }: { roomId: string }) {
 
   if (!state)
     return (
-      <p className="px-3 py-4 text-[13px]">
+      <p className="px-4 py-6 text-[14px] text-chrome-mute">
         {view.status === "lost" ? "A conexão com a sala caiu. Tentando de novo..." : "Abrindo a sala..."}
       </p>
     );
@@ -198,9 +197,7 @@ function Panel({
   return (
     <section className={`flex min-h-0 flex-col ${className}`}>
       <header className="flex h-10 shrink-0 items-center justify-between border-b border-chrome-line px-4">
-        <b className="text-[13px] font-bold" style={{ fontFamily: PIXEL_FONT }}>
-          {title}
-        </b>
+        <b className="text-[13px] font-semibold">{title}</b>
         {action}
       </header>
       {children}
@@ -425,7 +422,6 @@ function Tile({
   onClick,
   on,
   badge,
-  danger = false,
   disabled = false,
 }: {
   icon: Icon;
@@ -433,7 +429,6 @@ function Tile({
   onClick: () => void;
   on?: boolean;
   badge?: number;
-  danger?: boolean;
   disabled?: boolean;
 }) {
   return (
@@ -442,20 +437,20 @@ function Tile({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={on}
-      className={`relative grid h-[72px] content-between border border-line p-2.5 text-left transition-[filter,opacity] press disabled:opacity-40 ${
-        danger ? "bg-signal-stop text-white" : on ? "bg-signal text-signal-ink" : "bg-btn text-text hover:bg-btn-hover"
+      className={`relative grid h-[96px] press content-between rounded-[10px] p-3 text-left transition-[filter,opacity] hover:brightness-105 disabled:opacity-40 ${
+        on === undefined || on ? "bg-signal text-signal-ink" : "bg-chrome-fill text-chrome-text"
       }`}
     >
-      <Glyph weight="bold" className="size-4" />
+      <Glyph weight="bold" className="size-6" />
       <span className="flex items-end justify-between gap-2">
-        <b className="text-[12px] leading-tight font-normal">{label}</b>
+        <b className="text-[13.5px] leading-tight font-semibold">{label}</b>
         {on !== undefined && (
           <span className={`relative h-5 w-9 shrink-0 rounded-full ${on ? "bg-signal-ink/80" : "bg-chrome-hover"}`}>
             <span className={`absolute top-0.5 size-4 rounded-full bg-white transition-all ${on ? "left-[18px]" : "left-0.5"}`} />
           </span>
         )}
         {!!badge && on === undefined && (
-          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-black tabular">
+          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-signal-ink px-1.5 text-[11px] font-bold text-signal tabular">
             {badge}
           </span>
         )}
@@ -584,9 +579,9 @@ function AskSheet({ ask, state, onClose, send }: { ask: Ask; state: RoomState; o
     onClose();
   };
   return (
-    <PixelDialog title={head[ask].title} width={480} onClose={onClose}>
-      <form onSubmit={submit} className="grid gap-4 overflow-y-auto px-5 pt-1 pb-7 sm:px-7">
-        <p className="text-[15px] leading-snug font-medium">{head[ask].sub}</p>
+    <Modal title={head[ask].title} width={480} onClose={onClose}>
+      <form onSubmit={submit} className="grid gap-4 overflow-y-auto px-6 pb-6">
+        <p className="text-[14px] leading-snug text-mute">{head[ask].sub}</p>
         <div className="grid gap-2">
           <Label>{ask === "poll" ? "Pergunta" : ask === "title" ? "Tema" : "Mensagem"}</Label>
           <Input autoFocus value={text} maxLength={ask === "title" ? 80 : 280} onChange={(e) => setText(e.target.value)} />
@@ -614,7 +609,7 @@ function AskSheet({ ask, state, onClose, send }: { ask: Ask; state: RoomState; o
           {ask === "title" ? "Salvar tema" : ask === "announce" ? "Enviar anúncio" : "Abrir enquete"}
         </Button>
       </form>
-    </PixelDialog>
+    </Modal>
   );
 }
 
@@ -658,13 +653,13 @@ function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; s
               <button
                 onClick={() => send({ t: "pix:widget", on: !state.pix })}
                 aria-pressed={state.pix}
-                className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold press ${state.pix ? "bg-signal text-signal-ink" : "bg-chrome-hover"}`}
+                className={`flex h-8 press items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold ${state.pix ? "bg-signal text-signal-ink" : "bg-chrome-hover"}`}
               >
                 <QrCode weight="bold" className="size-4" /> {state.pix ? "QR na tela" : "Mostrar QR na tela"}
               </button>
               <button
                 onClick={() => send({ t: "nudge" })}
-                className="flex h-8 items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12.5px] font-medium press"
+                className="flex h-8 press items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12.5px] font-medium"
               >
                 <img src="/biipo/logo-64.png" alt="" className="size-4 rounded-full bg-signal p-px" /> chamar no chat
               </button>
@@ -674,7 +669,7 @@ function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; s
                   setCopied(true);
                   window.setTimeout(() => setCopied(false), 1500);
                 }}
-                className="flex h-8 items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12.5px] font-medium press"
+                className="flex h-8 press items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12.5px] font-medium"
               >
                 {copied ? <Check weight="bold" className="size-4" /> : <Copy className="size-4" />} link
               </button>
@@ -684,7 +679,7 @@ function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; s
         {state.alert && (
           <button
             onClick={() => send({ t: "alert:clear" })}
-            className="flex h-9 items-center justify-center gap-2 rounded-[10px] bg-chrome-hover text-[12.5px] font-semibold press"
+            className="flex h-9 press items-center justify-center gap-2 rounded-[10px] bg-chrome-hover text-[12.5px] font-semibold"
           >
             <EyeSlash className="size-4" /> Tirar o alerta da tela
           </button>
@@ -727,7 +722,7 @@ function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; s
                 {state.alert?.id === d.id ? (
                   <button
                     onClick={() => send({ t: "alert:clear" })}
-                    className="flex h-8 items-center gap-1.5 rounded-full bg-signal px-3 text-[12px] font-semibold text-signal-ink press"
+                    className="flex h-8 press items-center gap-1.5 rounded-full bg-signal px-3 text-[12px] font-semibold text-signal-ink"
                   >
                     <EyeSlash className="size-3.5" /> Tirar da tela
                   </button>
@@ -735,7 +730,7 @@ function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; s
                   <button
                     onClick={() => show.mutate(d.id)}
                     disabled={show.isPending}
-                    className="flex h-8 items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12px] font-semibold press disabled:opacity-50"
+                    className="flex h-8 press items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12px] font-semibold disabled:opacity-50"
                   >
                     <Eye className="size-3.5" /> Mostrar na tela
                   </button>
@@ -743,7 +738,7 @@ function PixPanel({ roomId, state, send }: { roomId: string; state: RoomState; s
                 <button
                   onClick={() => mark.mutate({ id: d.id, done: !d.done })}
                   aria-pressed={d.done}
-                  className="flex h-8 items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12px] font-medium press"
+                  className="flex h-8 press items-center gap-1.5 rounded-full bg-chrome-hover px-3 text-[12px] font-medium"
                 >
                   <Check weight="bold" className="size-3.5" />{" "}
                   {d.done ? "Respondida" : d.kind === "pitch" ? "Já fez o pitch" : "Respondida"}
@@ -822,7 +817,7 @@ function People({ peers, state, send }: { peers: Peer[]; state: RoomState; send:
                   onClick={() => send({ t: "mute", peerId: p.id })}
                   aria-label={`silenciar ${p.user.name}`}
                   title="Silenciar"
-                  className="flex h-7 shrink-0 items-center gap-1 rounded-full bg-signal-stop px-2.5 text-[12px] font-semibold text-white press"
+                  className="flex h-7 shrink-0 press items-center gap-1 rounded-full bg-signal-stop px-2.5 text-[12px] font-semibold text-white"
                 >
                   <MicrophoneSlash weight="bold" className="size-3.5" /> mutar
                 </button>

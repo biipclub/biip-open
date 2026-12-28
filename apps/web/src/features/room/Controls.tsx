@@ -15,10 +15,10 @@ import { useEffect, useState } from "react";
 import { Limiter, REACT_LIMIT, REACTIONS, type ClientMessage, type Reaction } from "@connect/shared";
 import { notify } from "../../components/Island";
 
-const KEY = "relative grid size-10 shrink-0 cursor-pointer place-items-center pixel-frame-sm transition-colors sm:size-11";
-const ON = "bg-btn text-text hover:bg-btn-hover";
-const HOT = "bg-accent text-black";
-const OFF = "bg-signal-stop text-white hover:bg-[#8f001a]";
+const KEY = "relative grid size-10 shrink-0 place-items-center rounded-full transition-colors sm:size-11";
+const ON = "text-chrome-text/80 hover:bg-chrome-hover hover:text-chrome-text";
+const HOT = "bg-accent text-on-accent";
+const OFF = "bg-signal-stop/15 text-signal-stop ring-1 ring-inset ring-signal-stop/35 hover:bg-signal-stop/25";
 
 // Mesmo limite do servidor: aqui só pra avisar em vez de a reação sumir calada.
 const reacts = new Limiter(REACT_LIMIT);
@@ -70,6 +70,7 @@ function Round({
 }) {
   return (
     <motion.button
+      whileHover={{ y: -2 }}
       whileTap={{ scale: 0.88 }}
       transition={{ type: "spring", stiffness: 500, damping: 26 }}
       onClick={onClick}
@@ -78,7 +79,7 @@ function Round({
       title={k ? `${label} (${k})` : label}
       className={`${KEY} ${alert ? OFF : hot ? HOT : ON} ${className}`}
     >
-      <Icon weight="fill" className="size-5" />
+      <Icon className="size-[19px]" />
     </motion.button>
   );
 }
@@ -89,6 +90,7 @@ function MicButton({ on, track, onClick }: { on: boolean; track: MediaStreamTrac
   const label = on ? "mutar" : "falar";
   return (
     <motion.button
+      whileHover={{ y: -2 }}
       whileTap={{ scale: 0.88 }}
       transition={{ type: "spring", stiffness: 500, damping: 26 }}
       onClick={onClick}
@@ -105,11 +107,11 @@ function MicButton({ on, track, onClick }: { on: boolean; track: MediaStreamTrac
             className="absolute inset-0 overflow-hidden transition-[clip-path] duration-100 ease-linear"
             style={{ clipPath: `inset(${Math.round((1 - Math.min(1, level * 1.25)) * 100)}% 0 0 0)` }}
           >
-            <Mic weight="fill" className="size-[19px] text-live" />
+            <Mic weight="fill" className="size-[19px] text-[#4ade80]" />
           </span>
         </span>
       ) : (
-        <MicOff weight="fill" className="size-5" />
+        <MicOff className="size-[19px]" />
       )}
     </motion.button>
   );
@@ -213,15 +215,18 @@ export function Controls({ local, places, onMic, onCam, onShare, onLeave, onDevi
   }, [onMic, onCam, send]);
 
   return (
-    <div className="flex items-center gap-2.5 pb-1 sm:gap-3.5">
-      <MicButton on={!!local?.mic} track={local?.micTrack ?? null} onClick={onMic} />
-      <Round
-        icon={local?.cam ? Video : VideoOff}
-        label={local?.cam ? "desligar câmera" : "ligar câmera"}
-        alert={!local?.cam}
-        k="V"
-        onClick={onCam}
-      />
+    <div className="flex items-center gap-1 rounded-full bg-chrome p-1.5 shadow-[0_0_0_1.5px_var(--line-strong)] sm:gap-1.5">
+      <span className="flex gap-1 rounded-full bg-chrome-hover/70 p-1">
+        <MicButton on={!!local?.mic} track={local?.micTrack ?? null} onClick={onMic} />
+        <Round
+          icon={local?.cam ? Video : VideoOff}
+          label={local?.cam ? "desligar câmera" : "ligar câmera"}
+          alert={!local?.cam}
+          k="V"
+          onClick={onCam}
+        />
+      </span>
+      <i aria-hidden="true" className="mx-0.5 h-6 w-px bg-line-strong max-sm:hidden" />
       <DeviceMenu onDevice={onDevice} />
       <ReactionPicker send={send} />
       <Round
@@ -239,12 +244,14 @@ export function Controls({ local, places, onMic, onCam, onShare, onLeave, onDevi
         onClick={() => setRaising(true)}
       />
       {raising && <RaiseHand places={places} send={send} onClose={() => setRaising(false)} />}
+      <i aria-hidden="true" className="mx-0.5 h-6 w-px bg-line-strong max-sm:hidden" />
       <motion.button
+        whileHover={{ y: -2 }}
         whileTap={{ scale: 0.92 }}
         onClick={onLeave}
         aria-label="sair da sala"
         title="sair da sala"
-        className="flex h-10 shrink-0 cursor-pointer items-center gap-2 bg-signal-stop px-2.5 text-[13px] text-white pixel-frame-sm hover:bg-[#8f001a] sm:h-11 sm:px-4"
+        className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-signal-stop px-3 text-[14px] font-semibold text-white hover:brightness-105 sm:h-11 sm:px-4"
       >
         <PhoneOff weight="fill" className="size-[18px]" />
         <span className="max-sm:hidden">Sair</span>

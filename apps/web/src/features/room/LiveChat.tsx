@@ -18,8 +18,8 @@ import { CHAT_EMOJI, hosts as hostsRoom, type ChatMessage, type Peer, type Publi
 import { hm } from "../../lib/format";
 import { Avatar } from "../../components/Avatar";
 import { Badges, colorOf, showPerson } from "./PersonCard";
+import { ChatAurora } from "../../components/ChatAurora";
 import { BiipNudge, DonationLine, DonationPin, useLiveAlert } from "./Pix";
-import { PIXEL_FONT } from "../start/pixel";
 
 const EMOJI = [...CHAT_EMOJI, "🔥", "🚀", "👀", "💸", "🫡", "🥑", "✨", "💯", "🤝", "🧠", "🍕", "😎"];
 
@@ -152,8 +152,9 @@ export function LiveChat({
       aria-label="Chat da call"
       className={`relative isolate flex flex-col overflow-hidden bg-(--live-panel) text-(--live-text) ${className ?? "h-[520px] rounded-[14px] ring-1 ring-(--live-line) lg:h-auto"}`}
     >
+      <ChatAurora beat={chat.length} stir={text.length} className="-z-10 h-[280px]" />
       <div className="flex min-h-0 flex-1 flex-col lg:absolute lg:inset-0">
-        <header className="relative flex h-9 shrink-0 items-center justify-center border-b border-(--live-line) px-3">
+        <header className="relative flex h-14 shrink-0 items-center justify-center border-b border-(--live-line) px-3">
           <button
             onClick={onCollapse}
             aria-label="recolher chat"
@@ -161,9 +162,7 @@ export function LiveChat({
           >
             <ArrowLineRight weight="bold" className="size-[18px]" />
           </button>
-          <b className="text-[13px] font-bold" style={{ fontFamily: PIXEL_FONT }}>
-            {tab === "chat" ? "Chat" : (panel?.label ?? "Na call")}
-          </b>
+          <b className="text-[16px] font-bold">{tab === "chat" ? "Chat" : (panel?.label ?? "Na call")}</b>
           <button
             onClick={() => setTab(tab === "chat" ? peopleTab : "chat")}
             aria-label={tab === "chat" ? "ver quem está na call" : "voltar pro chat"}
@@ -211,7 +210,7 @@ export function LiveChat({
                   <span key={l.user.id} className="flex shrink-0 items-center gap-1.5">
                     <span
                       className="grid size-[18px] place-items-center rounded-[4px] text-[11px] font-bold text-[#151412]"
-                      style={{ background: ["#ffcc00", "#c8c8be", "#e6e6dd"][i] }}
+                      style={{ background: ["#f0c35a", "#c8ccd2", "#d48b5c"][i] }}
                     >
                       {i + 1}
                     </span>
@@ -231,7 +230,7 @@ export function LiveChat({
             <DonationPin alert={state?.alert ?? null} />
 
             {featured && (
-              <div className="relative z-10 mx-2 mt-2 shrink-0 rounded-[8px] bg-(--live-raised) p-2.5 ring-1 ring-(--live-line)">
+              <div className="relative z-10 mx-2 mt-2 shrink-0 rounded-[8px] bg-(--live-raised) p-2.5 shadow-[0_8px_24px_rgb(0_0_0/0.35)] ring-1 ring-(--live-line)">
                 <div className="flex items-center gap-1.5 text-[12px] text-(--live-mute)">
                   <PushPin weight="fill" className="size-3.5 -rotate-45" />
                   <span>Fixado por</span>
@@ -264,7 +263,7 @@ export function LiveChat({
 
             <ol
               ref={list}
-              className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 py-3 text-[12px] leading-[1.6] [overflow-anchor:none]"
+              className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 py-3 text-[14px] leading-[1.6] [overflow-anchor:none]"
             >
               {shown.length === 0 && (
                 <li className="py-10 text-center text-[13px] text-(--live-faint)">Ninguém falou ainda. Manda o primeiro oi!</li>
@@ -291,7 +290,7 @@ export function LiveChat({
                   >
                     {canAct && (
                       <span
-                        className={`absolute -top-3 right-1 z-10 items-center gap-0.5 rounded-[8px] bg-(--live-raised) p-0.5 ring-1 ring-(--live-line) ${active === m.id || picking === m.id ? "flex" : "hidden group-hover:flex"}`}
+                        className={`absolute -top-3 right-1 z-10 items-center gap-0.5 rounded-[8px] bg-(--live-raised) p-0.5 shadow-[0_8px_20px_rgb(0_0_0/0.4)] ring-1 ring-(--live-line) ${active === m.id || picking === m.id ? "flex" : "hidden group-hover:flex"}`}
                       >
                         {onReact && (
                           <button
@@ -408,7 +407,7 @@ export function LiveChat({
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 6, transition: { duration: 0.1 } }}
-                className="absolute inset-x-3 bottom-[calc(100%-8px)] z-20 rounded-[10px] bg-(--live-raised) p-2 ring-1 ring-(--live-line)"
+                className="absolute inset-x-3 bottom-[calc(100%-8px)] z-20 rounded-[10px] bg-(--live-raised) p-2 shadow-[0_16px_40px_rgb(0_0_0/0.5)] ring-1 ring-(--live-line)"
               >
                 {menu === "emoji" ? (
                   <div className="grid grid-cols-9 gap-0.5">
@@ -494,7 +493,7 @@ export function LiveChat({
               </button>
               <button
                 disabled={!!me && (!live || blocked || !!wait || !text.trim())}
-                className="h-9 rounded-[8px] bg-signal px-4 text-[14px] font-bold text-signal-ink press hover:brightness-105 disabled:opacity-50"
+                className="h-9 press rounded-[8px] bg-signal px-4 text-[14px] font-bold text-signal-ink hover:brightness-105 disabled:opacity-50"
               >
                 Chat
               </button>

@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import {
   ArrowsOutSimple,
+  ShieldStar,
   ShareNetwork,
   ChatCircle,
   Microphone,
@@ -27,10 +28,15 @@ import { keys, queryClient, roomQuery, useMe } from "../../lib/queries";
 import { cue } from "../../lib/sound";
 import { useMedia } from "../../lib/useMedia";
 import { Avatar } from "../../components/Avatar";
-import { RoundButton } from "../../components/Button";
+import { Button, RoundButton } from "../../components/Button";
 import { useNow } from "../../components/Clock";
-import { Notes, notify } from "../../components/Island";
-import { Pipes, TextButton, ThemeButton } from "../../components/Hn";
+import { Island, Notes, notify } from "../../components/Island";
+import { Dome, useIslandNotch } from "../../app/Dome";
+import { Rail, type Modals } from "../../app/Rail";
+import { TopBar } from "../../app/TopBar";
+import { setPrefs, usePrefs } from "../../lib/prefs";
+import { WhatsApp } from "../home/WhatsApp";
+import { Profile } from "../profile/Profile";
 import { FocusBar, FocusIsland } from "./Focus";
 import { Board } from "./Board";
 import { joinCall, leaveCall } from "./active";
@@ -54,7 +60,6 @@ import { takeDraft } from "./draft";
 import { useRoom } from "./store";
 import { ScreenTile, Speakers, Tile, useHeld } from "./Tile";
 import { useRecording } from "./useRecording";
-import { PIXEL_FONT } from "../start/pixel";
 
 const MIC_FAILURE = {
   denied: "O navegador bloqueou o microfone. Clica no cadeado ao lado do endereço, libera o microfone e tenta de novo.",
@@ -68,6 +73,10 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
   const { data: room } = useQuery(roomQuery(roomId));
   const user = useMemo(() => toPublic(me), [me]);
   const wide = useMedia("(min-width: 1024px)");
+  const railed = useMedia("(min-width: 768px)");
+  const { navExpanded } = usePrefs();
+  const [modal, setModal] = useState<Modals | null>(null);
+  const { notch, dome, island, fit } = useIslandNotch([wide, railed, navExpanded, mini]);
   const [media, setMedia] = useState<Media | null>(null);
   const local = useMediaState(media);
   const { view, send, markRead } = useRoom(roomId, user, true);
@@ -260,13 +269,13 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
   const status = desk ? (
     <FocusIsland focus={state?.focus ?? null} now={now} />
   ) : (
-    <span className="whitespace-nowrap">
-      <b>ao vivo</b>
-      {state?.recording ? (
-        <span className="tabular"> | {state.recording.paused ? "gravação pausada" : `gravando ${clockTime(recFor)}`}</span>
-      ) : (
-        <span> | {peers.length} na sala</span>
-      )}
+    <span className="flex h-9 items-center gap-2 px-4 text-[12.5px] font-medium whitespace-nowrap">
+      <span className="flex items-center gap-1.5 font-bold tracking-wide text-signal-stop uppercase">
+        <i className="live-dot size-2 bg-signal-stop" /> ao vivo
+      </span>
+      <span className="text-chrome-mute tabular">
+        · {!state?.recording ? `${peers.length} na sala` : state.recording.paused ? "gravação pausada" : `gravando ${clockTime(recFor)}`}
+      </span>
     </span>
   );
 
@@ -290,7 +299,7 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
       onCollapse={() => setSideOpen(false)}
       onPix={() => setDonating(true)}
       inCall
-      className={wide ? "h-full" : "h-[min(460px,62svh)] pixel-frame"}
+      className={`rounded-[22px] ring-[1.5px] ring-line-strong ${wide ? "h-full" : "h-[min(460px,62svh)]"}`}
       panels={[
         {
           id: "pessoas",
@@ -309,284 +318,303 @@ export function Call({ roomId, mini }: { roomId: string; mini: boolean }) {
   );
 
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col overflow-hidden bg-canvas text-text">
+    <div className="fixed inset-0 z-[70] flex flex-col overflow-hidden bg-chrome text-chrome-text">
       <Speakers peers={peers} self={view.self} media={media} onSpeak={markSpoke} />
       <AudioBlocked />
       <PersonCardHost />
       <DonateSheet roomId={roomId} open={donating} onClose={() => setDonating(false)} />
       <SponsorSheet roomId={roomId} sponsor={state?.sponsor ?? null} open={sponsoring} onClose={() => setSponsoring(false)} />
-      <header className="flex shrink-0 flex-wrap items-center gap-x-1.5 bg-accent px-2 text-[13px] leading-7 text-black">
-        <Pipes>
-          <b>biip.club</b>
-          <TextButton onClick={shrink} title="ver as gravações sem sair da call">
-            gravações
-          </TextButton>
-          {me.role === "admin" && (
-            <TextButton onClick={() => window.open("/admin", "admin")} title="abre a administração em outra aba">
-              administrar
-            </TextButton>
-          )}
-          <ThemeButton />
-        </Pipes>
-        <div className="ml-auto">{status}</div>
-      </header>
-
-      <div className="relative min-h-0 flex-1">
-        <div className="flex h-full min-h-0">
-          <main className="flex min-w-0 flex-1 flex-col overflow-y-auto text-text">
-            {/* Em tela cheia o fundo da página fica de fora, então o palco leva o dele. */}
-            <section ref={stage} className={`@container relative shrink-0 text-text ${full.on ? "bg-chrome" : ""}`}>
-              <div
-                className={`relative mx-auto w-full ${full.on ? "h-svh" : "aspect-video max-h-[calc(100svh-120px)] min-h-[320px] max-sm:min-h-[460px]"}`}
-              >
-                <div
-                  className={`absolute inset-x-2 top-12 bottom-[84px] sm:inset-x-4 ${full.on && floatChat ? "sm:right-[min(364px,calc(40vw+24px))]" : ""}`}
-                >
-                  {state?.board?.open ? (
-                    <div className="grid h-full min-h-0 grid-rows-[100px_minmax(0,1fr)] gap-3.5">
-                      <Stage
-                        peers={peers}
-                        self={view.self}
-                        state={state}
-                        media={media}
-                        local={local}
-                        host={host}
-                        onPin={(peerId) => send({ t: "spotlight", peerId })}
-                        compact
-                      />
-                      <Board board={state.board} meId={me.id} host={host} send={send} />
+      <TopBar
+        center={
+          <div ref={island}>
+            <Island notch idle={status} onSize={fit} />
+          </div>
+        }
+        railed={railed}
+        expanded={navExpanded}
+        onToggle={() => setPrefs({ navExpanded: !navExpanded })}
+        onOpen={setModal}
+      />
+      <div className="flex min-h-0 flex-1">
+        {railed && (
+          <div className="h-full shrink-0" style={{ width: navExpanded ? 232 : 76 }}>
+            <Rail onOpen={setModal} expanded={navExpanded} />
+          </div>
+        )}
+        <div className="relative grid min-h-0 min-w-0 flex-1 grid-rows-[auto_minmax(0,1fr)] md:pr-2 md:pb-2">
+          <div className="h-3.5" aria-hidden="true" />
+          <Dome ref={dome} notch={notch} corner={wide ? 28 : 24} className={wide ? "" : "mx-1.5"}>
+            <div className="flex h-full min-h-0">
+              <main className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-canvas text-text">
+                {/* O vídeo fica sempre no escuro, como em qualquer player; o resto segue o tema. */}
+                <section ref={stage} data-theme="dark" className="@container relative shrink-0 bg-[#0d0c0b] text-text">
+                  <div
+                    className={`relative mx-auto w-full ${full.on ? "h-svh" : "aspect-video max-h-[calc(100svh-160px)] min-h-[320px] max-sm:min-h-[460px]"}`}
+                  >
+                    <div
+                      className={`absolute inset-x-2 top-12 bottom-[84px] sm:inset-x-4 ${full.on && floatChat ? "sm:right-[min(364px,calc(40vw+24px))]" : ""}`}
+                    >
+                      {state?.board?.open ? (
+                        <div className="grid h-full min-h-0 grid-rows-[100px_minmax(0,1fr)] gap-3.5">
+                          <Stage
+                            peers={peers}
+                            self={view.self}
+                            state={state}
+                            media={media}
+                            local={local}
+                            host={host}
+                            onPin={(peerId) => send({ t: "spotlight", peerId })}
+                            compact
+                          />
+                          <Board board={state.board} meId={me.id} host={host} send={send} />
+                        </div>
+                      ) : view.status === "connecting" && !peers.length ? (
+                        <Arriving />
+                      ) : (
+                        <Stage
+                          peers={peers}
+                          self={view.self}
+                          state={state}
+                          media={media}
+                          local={local}
+                          host={host}
+                          page={page}
+                          onFit={setTiles}
+                          onPin={(peerId) => send({ t: "spotlight", peerId })}
+                        />
+                      )}
+                      <IslandPix alert={state?.alert ?? null} onClear={host ? () => send({ t: "alert:clear" }) : undefined} />
+                      <AnimatePresence>
+                        {state?.featured && (
+                          <Featured
+                            key={state.featured.id}
+                            message={state.featured}
+                            canClear={host}
+                            onClear={() => send({ t: "feature", id: null })}
+                          />
+                        )}
+                      </AnimatePresence>
+                      <DeckOverlay state={state} box={tiles} />
+                      <AnimatePresence>
+                        {state?.poll && (
+                          <div className="absolute top-3 right-3 z-10">
+                            <PollCard poll={state.poll} meId={me.id} host={host} send={send} />
+                          </div>
+                        )}
+                      </AnimatePresence>
+                      <Reactions bursts={view.bursts} />
                     </div>
-                  ) : view.status === "connecting" && !peers.length ? (
-                    <Arriving />
-                  ) : (
-                    <Stage
-                      peers={peers}
-                      self={view.self}
-                      state={state}
-                      media={media}
-                      local={local}
-                      host={host}
-                      page={page}
-                      onFit={setTiles}
-                      onPin={(peerId) => send({ t: "spotlight", peerId })}
-                    />
-                  )}
-                  <IslandPix alert={state?.alert ?? null} onClear={host ? () => send({ t: "alert:clear" }) : undefined} />
-                  <AnimatePresence>
-                    {state?.featured && (
-                      <Featured
-                        key={state.featured.id}
-                        message={state.featured}
-                        canClear={host}
-                        onClear={() => send({ t: "feature", id: null })}
-                      />
-                    )}
-                  </AnimatePresence>
-                  <DeckOverlay state={state} box={tiles} />
-                  <AnimatePresence>
-                    {state?.poll && (
-                      <div className="absolute top-3 right-3 z-10">
-                        <PollCard poll={state.poll} meId={me.id} host={host} send={send} />
+
+                    {full.supported && (
+                      <div className="absolute top-2.5 right-3 z-30 flex items-center gap-2 sm:right-4">
+                        {full.on && (
+                          <button
+                            onClick={() => setFloatChat((v) => !v)}
+                            aria-pressed={floatChat}
+                            className={`flex h-9 press items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold backdrop-blur-sm ${floatChat ? "bg-white/90 text-black" : "bg-black/55 text-white hover:bg-black/70"}`}
+                          >
+                            <ChatCircle weight="fill" className="size-4" /> chat
+                          </button>
+                        )}
+                        <button
+                          onClick={full.toggle}
+                          aria-label={full.on ? "sair da tela cheia" : "tela cheia"}
+                          title={full.on ? "Sair da tela cheia (Esc)" : "Tela cheia"}
+                          className="grid size-9 press place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm hover:bg-black/70"
+                        >
+                          {full.on ? (
+                            <CornersIn weight="bold" className="size-[18px]" />
+                          ) : (
+                            <CornersOut weight="bold" className="size-[18px]" />
+                          )}
+                        </button>
                       </div>
                     )}
-                  </AnimatePresence>
-                  <Reactions bursts={view.bursts} />
-                </div>
-
-                {full.supported && (
-                  <div className="absolute top-2.5 right-3 z-30 flex items-center gap-2 sm:right-4">
-                    {full.on && (
-                      <button
-                        onClick={() => setFloatChat((v) => !v)}
-                        aria-pressed={floatChat}
-                        className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold backdrop-blur-sm press ${floatChat ? "bg-accent text-black" : "bg-chrome-fill text-chrome-text hover:bg-chrome-hover"}`}
-                      >
-                        <ChatCircle weight="fill" className="size-4" /> chat
-                      </button>
-                    )}
-                    <button
-                      onClick={full.toggle}
-                      aria-label={full.on ? "sair da tela cheia" : "tela cheia"}
-                      title={full.on ? "Sair da tela cheia (Esc)" : "Tela cheia"}
-                      className="grid size-9 cursor-pointer place-items-center bg-chrome-fill text-chrome-text pixel-frame-sm press hover:bg-chrome-hover"
-                    >
-                      {full.on ? <CornersIn weight="bold" className="size-[18px]" /> : <CornersOut weight="bold" className="size-[18px]" />}
-                    </button>
-                  </div>
-                )}
-                <AnimatePresence>
-                  {full.on && floatChat && (
-                    <FloatingChat
-                      chat={view.chat}
-                      onSay={(text) => {
-                        send({ t: "chat", text });
-                        cue("send", 0.03);
-                      }}
-                    />
-                  )}
-                </AnimatePresence>
-
-                <div className="absolute top-3 left-3 flex items-center gap-2 sm:left-4">
-                  <AnimatePresence>
-                    {state?.pix && <PixChip roomId={roomId} onOpen={() => setDonating(true)} className="@min-[1000px]:hidden" />}
-                  </AnimatePresence>
-                  {full.on && state?.recording && (
-                    <span className="flex items-center gap-1.5 bg-chrome-fill px-2.5 py-1 text-[12px] font-semibold tabular">
-                      <i className={`size-2 rounded-full ${state.recording.paused ? "bg-signal" : "animate-pulse bg-signal-stop"}`} />
-                      {state.recording.paused ? "gravação pausada" : `gravando ${clockTime(recFor)}`}
-                    </span>
-                  )}
-                  {view.status === "lost" && (
-                    <span className="flex items-center gap-1.5 bg-chrome-fill px-3 py-1.5 text-[13px] font-semibold text-danger">
-                      <WifiSlash className="size-3.5" /> reconectando
-                    </span>
-                  )}
-                  <AnimatePresence>
-                    {rec.saving && (
-                      <motion.span
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="bg-chrome-fill px-3 py-1.5 text-[13px] font-medium"
-                      >
-                        salvando gravação…
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </div>
-
-                {pages > 1 && (
-                  <div className="absolute right-4 bottom-[96px] flex items-center gap-2">
-                    {Array.from({ length: pages }, (_, i) => (
-                      <button
-                        key={i}
-                        onClick={() => setPage(i)}
-                        aria-label={`página ${i + 1}`}
-                        aria-current={i === page}
-                        className="grid h-4 place-items-center"
-                      >
-                        <motion.i
-                          animate={{ width: i === page ? 28 : 8 }}
-                          transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                          className={`block h-2 rounded-full ${i === page ? "bg-accent" : "bg-line-strong"}`}
+                    <AnimatePresence>
+                      {full.on && floatChat && (
+                        <FloatingChat
+                          chat={view.chat}
+                          onSay={(text) => {
+                            send({ t: "chat", text });
+                            cue("send", 0.03);
+                          }}
                         />
-                      </button>
-                    ))}
-                  </div>
-                )}
+                      )}
+                    </AnimatePresence>
 
-                {/* Acima do slide do deck (z-25): os menus dos controles abrem por cima dele. */}
-                <div className="absolute inset-x-3 bottom-3 z-30 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-3 sm:inset-x-4">
-                  <div className="hidden justify-self-start @min-[1000px]:block">
-                    <AnimatePresence>{state?.pix && <PixTicket roomId={roomId} onOpen={() => setDonating(true)} />}</AnimatePresence>
-                  </div>
-                  <div className="col-start-2">
-                    <Controls
-                      local={local}
-                      places={places}
-                      onMic={() => media?.toggleMic()}
-                      onCam={() => media?.toggleCam()}
-                      onShare={() => media?.toggleShare()}
-                      onLeave={leave}
-                      onDevice={(kind, id) => media?.switchDevice(kind, id)}
-                      send={send}
-                    />
-                  </div>
-                  {(state?.sponsor || state?.pix) && (
-                    <div className="flex min-w-0 justify-end @max-[959px]:absolute @max-[959px]:right-1 @max-[959px]:bottom-[calc(100%+22px)]">
-                      <SponsorSlot sponsor={state.sponsor} onOpen={() => setSponsoring(true)} />
+                    <div className="absolute top-3 left-3 flex items-center gap-2 sm:left-4">
+                      <AnimatePresence>
+                        {state?.pix && <PixChip roomId={roomId} onOpen={() => setDonating(true)} className="@min-[1000px]:hidden" />}
+                      </AnimatePresence>
+                      {full.on && state?.recording && (
+                        <span className="flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[12px] font-semibold text-white tabular">
+                          <i className={`size-2 rounded-full ${state.recording.paused ? "bg-signal" : "animate-pulse bg-signal-stop"}`} />
+                          {state.recording.paused ? "gravação pausada" : `gravando ${clockTime(recFor)}`}
+                        </span>
+                      )}
+                      {view.status === "lost" && (
+                        <span className="flex items-center gap-1.5 rounded-full bg-signal-stop/20 px-2.5 py-1 text-[12px] text-signal-stop">
+                          <WifiSlash className="size-3.5" /> reconectando
+                        </span>
+                      )}
+                      <AnimatePresence>
+                        {rec.saving && (
+                          <motion.span
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="text-[12px] text-white/70"
+                          >
+                            salvando gravação…
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
                     </div>
-                  )}
-                </div>
-              </div>
-            </section>
 
-            {!wide && sideOpen && <div className="px-3 pt-3 sm:px-8">{chatPanel}</div>}
+                    {pages > 1 && (
+                      <div className="absolute right-4 bottom-[96px] flex items-center gap-2">
+                        {Array.from({ length: pages }, (_, i) => (
+                          <button
+                            key={i}
+                            onClick={() => setPage(i)}
+                            aria-label={`página ${i + 1}`}
+                            aria-current={i === page}
+                            className="grid h-4 place-items-center"
+                          >
+                            <motion.i
+                              animate={{ width: i === page ? 28 : 8 }}
+                              transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                              className={`block h-2 rounded-full ${i === page ? "bg-white" : "bg-white/30"}`}
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
 
-            <div className="grid gap-4 px-4 pt-4 pb-6">
-              <div className="flex flex-wrap items-start gap-3 border-t border-line pt-4">
-                <span className="relative shrink-0">
-                  {lead ? (
-                    <button
-                      onClick={(e) => showPerson(lead.user, e.currentTarget, lead.badges ?? [])}
-                      aria-label={`perfil de ${lead.user.name}`}
-                      className="block rounded-full p-[3px] ring-[3px] ring-signal"
-                    >
-                      <Avatar user={lead.user} size="lg" />
-                    </button>
-                  ) : (
-                    <img src="/biipo/logo-180.png" alt="" className="size-[58px] rounded-full bg-fill p-2 ring-[3px] ring-signal" />
-                  )}
-                  <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-[5px] bg-signal px-1.5 py-px text-[10px] font-bold whitespace-nowrap text-signal-ink uppercase">
-                    ao vivo
-                  </span>
-                </span>
-                <div className="grid min-w-0 flex-1 gap-1">
-                  <h1 className="truncate text-[15px] leading-tight font-bold" style={{ fontFamily: PIXEL_FONT }}>
-                    {title}
-                  </h1>
-                  <p className="truncate text-[12px] text-text">
-                    {state?.presentation
-                      ? `${state.presentation.presenter.name} está apresentando${state.presentation.project ? ` o ${state.presentation.project.name}` : ""}`
-                      : lead
-                        ? `com ${lead.user.name}${peers.length > 1 ? ` e mais ${peers.length - 1}` : ""}`
-                        : "a sala está aberta"}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[13px]">
-                    {room && KIND[room.kind] !== title && <span className="font-semibold text-accent-ink">{KIND[room.kind]}</span>}
-                    <span className="rounded-full bg-fill px-2.5 py-0.5 font-medium text-mute">Português</span>
-                    <span className="rounded-full bg-fill px-2.5 py-0.5 font-medium text-mute tabular">{hm(now)}</span>
+                    {/* Acima do slide do deck (z-25): os menus dos controles abrem por cima dele. */}
+                    <div className="absolute inset-x-3 bottom-3 z-30 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-3 sm:inset-x-4">
+                      <div className="hidden justify-self-start @min-[1000px]:block">
+                        <AnimatePresence>{state?.pix && <PixTicket roomId={roomId} onOpen={() => setDonating(true)} />}</AnimatePresence>
+                      </div>
+                      <div className="col-start-2">
+                        <Controls
+                          local={local}
+                          places={places}
+                          onMic={() => media?.toggleMic()}
+                          onCam={() => media?.toggleCam()}
+                          onShare={() => media?.toggleShare()}
+                          onLeave={leave}
+                          onDevice={(kind, id) => media?.switchDevice(kind, id)}
+                          send={send}
+                        />
+                      </div>
+                      {(state?.sponsor || state?.pix) && (
+                        <div className="flex min-w-0 justify-end @max-[959px]:absolute @max-[959px]:right-1 @max-[959px]:bottom-[calc(100%+22px)]">
+                          <SponsorSlot sponsor={state.sponsor} onOpen={() => setSponsoring(true)} />
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                  <span className="flex items-center gap-1.5 px-2 text-[14px] font-semibold text-live tabular" title="na call + assistindo">
-                    <Users weight="fill" className="size-4" /> {Math.max(view.watching, peers.length)} assistindo
-                  </span>
-                  <RoundButton icon={ShareNetwork} label="compartilhar link" tone="plain" onClick={copyLink} />
-                  <RoundButton icon={PictureInPicture} label="minimizar e usar o app" tone="plain" onClick={shrink} />
-                  {!sideOpen && (
-                    <span className="relative">
-                      <RoundButton icon={ChatCircle} label="abrir chat" tone="secondary" onClick={() => setSideOpen(true)} />
-                      {view.unread > 0 && <i className="absolute top-1 right-1 size-2.5 rounded-full bg-accent ring-2 ring-canvas" />}
-                    </span>
-                  )}
-                </div>
-              </div>
+                </section>
 
-              {desk && <FocusBar focus={state?.focus ?? null} self={self} now={now} send={send} />}
-              <AnimatePresence>
-                {state?.presentation && (
-                  <Pitch key={state.presentation.startedAt} p={state.presentation} meId={me.id} host={host} send={send} />
-                )}
-              </AnimatePresence>
+                {!wide && sideOpen && <div className="px-3 pt-3 sm:px-8">{chatPanel}</div>}
 
-              <section className="grid gap-2 border-t border-line pt-4">
-                <h2 className="text-[13px] font-bold" style={{ fontFamily: PIXEL_FONT }}>
-                  Sobre a sala
-                </h2>
-                <p className="max-w-[70ch] text-[12px] leading-normal">{room ? ABOUT[room.kind] : ABOUT.livre}</p>
-                {peers.length > 0 && (
-                  <ul className="flex flex-wrap gap-2">
-                    {peers.map((p) => (
-                      <li key={p.id}>
+                <div className="grid gap-6 px-4 py-5 sm:px-8">
+                  <div className="flex flex-wrap items-start gap-4">
+                    <span className="relative shrink-0">
+                      {lead ? (
                         <button
-                          onClick={(e) => showPerson(p.user, e.currentTarget, p.badges ?? [])}
-                          className="flex items-center gap-2 rounded-full bg-fill py-1 pr-3 pl-1 text-[13px] font-medium hover:bg-fill-hover"
+                          onClick={(e) => showPerson(lead.user, e.currentTarget, lead.badges ?? [])}
+                          aria-label={`perfil de ${lead.user.name}`}
+                          className="block rounded-full p-[3px] ring-[3px] ring-signal"
                         >
-                          <Avatar user={p.user} size="xs" />
-                          {p.id === view.self ? "Você" : p.user.name.split(" ")[0]}
+                          <Avatar user={lead.user} size="lg" />
                         </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            </div>
-          </main>
+                      ) : (
+                        <img src="/biipo/logo-180.png" alt="" className="size-[58px] rounded-full bg-fill p-2 ring-[3px] ring-signal" />
+                      )}
+                      <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-[5px] bg-signal px-1.5 py-px text-[10px] font-bold whitespace-nowrap text-signal-ink uppercase">
+                        ao vivo
+                      </span>
+                    </span>
+                    <div className="grid min-w-0 flex-1 gap-1">
+                      <h1 className="truncate text-[22px] leading-tight font-bold">{title}</h1>
+                      <p className="truncate text-[14.5px] text-text">
+                        {state?.presentation
+                          ? `${state.presentation.presenter.name} está apresentando${state.presentation.project ? ` o ${state.presentation.project.name}` : ""}`
+                          : lead
+                            ? `com ${lead.user.name}${peers.length > 1 ? ` e mais ${peers.length - 1}` : ""}`
+                            : "a sala está aberta"}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[13px]">
+                        {room && KIND[room.kind] !== title && <span className="font-semibold text-accent-ink">{KIND[room.kind]}</span>}
+                        <span className="rounded-full bg-fill px-2.5 py-0.5 font-medium text-mute">Português</span>
+                        <span className="rounded-full bg-fill px-2.5 py-0.5 font-medium text-mute tabular">{hm(now)}</span>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                      {me.role === "admin" && (
+                        <Button
+                          icon={ShieldStar}
+                          onClick={() => window.open("/admin", "admin")}
+                          title="Gerenciar sala (abre a administração em outra aba)"
+                        >
+                          Gerenciar sala
+                        </Button>
+                      )}
+                      <span
+                        className="flex items-center gap-1.5 px-2 text-[14px] font-semibold text-live tabular"
+                        title="na call + assistindo"
+                      >
+                        <Users weight="fill" className="size-4" /> {Math.max(view.watching, peers.length)} assistindo
+                      </span>
+                      <RoundButton icon={ShareNetwork} label="compartilhar link" tone="plain" onClick={copyLink} />
+                      <RoundButton icon={PictureInPicture} label="minimizar e usar o app" tone="plain" onClick={shrink} />
+                      {!sideOpen && (
+                        <span className="relative">
+                          <RoundButton icon={ChatCircle} label="abrir chat" tone="secondary" onClick={() => setSideOpen(true)} />
+                          {view.unread > 0 && <i className="absolute top-1 right-1 size-2.5 rounded-full bg-accent ring-2 ring-canvas" />}
+                        </span>
+                      )}
+                    </div>
+                  </div>
 
-          {wide && sideOpen && <div className="h-full w-[340px] shrink-0 border-l border-line">{chatPanel}</div>}
+                  {desk && <FocusBar focus={state?.focus ?? null} self={self} now={now} send={send} />}
+                  <AnimatePresence>
+                    {state?.presentation && (
+                      <Pitch key={state.presentation.startedAt} p={state.presentation} meId={me.id} host={host} send={send} />
+                    )}
+                  </AnimatePresence>
+
+                  <section className="grid gap-4 rounded-[18px] bg-card p-5 shadow-card sm:p-6">
+                    <h2 className="text-[17px] font-bold">Sobre a sala</h2>
+                    <p className="max-w-[70ch] text-[14px] leading-relaxed text-mute">{room ? ABOUT[room.kind] : ABOUT.livre}</p>
+                    {peers.length > 0 && (
+                      <ul className="flex flex-wrap gap-2">
+                        {peers.map((p) => (
+                          <li key={p.id}>
+                            <button
+                              onClick={(e) => showPerson(p.user, e.currentTarget, p.badges ?? [])}
+                              className="flex items-center gap-2 rounded-full bg-fill py-1 pr-3 pl-1 text-[13px] font-medium hover:bg-fill-hover"
+                            >
+                              <Avatar user={p.user} size="xs" />
+                              {p.id === view.self ? "Você" : p.user.name.split(" ")[0]}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+                </div>
+              </main>
+
+              {wide && sideOpen && <div className="h-full w-[348px] shrink-0 bg-canvas p-2 pl-0">{chatPanel}</div>}
+            </div>
+          </Dome>
         </div>
       </div>
+      {modal === "group" && <WhatsApp onClose={() => setModal(null)} />}
+      {modal === "profile" && <Profile me={me} onClose={() => setModal(null)} />}
       <Notes />
     </div>
   );
@@ -627,8 +655,8 @@ function Mini({ title, peers, self, state, media, local, onExpand, onLeave }: Mi
       initial={{ opacity: 0, scale: 0.9, y: 24 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ type: "spring", stiffness: 360, damping: 30 }}
-
-      className="fixed right-4 bottom-[calc(88px+env(safe-area-inset-bottom))] z-[70] w-[208px] cursor-grab touch-none bg-chrome-fill p-2 text-text pixel-frame active:cursor-grabbing md:right-6 md:bottom-6 md:w-[308px]"
+      data-theme="dark"
+      className="fixed right-3 bottom-[calc(88px+env(safe-area-inset-bottom))] z-[70] w-[200px] cursor-grab touch-none rounded-[26px] bg-chrome p-1.5 text-text shadow-[0_24px_60px_-20px_rgb(0_0_0/0.7),0_0_0_1px_rgb(255_255_255/0.08)] active:cursor-grabbing md:right-5 md:bottom-5 md:w-[300px]"
     >
       <div className="relative aspect-video overflow-hidden rounded-[20px] bg-chrome-fill" onDoubleClick={onExpand}>
         <LayoutGroup id="mini">
@@ -682,17 +710,17 @@ function Featured({ message, canClear, onClear }: { message: ChatMessage; canCle
       transition={{ type: "spring", stiffness: 380, damping: 30 }}
       className="absolute top-3 left-1/2 z-20 w-[min(560px,calc(100%-24px))]"
     >
-      <div className="flex items-start gap-3 rounded-[20px] border border-accent bg-well p-2.5 text-text">
+      <div className="flex items-start gap-3 rounded-[20px] bg-chrome/95 p-3.5 pl-4 shadow-[0_18px_50px_-18px_rgb(0_0_0/0.7),inset_0_0_0_1px_rgb(240_195_90/0.65)]">
         <Avatar user={message.from} size="sm" />
         <div className="grid min-w-0 flex-1 gap-0.5">
-          <b className="text-[12px] font-semibold text-accent-ink">{message.from.name}</b>
+          <b className="text-[12px] font-semibold text-[#f0c35a]">{message.from.name}</b>
           <p className="text-[14px] leading-snug break-words text-chrome-text">{message.text}</p>
         </div>
         {canClear && (
           <button
             onClick={onClear}
             aria-label="tirar de evidência"
-            className="grid size-7 shrink-0 place-items-center rounded-full bg-chrome-fill text-chrome-text press"
+            className="grid size-7 shrink-0 press place-items-center rounded-full bg-chrome-fill text-chrome-text"
           >
             <X className="size-3.5" />
           </button>
@@ -706,9 +734,8 @@ function Arriving() {
   return (
     <div className="grid h-full place-items-center">
       <div className="grid justify-items-center gap-3">
-        <span className="bg-chrome-fill px-4 py-2 text-[13px] pixel-frame" style={{ fontFamily: PIXEL_FONT }}>
-          Abrindo a porta…
-        </span>
+        <span className="loading loading-md loading-dots text-accent-ink" />
+        <span className="text-[13px] text-mute">abrindo a porta…</span>
       </div>
     </div>
   );
@@ -725,7 +752,7 @@ function AudioBlocked() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           onClick={unlockAudio}
-          className="fixed top-16 left-1/2 z-50 flex h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-accent px-5 text-[14px] font-semibold text-on-accent shadow-lg press"
+          className="fixed top-16 left-1/2 z-50 flex h-11 -translate-x-1/2 press items-center gap-2 rounded-full bg-accent px-5 text-[14px] font-semibold text-on-accent shadow-lg"
         >
           <SpeakerSlash weight="bold" className="size-[18px]" /> Toca aqui pra ativar o som
         </motion.button>

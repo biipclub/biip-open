@@ -1,12 +1,18 @@
 import { isEmail } from "@connect/shared";
+import { WarningCircle } from "@phosphor-icons/react";
 import { useRouter, useSearch } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Input } from "../../components/Field";
-import { HnPage } from "../../components/Hn";
-import { PixelButton } from "../../components/PixelButton";
+import { Biipo } from "../../components/Biipo";
+import { Dots } from "../../components/Dots";
+import { Href } from "../../components/Href";
+import { Notes } from "../../components/Island";
+import { Wordmark } from "../../components/Wordmark";
+import { Button } from "../../components/Button";
 import { api, ApiError } from "../../lib/api";
 import { trackLoginCodeSent, trackLoginCompleted } from "../../lib/posthog";
 import { queryClient, sessionQuery, useMe } from "../../lib/queries";
+import { useTitle } from "../../lib/useTitle";
 import { CodeInput } from "./CodeInput";
 import { afterLogin } from "./next";
 import { keepSent, lastSent, type Sent } from "./sent";
@@ -20,6 +26,7 @@ export function Login() {
   const { de, email: preset } = useSearch({ from: "/entrar" });
   const router = useRouter();
   const me = useMe();
+  useTitle("Entrar");
   const leaving = useRef(false);
   const ready = !!me?.onboarded;
 
@@ -31,11 +38,16 @@ export function Login() {
   }, [ready, de, router]);
 
   return (
-    <HnPage title="Entrar">
-      <section className="max-w-[340px] px-1 pt-1 pb-8">
+    <main className="relative grid min-h-svh place-items-center bg-canvas px-5 py-12 text-text">
+      <Dots edge="bottom" />
+      <section className="relative grid w-full max-w-[400px] gap-8">
+        <Href href="/" className="group justify-self-center" aria-label="biip club, início">
+          <Wordmark />
+        </Href>
         <LoginSteps preset={preset} />
       </section>
-    </HnPage>
+      <Notes />
+    </main>
   );
 }
 
@@ -83,6 +95,7 @@ function EmailStep({ preset = "", onSent }: { preset?: string; onSent: (s: Sent)
   return (
     <Step title="Entrar" text="Coloca seu email que a gente manda um código. Sem senha." problem={problem} onSubmit={send}>
       <Input
+        big
         type="email"
         required
         autoFocus
@@ -132,9 +145,10 @@ function CodeStep({ sent, onSent }: { sent: Sent; onSent: (s: Sent | null) => vo
   return (
     <Step
       title="Olha seu email"
+      top={<Biipo is="phone" className="mb-1 h-20 w-auto" />}
       text={
         <>
-          Mandamos 6 números pra <b className="block font-bold wrap-anywhere">{sent.email}</b>
+          Mandamos 6 números pra <b className="block font-semibold wrap-anywhere text-text">{sent.email}</b>
         </>
       }
       problem={problem}
@@ -150,7 +164,7 @@ function CodeStep({ sent, onSent }: { sent: Sent; onSent: (s: Sent | null) => vo
           if (v.length === 6) void enter(v);
         }}
       />
-      <div className="flex items-center justify-between gap-4 text-[12px]">
+      <div className="flex items-center justify-between gap-4 text-[13px] text-mute">
         <button type="button" disabled={busy} onClick={() => onSent(null)} className={LINK}>
           Trocar email
         </button>
@@ -175,6 +189,7 @@ function NameStep({ suggestion }: { suggestion: string }) {
   return (
     <Step title="Qual seu nome?" text="É o nome que aparece pra todo mundo no biip." problem={problem} onSubmit={save}>
       <Input
+        big
         required
         autoFocus
         minLength={2}
@@ -192,16 +207,18 @@ function NameStep({ suggestion }: { suggestion: string }) {
   );
 }
 
-const LINK = "underline disabled:no-underline disabled:opacity-60 pointer-coarse:py-2";
+const LINK = "hover:text-text disabled:opacity-60 pointer-coarse:py-2";
 
 function Step({
   title,
+  top,
   text,
   problem,
   onSubmit,
   children,
 }: {
   title: string;
+  top?: ReactNode;
   text: ReactNode;
   problem: string | null;
   onSubmit?: () => void;
@@ -215,14 +232,15 @@ function Step({
         onSubmit?.();
       }}
     >
-      <div className="grid gap-1">
-        <h1 className="text-[14px] font-bold">{title}</h1>
-        <p className="text-[13px] leading-normal">{text}</p>
+      <div className="grid justify-items-center gap-2 pb-3 text-center">
+        {top}
+        <h1 className="display text-[28px] leading-tight font-semibold">{title}</h1>
+        <p className="max-w-[36ch] text-[15px] leading-relaxed text-mute">{text}</p>
       </div>
       {children}
       {problem && (
-        <p role="alert" className="text-[13px] text-danger">
-          {problem}
+        <p role="alert" className="flex items-start gap-2 rounded-[14px] bg-burn-soft px-4 py-3 text-[13px] text-burn">
+          <WarningCircle className="mt-px size-4 shrink-0" /> {problem}
         </p>
       )}
     </form>
@@ -231,9 +249,9 @@ function Step({
 
 function Submit({ busy, disabled, children }: { busy: boolean; disabled: boolean; children: ReactNode }) {
   return (
-    <PixelButton type="submit" disabled={busy || disabled} className="justify-self-start">
-      {busy ? "Um segundo..." : children}
-    </PixelButton>
+    <Button type="submit" tone="primary" size="lg" wide busy={busy} disabled={disabled}>
+      {children}
+    </Button>
   );
 }
 

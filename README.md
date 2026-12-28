@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="apps/web/public/og/inicio.png" alt="biip.club: a comunidade de quem vende online, toda semana, ao vivo e de graça" width="100%" />
+  <img src="apps/web/public/og/comunidade.png" alt="biip.club: a comunidade de quem vende online, toda semana, ao vivo e de graça" width="100%" />
 </p>
 
 <h1 align="center">biip.club</h1>
@@ -20,7 +20,7 @@
 
 ## Como é
 
-O visual é uma lista simples, amarela, inspirada no [Hacker News](https://news.ycombinator.com). Tem tema claro e escuro.
+O visual é quente e arredondado, em amarelo mostarda, com o Biipo, um castelinho de massinha. Tem tema claro e escuro.
 
 - **A página inicial é a call.** Você entra com o email, recebe um código de 6 números, libera câmera e microfone e pronto. Não tem senha.
 - **A sala fica sempre aberta.** Chegou alguém, está ao vivo. Ninguém precisa apertar "começar".
@@ -28,7 +28,7 @@ O visual é uma lista simples, amarela, inspirada no [Hacker News](https://news.
 
 ## A sala
 
-<img src="apps/web/public/og/ao-vivo.png" alt="Entra na call: quem vende online se encontra aqui" width="100%" />
+<img src="apps/web/public/og/call.png" alt="Entra na call: quem vende online se encontra aqui" width="100%" />
 
 - **Vídeo, tela, chat, reações e enquete**
 - **Duas filas pra quem levanta a mão:** perguntar ou apresentar

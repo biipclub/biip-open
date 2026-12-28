@@ -19,14 +19,16 @@ export function CodeInput({
 }) {
   return (
     <Input
+      big
       ref={ref}
       autoFocus
       readOnly={disabled}
       autoComplete="one-time-code"
       inputMode="numeric"
+      placeholder="000000"
       aria-label="código de 6 números"
       aria-invalid={wrong}
-      className={`font-mono tracking-[0.4em] ${disabled ? "opacity-60" : ""}`}
+      className={`text-center display text-[26px] font-semibold tracking-[0.5em] tabular ${disabled ? "opacity-60" : ""}`}
       value={value}
       onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, SIZE))}
     />

@@ -1,3 +1,24 @@
+import { motion } from "motion/react";
+
+export function PageHead({ title, text, action }: { title: string; text?: string; action?: React.ReactNode }) {
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pb-7">
+      <div className="grid gap-1.5">
+        <motion.h1
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          className="display text-[34px] leading-tight font-semibold sm:text-[40px]"
+        >
+          {title}
+        </motion.h1>
+        {text && <p className="max-w-[60ch] text-[15px] text-mute">{text}</p>}
+      </div>
+      {action}
+    </header>
+  );
+}
+
 export function Section({
   title,
   action,

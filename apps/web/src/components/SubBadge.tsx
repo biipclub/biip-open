@@ -137,7 +137,7 @@ export function DevTag({ size = 16 }: { size?: number }) {
   return (
     <span
       aria-label="Dev do biip club"
-      className="relative isolate inline-flex shrink-0 items-center overflow-hidden rounded-full font-mono leading-none font-bold shadow-[0_0_0_var(--ring)_var(--canvas)]"
+      className="relative isolate inline-flex shrink-0 items-center overflow-hidden rounded-full font-mono leading-none font-bold shadow-[0_0_0_var(--ring)_#fffdf7] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.14)]"
       style={{
         height: size,
         gap: size * 0.2,
@@ -177,7 +177,7 @@ export function SeoTag({ size = 16 }: { size?: number }) {
   return (
     <span
       aria-label="SEO Student"
-      className="relative isolate inline-flex shrink-0 items-center overflow-hidden rounded-full leading-none font-bold tracking-tight shadow-[0_0_0_var(--ring)_var(--canvas)]"
+      className="relative isolate inline-flex shrink-0 items-center overflow-hidden rounded-full leading-none font-bold tracking-tight shadow-[0_0_0_var(--ring)_#fffdf7] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.14)]"
       style={{
         height: size,
         gap: size * 0.2,
@@ -225,7 +225,7 @@ export function HostTag({ size = 16, color = SEO }: { size?: number; color?: str
   return (
     <span
       aria-label="Host da Quinta Convida"
-      className="relative isolate inline-flex shrink-0 items-center overflow-hidden rounded-full leading-none font-extrabold uppercase shadow-[0_0_0_var(--ring)_var(--canvas)]"
+      className="relative isolate inline-flex shrink-0 items-center overflow-hidden rounded-full leading-none font-extrabold uppercase shadow-[0_0_0_var(--ring)_#fffdf7] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.14)]"
       style={{
         height: size,
         gap: size * 0.18,
