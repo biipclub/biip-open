@@ -1,0 +1,162 @@
+/* A cortiça e a madeira são ruído gerado aqui mesmo, sem foto: grãos escuros e claros por cima da cor de base. */
+.cork {
+  /* Trilho da cor da cortiça: transparente, o sistema pinta uma faixa branca ou preta. */
+  scrollbar-color: #80532a #b98a55;
+  background-color: #c79b67;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.61' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .17 0 0 0 0 .07 0 0 0 -7 2.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.27 .31' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .73 0 0 0 0 .51 0 0 0 3.6 -1.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.13 .11' numOctaves='4' seed='21' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .37 0 0 0 0 .19 0 0 0 3 -1.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+.wood {
+  --bar: 16px;
+  position: relative;
+  padding: var(--bar);
+  border-radius: 5px;
+  box-shadow:
+    0 1px 2px rgb(60 30 5 / 0.35),
+    0 10px 26px rgb(60 30 5 / 0.22);
+}
+.wood > i {
+  position: absolute;
+  background-color: #cf8a48;
+  pointer-events: none;
+}
+.wood > i:nth-of-type(-n + 2) {
+  left: 0;
+  right: 0;
+  height: var(--bar);
+  background-image:
+    linear-gradient(rgb(255 226 180 / 0.45), transparent 35%, rgb(80 35 5 / 0.3)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='40'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .28' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .24 0 0 0 0 .07 0 0 0 5 -2.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+.wood > i:nth-of-type(n + 3) {
+  top: 0;
+  bottom: 0;
+  width: var(--bar);
+  background-image:
+    linear-gradient(90deg, rgb(255 226 180 / 0.45), transparent 35%, rgb(80 35 5 / 0.3)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='900'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.28 .006' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .24 0 0 0 0 .07 0 0 0 5 -2.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+@media (max-width: 767px) {
+  .wood {
+    --bar: 10px;
+  }
+}
+/* Cantos cortados a 45 graus, como moldura de verdade. */
+.wood > i:nth-of-type(1) {
+  top: 0;
+  border-radius: 5px 5px 0 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--bar)) 100%, var(--bar) 100%);
+}
+.wood > i:nth-of-type(2) {
+  bottom: 0;
+  border-radius: 0 0 5px 5px;
+  clip-path: polygon(var(--bar) 0, calc(100% - var(--bar)) 0, 100% 100%, 0 100%);
+}
+.wood > i:nth-of-type(3) {
+  left: 0;
+  clip-path: polygon(0 0, 100% var(--bar), 100% calc(100% - var(--bar)), 0 100%);
+}
+.wood > i:nth-of-type(4) {
+  right: 0;
+  clip-path: polygon(0 var(--bar), 100% 0, 100% 100%, 0 calc(100% - var(--bar)));
+}
+
+/* A luz de janela que cruza o mural e a sombra da moldura na cortiça. */
+.wall-light {
+  background: linear-gradient(
+    118deg,
+    rgb(70 32 6 / 0.3) 0%,
+    transparent 16%,
+    transparent 40%,
+    rgb(70 32 6 / 0.2) 52%,
+    transparent 64%,
+    transparent 82%,
+    rgb(70 32 6 / 0.32) 100%
+  );
+  box-shadow:
+    inset 0 5px 12px rgb(50 22 4 / 0.5),
+    inset 4px 0 10px rgb(50 22 4 / 0.28),
+    inset -2px 0 8px rgb(50 22 4 / 0.2);
+}
+
+.note {
+  --line: 28px;
+  --paper: #fbfaf6;
+  --rule: rgb(70 80 100 / 0.28);
+  color: #2b2a33;
+  font-family: "Caveat Variable", cursive;
+  background: var(--paper);
+  box-shadow:
+    0 1px 1px rgb(50 22 4 / 0.35),
+    3px 5px 7px rgb(50 22 4 / 0.38),
+    7px 12px 20px rgb(50 22 4 / 0.18);
+}
+.note[data-color="yellow"] {
+  --paper: #fbe88a;
+}
+.note[data-color="pink"] {
+  --paper: #fbc4cf;
+}
+.note[data-color="blue"] {
+  --paper: #bfe0f5;
+}
+.note[data-color="green"] {
+  --paper: #cdeab4;
+}
+.note-says {
+  display: block;
+  width: 100%;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: var(--line);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.note[data-staff] {
+  --line: 34px;
+}
+.note[data-staff] .note-says {
+  font-size: 32px;
+  font-weight: 700;
+}
+/* A pauta anda junto com a altura da linha, pra letra sempre sentar nela. */
+.note[data-color="white"] .note-says,
+.note[data-staff] .note-says {
+  background-image: linear-gradient(transparent calc(var(--line) - 1px), var(--rule) 0);
+  background-size: 100% var(--line);
+  background-attachment: local;
+}
+
+.polaroid {
+  background: linear-gradient(160deg, #fff, #ebe8e1);
+  box-shadow:
+    0 1px 1px rgb(50 22 4 / 0.3),
+    2px 5px 9px rgb(50 22 4 / 0.32);
+}
+
+.pin {
+  --pin: #d92b2b;
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.85) 0 9%, transparent 26%), var(--pin);
+  box-shadow:
+    inset -2px -3px 4px rgb(0 0 0 / 0.3),
+    0 0 0 2.5px color-mix(in srgb, var(--pin) 78%, #000),
+    5px 8px 6px 1px rgb(40 18 4 / 0.42);
+  pointer-events: none;
+}
+
+[data-theme="dark"] .wood > i {
+  filter: brightness(0.6);
+}
+[data-theme="dark"] .wall-light {
+  background-color: rgb(24 12 4 / 0.32);
+}
+[data-theme="dark"] .note {
+  filter: brightness(0.93);
+}

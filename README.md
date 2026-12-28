@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>A casa de quem vende online.</b><br />
-  Você abre o site e já está na porta da call: mostra seu projeto, tira dúvida e pega feedback ao vivo.
+  A um clique da página inicial você está na call: mostra seu projeto, tira dúvida e pega feedback ao vivo.
 </p>
 
 <p align="center">
@@ -22,7 +22,8 @@
 
 O visual é quente e arredondado, em amarelo mostarda, com o Biipo, um castelinho de massinha. Tem tema claro e escuro.
 
-- **A página inicial é a call.** Você entra com o email, recebe um código de 6 números, libera câmera e microfone e pronto. Não tem senha.
+- **A página inicial é o mural.** Um quadro de cortiça onde todo mundo cola recado. O da administração fica por cima, e só ela tira.
+- **Entrar na call é rápido.** Você entra com o email, recebe um código de 6 números, libera câmera e microfone e pronto. Não tem senha.
 - **A sala fica sempre aberta.** Chegou alguém, está ao vivo. Ninguém precisa apertar "começar".
 - **O perfil é um nome.** Só isso.
 
@@ -59,7 +60,8 @@ flowchart LR
 apps/
   api/      Worker: login, rotas, salas e migrations
   web/      o site
-    features/start        a página inicial
+    features/wall         o mural, que é a página inicial
+    features/start        a porta da call
     features/room         a espera e a sala ao vivo
     features/recordings   lista de gravações e player
     features/admin        sala, eventos, vídeos e pessoas

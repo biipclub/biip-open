@@ -56,10 +56,19 @@ const root = createRootRoute({
   errorComponent: RouteError,
 });
 
-/** A página inicial é a call. Quem já está dentro volta pra ela, sem cair. */
-const start = createRoute({
+/** A página inicial é o mural. */
+const home = createRoute({
   getParentRoute: () => root,
   path: "/",
+  beforeLoad: () => {
+    throw redirect({ to: "/wall", replace: true });
+  },
+});
+
+/** A porta da call. Quem já está dentro volta pra ela, sem cair. */
+const start = createRoute({
+  getParentRoute: () => root,
+  path: "/ao-vivo",
   beforeLoad: async () => {
     const { roomId } = getCall();
     if (roomId) throw redirect({ to: "/sala/$roomId", params: { roomId } });
@@ -82,6 +91,7 @@ const login = createRoute({
 });
 
 const LOST = "/signed-in/$";
+const WALL = "/signed-in/wall";
 
 /** Tudo depois da tela de início pede conta; quem ainda não disse o nome também passa pelo /entrar. */
 const signedIn = createRoute({
@@ -89,6 +99,8 @@ const signedIn = createRoute({
   id: "signed-in",
   beforeLoad: async ({ location, matches }) => {
     const s = await session();
+    // O mural qualquer um lê. Fica aqui dentro pra call continuar rolando enquanto a pessoa olha.
+    if (matches.at(-1)?.routeId === WALL) return { user: s?.user };
     // Endereço que não existe mostra o 404 na hora, sem mandar ninguém entrar antes.
     if (!s?.user.onboarded && matches.at(-1)?.routeId === LOST) throw notFound();
     if (!s?.user.onboarded) throw redirect({ to: "/entrar", search: { de: location.href } });
@@ -103,6 +115,12 @@ const room = createRoute({
   component: page(() => import("../features/room/Room"), "Room"),
 });
 
+const wall = createRoute({
+  getParentRoute: () => signedIn,
+  path: "/wall",
+  component: page(() => import("../features/wall/Wall"), "Wall"),
+});
+
 /** Uma tela só pra administrar tudo. O servidor confere o papel de novo em cada ação. */
 const admin = createRoute({
   getParentRoute: () => signedIn,
@@ -110,7 +128,7 @@ const admin = createRoute({
   validateSearch: (s: Record<string, unknown>): { aba?: "sala" | "eventos" | "videos" | "clima" | "pessoas" } =>
     s.aba === "sala" || s.aba === "eventos" || s.aba === "videos" || s.aba === "clima" || s.aba === "pessoas" ? { aba: s.aba } : {},
   beforeLoad: ({ context }) => {
-    if (context.user.role !== "admin") throw redirect({ to: "/" });
+    if (context.user?.role !== "admin") throw redirect({ to: "/" });
   },
   component: page(() => import("../features/admin/Admin"), "Admin"),
 });
@@ -131,17 +149,23 @@ const recording = createRoute({
 });
 
 /** Endereços antigos que muita gente salvou, inclusive nos convites de agenda. */
-const moved = ["/inicio", "/eventos", "/arena"].map((path) =>
+const moved = (
+  [
+    ["/inicio", "/wall"],
+    ["/eventos", "/ao-vivo"],
+    ["/arena", "/ao-vivo"],
+  ] as const
+).map(([path, to]) =>
   createRoute({
     getParentRoute: () => root,
     path,
     beforeLoad: () => {
-      throw redirect({ to: "/", replace: true });
+      throw redirect({ to, replace: true });
     },
   }),
 );
 
-const tree = root.addChildren([start, login, ...moved, signedIn.addChildren([room, admin, recordings, recording, lost])]);
+const tree = root.addChildren([home, start, login, ...moved, signedIn.addChildren([wall, room, admin, recordings, recording, lost])]);
 
 export const router = createRouter({
   routeTree: tree,

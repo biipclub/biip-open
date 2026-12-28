@@ -16,7 +16,16 @@ import { Rail, TabBar, type Modals } from "./Rail";
 import { TopBar } from "./TopBar";
 
 /** Toda página fora da call: a barra de cima, o menu do lado (embaixo no celular) e o conteúdo no meio. */
-export function Shell({ title, children }: { title: string; children: ReactNode }) {
+export function Shell({
+  title,
+  bleed = false,
+  children,
+}: {
+  title: string;
+  /** O conteúdo ocupa o painel inteiro e cuida da própria rolagem. */
+  bleed?: boolean;
+  children: ReactNode;
+}) {
   useTitle(title);
   const { navExpanded } = usePrefs();
   const wide = useMedia("(min-width: 768px)");
@@ -61,7 +70,11 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto w-full max-w-[1280px] px-4 pt-14 pb-16 text-text sm:px-8 md:pt-16"
+              className={
+                bleed
+                  ? "h-full px-2 pt-10 pb-2 text-text md:px-3 md:pb-3"
+                  : "mx-auto w-full max-w-[1280px] px-4 pt-14 pb-16 text-text sm:px-8 md:pt-16"
+              }
             >
               {children}
             </motion.main>

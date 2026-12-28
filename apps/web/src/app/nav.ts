@@ -1,4 +1,4 @@
-import { Broadcast, CassetteTape, GearSix, type Icon } from "@phosphor-icons/react";
+import { Broadcast, CassetteTape, GearSix, PushPin, type Icon } from "@phosphor-icons/react";
 
 interface Place {
   href: string;
@@ -12,7 +12,8 @@ interface Place {
 }
 
 export const PLACES: Place[] = [
-  { href: "/", label: "Ao vivo", icon: Broadcast, open: true, match: (p) => p === "/" || p.startsWith("/sala/") },
+  { href: "/wall", label: "Message wall", icon: PushPin, open: true, match: (p) => p === "/wall" },
+  { href: "/ao-vivo", label: "Ao vivo", icon: Broadcast, open: true, match: (p) => p === "/ao-vivo" || p.startsWith("/sala/") },
   { href: "/gravacoes", label: "Gravações", icon: CassetteTape, match: (p) => p.startsWith("/gravacoes") },
   { href: "/admin", label: "Administrar", icon: GearSix, admin: true, match: (p) => p.startsWith("/admin") },
 ];

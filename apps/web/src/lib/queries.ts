@@ -1,7 +1,7 @@
 import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
-import type { Period, Project } from "@connect/shared";
+import type { Period, Project, WallNote } from "@connect/shared";
 import { api, type NewEvent } from "./api";
 
 export const queryClient = new QueryClient({
@@ -24,6 +24,7 @@ export const keys = {
   recording: (id: string) => ["recording", id] as const,
   notices: ["notices"] as const,
   platform: ["platform"] as const,
+  wall: ["wall"] as const,
   members: (q: string) => ["members", q] as const,
   preview: (url: string) => ["preview", url] as const,
   desks: ["desks"] as const,
@@ -47,6 +48,7 @@ export const sessionQuery = {
 };
 export const roomsQuery = { queryKey: keys.rooms, queryFn: () => api.rooms(), refetchInterval: 20_000 };
 export const platformQuery = { queryKey: keys.platform, queryFn: () => api.platform(), refetchInterval: 20_000 };
+export const wallQuery = { queryKey: keys.wall, queryFn: () => api.wall(), refetchInterval: 60_000 };
 export const eventsQuery = { queryKey: keys.events, queryFn: () => api.events() };
 export const recordingsQuery = {
   queryKey: keys.recordings,
@@ -137,6 +139,26 @@ export function useDropRecording() {
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.recordings }),
   });
 }
+
+/** Muda a lista na mão: a do servidor pode vir alguns segundos atrasada. */
+function useWallChange<In, Out>(mutationFn: (input: In) => Promise<Out>, change: (all: WallNote[], out: Out, input: In) => WallNote[]) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: async (out, input) => {
+      await qc.cancelQueries({ queryKey: keys.wall });
+      qc.setQueryData<WallNote[]>(keys.wall, (all = []) => change(all, out, input));
+    },
+  });
+}
+
+export const useAddNote = () => useWallChange(api.addNote, (all, note) => [note, ...all]);
+export const useMoveNote = () =>
+  useWallChange(
+    ({ id, x, y }: Pick<WallNote, "id" | "x" | "y">) => api.moveNote(id, { x, y }),
+    (all, note) => all.map((n) => (n.id === note.id ? note : n)),
+  );
+export const useDropNote = () => useWallChange(api.dropNote, (all, _, id) => all.filter((n) => n.id !== id));
 
 export function useReadNotices() {
   const qc = useQueryClient();

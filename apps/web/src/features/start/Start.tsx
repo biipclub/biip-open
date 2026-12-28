@@ -3,7 +3,7 @@ import { eventsQuery, roomsQuery } from "../../lib/queries";
 import { endOf } from "../home/when";
 import { Lobby } from "../room/Lobby";
 
-/** A página inicial é a call: a sala com gente ou a do próximo evento. */
+/** A porta da call: a sala com gente ou a do próximo evento. */
 export function Start() {
   const rooms = useQuery(roomsQuery);
   const events = useQuery(eventsQuery);

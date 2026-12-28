@@ -16,3 +16,4 @@ export * from "./verify";
 export * from "./course";
 export * from "./text";
 export * from "./services";
+export * from "./wall";

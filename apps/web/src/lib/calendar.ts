@@ -9,7 +9,7 @@ const stamp = (ms: number) =>
 /** Link que abre o "novo evento" do Google Agenda já preenchido. */
 export function googleCalendarUrl(e: ConnectEvent) {
   const start = Date.parse(e.startsAt);
-  const call = "https://biip.club/";
+  const call = "https://biip.club/ao-vivo";
   const q = new URLSearchParams({
     action: "TEMPLATE",
     text: e.title,

@@ -17,6 +17,7 @@ import { publicRecordings, recordings } from "./routes/recordings";
 import { publicRooms, rooms } from "./routes/rooms";
 import { publicDonate, roomDonations } from "./routes/donate";
 import { roomDeck } from "./routes/deck";
+import { publicWall, wall } from "./routes/wall";
 import { uploads } from "./routes/uploads";
 import { sweep } from "./cleanup";
 import { secureHeaders } from "./lib/headers";
@@ -34,6 +35,7 @@ const api = new Hono<Ctx>()
   .route("/public/recordings", publicRecordings)
   .route("/public/people", publicPeople)
   .route("/public/platform", publicPlatform)
+  .route("/public/wall", publicWall)
   .use("*", signedIn)
   .route("/admin", admin)
   .route("/me", meRoutes)
@@ -45,7 +47,8 @@ const api = new Hono<Ctx>()
   .route("/projects", projects)
   .route("/preview", preview)
   .route("/recordings", recordings)
-  .route("/notices", notices);
+  .route("/notices", notices)
+  .route("/wall", wall);
 
 const app = new Hono<Ctx>()
   .use("*", secureHeaders)

@@ -20,6 +20,7 @@ import type {
   Session,
   TranscriptLine,
   User,
+  WallNote,
 } from "@connect/shared";
 
 export interface NewEvent {
@@ -157,6 +158,11 @@ export const api = {
   finishRecording: (id: string, input: FinishedRecording) => post<Recording>(`/recordings/${id}/complete`, input),
   renameRecording: (id: string, title: string) => patch<Recording>(at("/recordings", id), { title }),
   dropRecording: (id: string) => remove(at("/recordings", id)),
+
+  wall: () => get<WallNote[]>("/public/wall"),
+  addNote: (body: Pick<WallNote, "text" | "color" | "x" | "y">) => post<WallNote>("/wall", body),
+  moveNote: (id: string, to: Pick<WallNote, "x" | "y">) => patch<WallNote>(at("/wall", id), to),
+  dropNote: (id: string) => remove(at("/wall", id)),
 
   notices: () => get<Notice[]>("/notices"),
   readNotices: (ids: string[]) => post<void>("/notices/read", { ids }),
